@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Convert C++ .rto3d.bin outputs to ParaView .h5/.xmf and render all 3D summary PNGs and GIFs."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import sys
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "python"))
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+from bin_to_h5 import write_h5_xdmf_from_bin
+from rto3d.visualization import (
+    generate_3d_comparison_gif,
+    generate_3d_optimization_gif,
+    render_3d_summary_png,
+)
+
+
+def main():
+    ex_dir = REPO_ROOT / "examples" / "pinned_column_3d"
+    res_dir = ex_dir / "results"
+    anim_dir = REPO_ROOT / "docs" / "animations"
+    anim_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Convert fine C++ binary archives to ParaView .h5 + .xmf
+    fine_det_bin = res_dir / "fine_cpp_det" / "pinned_column_3d_det_fine.rto3d.bin"
+    fine_rob_bin = res_dir / "fine_cpp_robust" / "pinned_column_3d_robust_fine.rto3d.bin"
+    fine_det_h5 = res_dir / "fine_cpp_det" / "pinned_column_3d_det_fine.h5"
+    fine_rob_h5 = res_dir / "fine_cpp_robust" / "pinned_column_3d_robust_fine.h5"
+
+    if fine_det_bin.exists():
+        write_h5_xdmf_from_bin(
+            str(fine_det_bin),
+            str(res_dir / "fine_cpp_det" / "pinned_column_3d_det_fine"),
+            name="pinned_column_3d_det_fine",
+        )
+        print(f"Converted fine Det -> {fine_det_h5}")
+
+    if fine_rob_bin.exists():
+        write_h5_xdmf_from_bin(
+            str(fine_rob_bin),
+            str(res_dir / "fine_cpp_robust" / "pinned_column_3d_robust_fine"),
+            name="pinned_column_3d_robust_fine",
+        )
+        print(f"Converted fine Robust -> {fine_rob_h5}")
+
+    # 2. Render fine 20x20x60 3D visuals
+    if fine_det_h5.exists():
+        generate_3d_optimization_gif(
+            fine_det_h5,
+            anim_dir / "pinned_column_3d_fine_det.gif",
+            title="3D Pinned Column (Fine 20x20x60, C++17) — Deterministic TO",
+            base_rgb=(0.18, 0.42, 0.78),
+        )
+    if fine_rob_h5.exists():
+        generate_3d_optimization_gif(
+            fine_rob_h5,
+            anim_dir / "pinned_column_3d_fine_robust.gif",
+            title="3D Pinned Column (Fine 20x20x60, C++17) — Robust TO (Material UQ)",
+            base_rgb=(0.78, 0.18, 0.20),
+        )
+    if fine_det_h5.exists() and fine_rob_h5.exists():
+        render_3d_summary_png(
+            fine_det_h5,
+            fine_rob_h5,
+            anim_dir / "pinned_column_3d_fine_summary.png",
+            det_label="Deterministic 3D (20x20x60, C++17)",
+            rob_label="Robust 3D (20x20x60, C++17, Material UQ)",
+        )
+        generate_3d_comparison_gif(
+            fine_det_h5,
+            fine_rob_h5,
+            anim_dir / "pinned_column_3d_fine_comparison.gif",
+            example_title="3D Pinned Column (Fine 20x20x60, 24,000 H8): Deterministic vs. Robust TO",
+            det_subtitle="Deterministic 3D (20x20x60)",
+            rob_subtitle="Robust 3D (20x20x60, Mat UQ)",
+        )
+
+    # 3. Render coarse 10x10x30 Python 3D visuals
+    coarse_det_h5 = res_dir / "coarse_python_det" / "pinned_column_3d_det_coarse.h5"
+    coarse_rob_h5 = res_dir / "coarse_python_robust" / "pinned_column_3d_robust_coarse.h5"
+    if coarse_det_h5.exists():
+        generate_3d_optimization_gif(
+            coarse_det_h5,
+            anim_dir / "pinned_column_3d_coarse_det.gif",
+            title="3D Pinned Column (Coarse 10x10x30, Python) — Deterministic TO",
+            base_rgb=(0.18, 0.42, 0.78),
+        )
+    if coarse_rob_h5.exists():
+        generate_3d_optimization_gif(
+            coarse_rob_h5,
+            anim_dir / "pinned_column_3d_coarse_robust.gif",
+            title="3D Pinned Column (Coarse 10x10x30, Python) — Robust TO (Material UQ)",
+            base_rgb=(0.78, 0.18, 0.20),
+        )
+    if coarse_det_h5.exists() and coarse_rob_h5.exists():
+        render_3d_summary_png(
+            coarse_det_h5,
+            coarse_rob_h5,
+            anim_dir / "pinned_column_3d_coarse_summary.png",
+            det_label="Deterministic 3D (10x10x30, Python)",
+            rob_label="Robust 3D (10x10x30, Python, Material UQ)",
+        )
+        generate_3d_comparison_gif(
+            coarse_det_h5,
+            coarse_rob_h5,
+            anim_dir / "pinned_column_3d_coarse_comparison.gif",
+            example_title="3D Pinned Column (Coarse 10x10x30, 3,000 H8): Deterministic vs. Robust TO",
+            det_subtitle="Deterministic 3D (10x10x30)",
+            rob_subtitle="Robust 3D (10x10x30, Mat UQ)",
+        )
+
+    print("\nRendered visual assets:")
+    for p in sorted(anim_dir.glob("*")):
+        print(f"  {p.name:44s} {os.path.getsize(p)/1e6:6.2f} MB")
+
+
+if __name__ == "__main__":
+    main()

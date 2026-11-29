@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# C++ build artifacts
+cpp/build/
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+
+# Large binary simulation archives (reproducible from mesh + property cards)
+*.h5
+*.rto3d.bin
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

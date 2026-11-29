@@ -1,0 +1,256 @@
+#pragma once
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <numeric>
+#include <vector>
+
+#include "config.hpp"
+#include "mesh.hpp"
+
+namespace rto3d {
+
+struct UQData3D {
+    int m1 = 0, m2 = 0, m3 = 0, m = 0;
+
+    bool flg_loading = false;
+    std::array<std::array<double, 3>, 3> load_chol{};
+    // g_ext1 stored column-major: g_ext1[col * ndof + dof]
+    std::vector<double> g_ext1;
+
+    bool flg_material = false;
+    std::vector<double> E0;               // (nele)
+    std::vector<double> mat_lam;          // (m2)
+    // Stored element-major: mat_sqrt_lam_V[e * m2 + k]
+    std::vector<double> mat_V;            // (nele * m2)
+    std::vector<double> mat_sqrt_lam_V;   // (nele * m2)
+    double mat_mu = 0.0, mat_sig = 0.0, mat_spectrum = 1.0;
+
+    bool flg_geometric = false;
+    std::vector<double> eta0;             // (nele)
+    std::vector<double> geo_lam;          // (m3)
+    std::vector<double> geo_V;            // (nele * m3)
+    std::vector<double> geo_sqrt_lam_V;   // (nele * m3)
+    double geo_lb = 0.5, geo_ub = 0.5, geo_spectrum = 1.0;
+};
+
+// Exact cyclic Jacobi symmetric eigensolver (zero external deps, machine precision for 1D n <= 200)
+inline void jacobi_symmetric_eigen(int n, std::vector<double> A,
+                                   std::vector<double>& evals,
+                                   std::vector<double>& evecs_colmajor) {
+    evecs_colmajor.assign(static_cast<std::size_t>(n) * n, 0.0);
+    for (int i = 0; i < n; ++i) evecs_colmajor[i * n + i] = 1.0;
+
+    for (int sweep = 0; sweep < 100; ++sweep) {
+        double max_off = 0.0;
+        for (int p = 0; p < n - 1; ++p)
+            for (int q = p + 1; q < n; ++q)
+                max_off = std::max(max_off, std::abs(A[p * n + q]));
+        if (max_off < 1e-14) break;
+
+        for (int p = 0; p < n - 1; ++p) {
+            for (int q = p + 1; q < n; ++q) {
+                double apq = A[p * n + q];
+                if (std::abs(apq) < 1e-15) continue;
+                double app = A[p * n + p];
+                double aqq = A[q * n + q];
+                double tau = (aqq - app) / (2.0 * apq);
+                double t = (tau >= 0.0)
+                    ? (1.0 / (tau + std::sqrt(1.0 + tau * tau)))
+                    : (-1.0 / (-tau + std::sqrt(1.0 + tau * tau)));
+                double c = 1.0 / std::sqrt(1.0 + t * t);
+                double s = t * c;
+
+                A[p * n + p] = app - t * apq;
+                A[q * n + q] = aqq + t * apq;
+                A[p * n + q] = 0.0;
+                A[q * n + p] = 0.0;
+                for (int r = 0; r < n; ++r) {
+                    if (r == p || r == q) continue;
+                    double arp = A[r * n + p], arq = A[r * n + q];
+                    double nrp = c * arp - s * arq;
+                    double nrq = s * arp + c * arq;
+                    A[r * n + p] = A[p * n + r] = nrp;
+                    A[r * n + q] = A[q * n + r] = nrq;
+                }
+                for (int r = 0; r < n; ++r) {
+                    double vp = evecs_colmajor[p * n + r];
+                    double vq = evecs_colmajor[q * n + r];
+                    evecs_colmajor[p * n + r] = c * vp - s * vq;
+                    evecs_colmajor[q * n + r] = s * vp + c * vq;
+                }
+            }
+        }
+    }
+
+    // Sort eigenvalues descending
+    std::vector<int> order(n);
+    std::iota(order.begin(), order.end(), 0);
+    std::sort(order.begin(), order.end(), [&](int i, int j) { return A[i * n + i] > A[j * n + j]; });
+
+    evals.resize(n);
+    std::vector<double> V_sorted(static_cast<std::size_t>(n) * n);
+    for (int k = 0; k < n; ++k) {
+        int src = order[k];
+        evals[k] = std::max(0.0, A[src * n + src]);
+        // Canonical sign: largest-magnitude entry positive
+        int jmax = 0;
+        double vmax = -1.0;
+        for (int r = 0; r < n; ++r) {
+            double v = std::abs(evecs_colmajor[src * n + r]);
+            if (v > vmax) { vmax = v; jmax = r; }
+        }
+        double sgn = (evecs_colmajor[src * n + jmax] < 0.0) ? -1.0 : 1.0;
+        for (int r = 0; r < n; ++r) V_sorted[k * n + r] = sgn * evecs_colmajor[src * n + r];
+    }
+    evecs_colmajor.swap(V_sorted);
+}
+
+inline void eig_1d_kernel(const std::vector<double>& coords, double lc,
+                          std::vector<double>& lam, std::vector<double>& V_colmajor) {
+    const int n = static_cast<int>(coords.size());
+    if (std::isinf(lc)) {
+        lam = {static_cast<double>(n)};
+        V_colmajor.assign(n, 1.0 / std::sqrt(static_cast<double>(n)));
+        return;
+    }
+    std::vector<double> R(static_cast<std::size_t>(n) * n);
+    const double inv2lc2 = 0.5 / (lc * lc);
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            double d = coords[i] - coords[j];
+            R[i * n + j] = std::exp(-d * d * inv2lc2);
+        }
+    }
+    jacobi_symmetric_eigen(n, R, lam, V_colmajor);
+}
+
+inline void kl_expansion_3d_structured(
+    const FEMesh3D& mesh,
+    const std::array<double, 3>& lc,
+    double threshold,
+    int& m_out,
+    std::vector<double>& lam_out,
+    std::vector<double>& V_elem_major,
+    std::vector<double>& sqrt_lam_V,
+    double& spectrum_out) {
+    const int nx = mesh.nelx, ny = mesh.nely, nz = mesh.nelz;
+    const int nele = mesh.nele;
+    if (nx * ny * nz != nele || nx <= 0) {
+        throw std::runtime_error("3D C++ Kronecker KL requires a structured (nelx, nely, nelz) mesh.");
+    }
+
+    std::vector<double> xs(nx), ys(ny), zs(nz);
+    for (int ix = 0; ix < nx; ++ix) xs[ix] = mesh.centroids[ix][0];
+    for (int iy = 0; iy < ny; ++iy) ys[iy] = mesh.centroids[iy * nx][1];
+    for (int iz = 0; iz < nz; ++iz) zs[iz] = mesh.centroids[iz * (nx * ny)][2];
+
+    std::vector<double> lx, Vx, ly, Vy, lz, Vz;
+    eig_1d_kernel(xs, lc[0], lx, Vx);
+    eig_1d_kernel(ys, lc[1], ly, Vy);
+    eig_1d_kernel(zs, lc[2], lz, Vz);
+
+    struct Mode { double lam; int iz, iy, ix; };
+    const int nkx = static_cast<int>(lx.size());
+    const int nky = static_cast<int>(ly.size());
+    const int nkz = static_cast<int>(lz.size());
+    std::vector<Mode> modes;
+    modes.reserve(static_cast<std::size_t>(nkx) * nky * nkz);
+    for (int a = 0; a < nkz; ++a)
+        for (int b = 0; b < nky; ++b)
+            for (int c = 0; c < nkx; ++c)
+                modes.push_back({lz[a] * ly[b] * lx[c], a, b, c});
+
+    std::stable_sort(modes.begin(), modes.end(), [](const Mode& u, const Mode& v) { return u.lam > v.lam; });
+
+    double cum = 0.0;
+    m_out = 0;
+    for (std::size_t k = 0; k < modes.size(); ++k) {
+        cum += modes[k].lam;
+        m_out = static_cast<int>(k) + 1;
+        if (cum / static_cast<double>(nele) >= threshold) break;
+    }
+    spectrum_out = cum / static_cast<double>(nele);
+
+    lam_out.resize(m_out);
+    V_elem_major.resize(static_cast<std::size_t>(nele) * m_out);
+    sqrt_lam_V.resize(static_cast<std::size_t>(nele) * m_out);
+
+    for (int k = 0; k < m_out; ++k) {
+        lam_out[k] = modes[k].lam;
+        const double sl = std::sqrt(modes[k].lam);
+        const int mz = modes[k].iz, my = modes[k].iy, mx = modes[k].ix;
+        for (int iz = 0; iz < nz; ++iz) {
+            const double vz = Vz[mz * nz + iz];
+            for (int iy = 0; iy < ny; ++iy) {
+                const double vzy = vz * Vy[my * ny + iy];
+                const int base = (iz * ny + iy) * nx;
+                for (int ix = 0; ix < nx; ++ix) {
+                    const int e = base + ix;
+                    const double v = vzy * Vx[mx * nx + ix];
+                    V_elem_major[static_cast<std::size_t>(e) * m_out + k] = v;
+                    sqrt_lam_V[static_cast<std::size_t>(e) * m_out + k] = sl * v;
+                }
+            }
+        }
+    }
+}
+
+inline UQData3D prepare_uq_data_3d(FEMesh3D& mesh, const MaterialConfig3D& mat, const UQConfig3D& uq) {
+    UQData3D data;
+    data.flg_loading = uq.enabled && uq.loading.enabled;
+    data.flg_material = uq.enabled && uq.material.enabled;
+    data.flg_geometric = uq.enabled && uq.geometric.enabled;
+
+    if (data.flg_loading) {
+        data.m1 = 3;
+        mesh.set_uniform_nodal_load(uq.loading.mu[0], uq.loading.mu[1], uq.loading.mu[2]);
+        for (int i = 0; i < 3; ++i)
+            for (int j = 0; j < 3; ++j)
+                data.load_chol[i][j] = (i == j) ? uq.loading.std_dev[i] : 0.0;
+    }
+
+    if (data.flg_material) {
+        kl_expansion_3d_structured(
+            mesh, uq.material.lc, uq.material.kl_threshold,
+            data.m2, data.mat_lam, data.mat_V, data.mat_sqrt_lam_V, data.mat_spectrum
+        );
+        auto [mu, sig] = uq.material.get_lognormal_params();
+        data.mat_mu = mu;
+        data.mat_sig = sig;
+        data.E0.assign(mesh.nele, std::exp(mu));
+    } else {
+        data.E0.assign(mesh.nele, mat.E);
+        data.mat_mu = std::log(mat.E);
+        data.mat_sig = 0.0;
+    }
+
+    if (data.flg_geometric) {
+        kl_expansion_3d_structured(
+            mesh, uq.geometric.lc, uq.geometric.kl_threshold,
+            data.m3, data.geo_lam, data.geo_V, data.geo_sqrt_lam_V, data.geo_spectrum
+        );
+        data.geo_lb = uq.geometric.lb;
+        data.geo_ub = uq.geometric.ub;
+        data.eta0.assign(mesh.nele, 0.5 * (data.geo_lb + data.geo_ub));
+    } else {
+        data.eta0.assign(mesh.nele, 0.5);
+    }
+
+    data.m = data.m1 + data.m2 + data.m3;
+    data.g_ext1.assign(static_cast<std::size_t>(mesh.ndof) * data.m, 0.0);
+    if (data.flg_loading) {
+        for (const auto& ld : mesh.nodal_loads) {
+            for (int comp = 0; comp < 3; ++comp) {
+                for (int col = 0; col < 3; ++col) {
+                    data.g_ext1[static_cast<std::size_t>(col) * mesh.ndof + 3 * ld.node + comp] +=
+                        data.load_chol[comp][col];
+                }
+            }
+        }
+    }
+    return data;
+}
+
+}  // namespace rto3d

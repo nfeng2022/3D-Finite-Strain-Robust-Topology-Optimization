@@ -1,0 +1,2744 @@
+<?xml version="1.0" ?>
+<!DOCTYPE Xdmf SYSTEM "Xdmf.dtd" []>
+<Xdmf Version="2.0">
+  <Domain>
+    <Grid Name="TopologyOptimization3D" GridType="Collection" CollectionType="Temporal">
+      <Grid Name="Iter_0001" GridType="Uniform">
+        <Time Value="1" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0001/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0001/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0001/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0001/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0001/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0001/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0001/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0005" GridType="Uniform">
+        <Time Value="5" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0005/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0005/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0005/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0005/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0005/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0005/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0005/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0010" GridType="Uniform">
+        <Time Value="10" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0010/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0010/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0010/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0010/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0010/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0010/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0010/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0015" GridType="Uniform">
+        <Time Value="15" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0015/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0015/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0015/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0015/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0015/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0015/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0015/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0020" GridType="Uniform">
+        <Time Value="20" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0020/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0020/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0020/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0020/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0020/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0020/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0020/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0025" GridType="Uniform">
+        <Time Value="25" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0025/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0025/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0025/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0025/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0025/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0025/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0025/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0030" GridType="Uniform">
+        <Time Value="30" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0030/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0030/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0030/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0030/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0030/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0030/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0030/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0035" GridType="Uniform">
+        <Time Value="35" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0035/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0035/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0035/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0035/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0035/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0035/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0035/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0040" GridType="Uniform">
+        <Time Value="40" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0040/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0040/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0040/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0040/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0040/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0040/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0040/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0045" GridType="Uniform">
+        <Time Value="45" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0045/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0045/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0045/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0045/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0045/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0045/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0045/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0050" GridType="Uniform">
+        <Time Value="50" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0050/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0050/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0050/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0050/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0050/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0050/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0050/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0055" GridType="Uniform">
+        <Time Value="55" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0055/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0055/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0055/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0055/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0055/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0055/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0055/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0060" GridType="Uniform">
+        <Time Value="60" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0060/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0060/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0060/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0060/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0060/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0060/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0060/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0065" GridType="Uniform">
+        <Time Value="65" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0065/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0065/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0065/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0065/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0065/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0065/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0065/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0070" GridType="Uniform">
+        <Time Value="70" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0070/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0070/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0070/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0070/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0070/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0070/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0070/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0075" GridType="Uniform">
+        <Time Value="75" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0075/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0075/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0075/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0075/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0075/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0075/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0075/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0080" GridType="Uniform">
+        <Time Value="80" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0080/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0080/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0080/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0080/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0080/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0080/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0080/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0085" GridType="Uniform">
+        <Time Value="85" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0085/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0085/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0085/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0085/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0085/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0085/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0085/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0090" GridType="Uniform">
+        <Time Value="90" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0090/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0090/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0090/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0090/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0090/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0090/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0090/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0095" GridType="Uniform">
+        <Time Value="95" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0095/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0095/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0095/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0095/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0095/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0095/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0095/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0100" GridType="Uniform">
+        <Time Value="100" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0100/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0100/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0100/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0100/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0100/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0100/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0100/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0105" GridType="Uniform">
+        <Time Value="105" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0105/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0105/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0105/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0105/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0105/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0105/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0105/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0110" GridType="Uniform">
+        <Time Value="110" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0110/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0110/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0110/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0110/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0110/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0110/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0110/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0115" GridType="Uniform">
+        <Time Value="115" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0115/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0115/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0115/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0115/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0115/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0115/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0115/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0120" GridType="Uniform">
+        <Time Value="120" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0120/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0120/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0120/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0120/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0120/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0120/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0120/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0125" GridType="Uniform">
+        <Time Value="125" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0125/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0125/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0125/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0125/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0125/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0125/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0125/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0130" GridType="Uniform">
+        <Time Value="130" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0130/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0130/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0130/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0130/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0130/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0130/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0130/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0135" GridType="Uniform">
+        <Time Value="135" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0135/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0135/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0135/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0135/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0135/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0135/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0135/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0140" GridType="Uniform">
+        <Time Value="140" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0140/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0140/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0140/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0140/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0140/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0140/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0140/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0145" GridType="Uniform">
+        <Time Value="145" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0145/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0145/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0145/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0145/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0145/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0145/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0145/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0150" GridType="Uniform">
+        <Time Value="150" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0150/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0150/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0150/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0150/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0150/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0150/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0150/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0155" GridType="Uniform">
+        <Time Value="155" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0155/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0155/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0155/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0155/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0155/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0155/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0155/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0160" GridType="Uniform">
+        <Time Value="160" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0160/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0160/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0160/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0160/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0160/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0160/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0160/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0165" GridType="Uniform">
+        <Time Value="165" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0165/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0165/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0165/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0165/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0165/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0165/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0165/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0170" GridType="Uniform">
+        <Time Value="170" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0170/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0170/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0170/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0170/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0170/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0170/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0170/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0175" GridType="Uniform">
+        <Time Value="175" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0175/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0175/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0175/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0175/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0175/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0175/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0175/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0180" GridType="Uniform">
+        <Time Value="180" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0180/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0180/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0180/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0180/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0180/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0180/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0180/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0185" GridType="Uniform">
+        <Time Value="185" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0185/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0185/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0185/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0185/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0185/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0185/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0185/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0190" GridType="Uniform">
+        <Time Value="190" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0190/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0190/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0190/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0190/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0190/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0190/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0190/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0195" GridType="Uniform">
+        <Time Value="195" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0195/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0195/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0195/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0195/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0195/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0195/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0195/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0200" GridType="Uniform">
+        <Time Value="200" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0200/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0200/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0200/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0200/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0200/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0200/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0200/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0205" GridType="Uniform">
+        <Time Value="205" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0205/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0205/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0205/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0205/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0205/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0205/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0205/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0210" GridType="Uniform">
+        <Time Value="210" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0210/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0210/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0210/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0210/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0210/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0210/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0210/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0215" GridType="Uniform">
+        <Time Value="215" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0215/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0215/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0215/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0215/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0215/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0215/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0215/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0220" GridType="Uniform">
+        <Time Value="220" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0220/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0220/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0220/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0220/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0220/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0220/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0220/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0225" GridType="Uniform">
+        <Time Value="225" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0225/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0225/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0225/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0225/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0225/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0225/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0225/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0230" GridType="Uniform">
+        <Time Value="230" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0230/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0230/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0230/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0230/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0230/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0230/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0230/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0235" GridType="Uniform">
+        <Time Value="235" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0235/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0235/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0235/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0235/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0235/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0235/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0235/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0240" GridType="Uniform">
+        <Time Value="240" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0240/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0240/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0240/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0240/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0240/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0240/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0240/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0245" GridType="Uniform">
+        <Time Value="245" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0245/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0245/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0245/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0245/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0245/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0245/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0245/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0250" GridType="Uniform">
+        <Time Value="250" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0250/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0250/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0250/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0250/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0250/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0250/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0250/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0255" GridType="Uniform">
+        <Time Value="255" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0255/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0255/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0255/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0255/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0255/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0255/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0255/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0260" GridType="Uniform">
+        <Time Value="260" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0260/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0260/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0260/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0260/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0260/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0260/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0260/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0265" GridType="Uniform">
+        <Time Value="265" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0265/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0265/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0265/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0265/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0265/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0265/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0265/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0270" GridType="Uniform">
+        <Time Value="270" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0270/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0270/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0270/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0270/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0270/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0270/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0270/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0275" GridType="Uniform">
+        <Time Value="275" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0275/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0275/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0275/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0275/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0275/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0275/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0275/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iter_0280" GridType="Uniform">
+        <Time Value="280" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="3000">
+          <DataItem Dimensions="3000 8" NumberType="Int" Precision="4" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/connectivity
+          </DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/mesh/nodes
+          </DataItem>
+        </Geometry>
+        <Attribute Name="density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0280/density
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_design" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0280/x_design
+          </DataItem>
+        </Attribute>
+        <Attribute Name="x_filtered" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0280/x_filtered
+          </DataItem>
+        </Attribute>
+        <Attribute Name="strain_energy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0280/strain_energy
+          </DataItem>
+        </Attribute>
+        <Attribute Name="pk1_stress_norm" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0280/pk1_stress_norm
+          </DataItem>
+        </Attribute>
+        <Attribute Name="sensitivity" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="3000" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0280/sensitivity
+          </DataItem>
+        </Attribute>
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="3751 3" NumberType="Float" Precision="8" Format="HDF">
+            pinned_column_3d_robust_coarse.h5:/steps/iter_0280/displacement
+          </DataItem>
+        </Attribute>
+      </Grid>
+    </Grid>
+  </Domain>
+</Xdmf>

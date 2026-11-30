@@ -65,6 +65,10 @@ Deterministic finite-strain 3D topology optimization can produce slender solid c
 - **Boundary Conditions & Load**: Bottom center pin $(u_x = u_y = u_z = 0)$ with symmetric bottom anti-twist restraints at the end-cap edges ($600 \pm 120\text{ mm}$, zero bending moment resistance), top center roller $(u_x = u_y = 0)$, and total compressive vertical load $P_z = -8{,}500\text{ N}$ ($\approx 0.98\,P_{\mathrm{cr}}$ of the solid deterministic column) distributed uniformly over the top-center $240 \times 240\text{ mm}$ load pad.
 - **3D Material Uncertainty (Robust Mode)**: Spatially varying 3D lognormal modulus random field $E_0(\mathbf{x}) \sim \mathrm{Lognormal}(3.0, 0.5625)$ with correlation lengths $l_c = (400, 400, \infty)\text{ mm}$ ($m = 6$ 3D KL modes capturing $> 92.1\%$ of variance spectrum, capturing antisymmetric bending imperfections along both $X$ and $Y$ axes plus quadratic cross-sectional modes), $\alpha = 1.0$.
 
+#### Design Problem Setup
+
+![3D Pinned Column Design Problem Setup](docs/figures/pinned_column_3d_setup.png)
+
 ---
 
 ### Stage 1: Coarse-Mesh Verification (`10 × 10 × 30`, 3,000 H8 Elements — Python & C++17)
@@ -208,9 +212,12 @@ pip install -e ".[dev]"
 │       └── results/               # coarse_python_{det,robust}/ & fine_cpp_{det,robust}/ (.log, .xmf, .csv)
 ├── scripts/
 │   ├── bin_to_h5.py               # Convert C++ .rto3d.bin archive to compressed ParaView .h5 + .xmf
+│   ├── generate_setup_figure_3d.py # Reproducible 3D design problem setup schematic generator
 │   ├── render_all_visuals.py      # Batch convert C++ outputs and render all 3D PNGs & GIFs
 │   └── verify_paraview_3d.py      # ParaView pvpython XDMF 2.0 Hexahedron validation script
-├── docs/animations/               # Pre-generated 3D summary figures and animated GIFs
+├── docs/
+│   ├── figures/                   # 3D design problem setup schematic
+│   └── animations/                # Pre-generated 3D summary figures and animated GIFs
 ├── pyproject.toml
 ├── requirements.txt
 ├── LICENSE

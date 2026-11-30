@@ -47,36 +47,36 @@ def main():
         )
         print(f"Converted fine Robust -> {fine_rob_h5}")
 
-    # 2. Render fine 20x20x60 3D visuals
+    # 2. Render refined fine 40x40x120 3D visuals
     if fine_det_h5.exists():
         generate_3d_optimization_gif(
             fine_det_h5,
             anim_dir / "pinned_column_3d_fine_det.gif",
-            title="3D Pinned Column (Fine 20x20x60, C++17) — Deterministic TO",
-            base_rgb=(0.18, 0.42, 0.78),
+            title="3D Pinned Column (Fine 40x40x120, C++17 GMG) — Deterministic TO",
+            base_rgb=(0.18, 0.44, 0.82),
         )
     if fine_rob_h5.exists():
         generate_3d_optimization_gif(
             fine_rob_h5,
             anim_dir / "pinned_column_3d_fine_robust.gif",
-            title="3D Pinned Column (Fine 20x20x60, C++17) — Robust TO (Material UQ)",
-            base_rgb=(0.78, 0.18, 0.20),
+            title="3D Pinned Column (Fine 40x40x120, C++17 GMG) — Robust TO (Material UQ)",
+            base_rgb=(0.82, 0.18, 0.20),
         )
     if fine_det_h5.exists() and fine_rob_h5.exists():
         render_3d_summary_png(
             fine_det_h5,
             fine_rob_h5,
             anim_dir / "pinned_column_3d_fine_summary.png",
-            det_label="Deterministic 3D (20x20x60, C++17)",
-            rob_label="Robust 3D (20x20x60, C++17, Material UQ)",
+            det_label="Deterministic 3D (40x40x120, C++17 GMG)",
+            rob_label="Robust 3D (40x40x120, C++17 GMG, Material UQ)",
         )
         generate_3d_comparison_gif(
             fine_det_h5,
             fine_rob_h5,
             anim_dir / "pinned_column_3d_fine_comparison.gif",
-            example_title="3D Pinned Column (Fine 20x20x60, 24,000 H8): Deterministic vs. Robust TO",
-            det_subtitle="Deterministic 3D (20x20x60)",
-            rob_subtitle="Robust 3D (20x20x60, Mat UQ)",
+            example_title="3D Pinned Column (Fine 40x40x120, 192,000 H8): Deterministic vs. Robust TO",
+            det_subtitle="Deterministic 3D (40x40x120)",
+            rob_subtitle="Robust 3D (40x40x120, Mat UQ)",
         )
 
     # 3. Render coarse 10x10x30 Python 3D visuals

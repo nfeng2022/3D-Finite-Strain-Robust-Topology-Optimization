@@ -31,22 +31,32 @@ int main(int argc, char** argv) {
             }
         }
 
-        if (cfg.mesh_file.empty()) {
-            throw std::runtime_error("mesh_file must be specified in config file.");
+        if (cfg.mesh_file.empty() && cfg.mesh_grid[0] <= 0) {
+            throw std::runtime_error("Either mesh_file or mesh_grid must be specified in config file.");
         }
 
         std::cout << "====================================================================\n";
         std::cout << "  3D Finite-Strain Robust Topology Optimization (C++17 Engine)\n";
         std::cout << "  Problem : " << cfg.name << "\n";
-        std::cout << "  Mesh    : " << cfg.mesh_file << "\n";
+        std::cout << "  Solver  : " << cfg.solver.solver_type << "\n";
+        if (cfg.mesh_grid[0] > 0) {
+            std::cout << "  Grid    : " << cfg.mesh_grid[0] << "x" << cfg.mesh_grid[1]
+                      << "x" << cfg.mesh_grid[2] << " (built-in structured 3D H8)\n";
+        } else {
+            std::cout << "  Mesh    : " << cfg.mesh_file << "\n";
+        }
         std::cout << "  Threads : " << rto3d::get_num_threads() << "\n";
         std::cout << "====================================================================\n" << std::flush;
 
-        rto3d::FEMesh3D mesh = rto3d::parse_feap_mesh_3d(cfg.mesh_file);
+        rto3d::FEMesh3D mesh = (cfg.mesh_grid[0] > 0 && cfg.solver.solver_type == "gmg")
+            ? rto3d::build_pinned_column_mesh_3d_gmg(
+                cfg.mesh_grid[0], cfg.mesh_grid[1], cfg.mesh_grid[2],
+                cfg.mesh_dims[0], cfg.mesh_dims[1], cfg.mesh_dims[2],
+                cfg.total_fz, cfg.load_pad_hw)
+            : rto3d::parse_feap_mesh_3d(cfg.mesh_file);
         std::cout << "Loaded 3D mesh: " << mesh.nelx << "x" << mesh.nely << "x" << mesh.nelz
                   << " (" << mesh.nele << " H8 elems, " << mesh.nnodes << " nodes, "
-                  << mesh.ndof << " DOFs, " << mesh.nfree << " free, lower CSC nnz="
-                  << mesh.csc_nnz << ")\n" << std::flush;
+                  << mesh.ndof << " DOFs, " << mesh.nfree << " free)\n" << std::flush;
 
         rto3d::TopologyOptimizer3D opt(std::move(mesh), cfg);
         auto res = opt.run(false);

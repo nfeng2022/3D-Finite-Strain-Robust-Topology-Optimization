@@ -53,26 +53,25 @@ public:
         structure_.attributes.transpose = false;
         structure_.blockSize = 1;
 
-        SparseSymbolicFactorOptions sfopts{};
-        sfopts.control = SparseDefaultControl;
-        sfopts.orderMethod = SparseOrderMetis;
-        sfopts.order = nullptr;
-        sfopts.ignoreRowsAndColumns = nullptr;
-        sfopts.malloc = std::malloc;
-        sfopts.free = std::free;
-        sfopts.reportError = nullptr;
+        sfopts_ = SparseSymbolicFactorOptions{};
+        sfopts_.control = SparseDefaultControl;
+        sfopts_.orderMethod = SparseOrderMetis;
+        sfopts_.order = nullptr;
+        sfopts_.ignoreRowsAndColumns = nullptr;
+        sfopts_.malloc = std::malloc;
+        sfopts_.free = std::free;
+        sfopts_.reportError = nullptr;
 
-        symbolic_chol_ = SparseFactor(SparseFactorizationCholesky, structure_, sfopts);
+        symbolic_chol_ = SparseFactor(SparseFactorizationCholesky, structure_, sfopts_);
         if (symbolic_chol_.status != SparseStatusOK) {
-            // Fallback to default ordering if MeTiS declines very small graphs
-            sfopts.orderMethod = SparseOrderDefault;
-            symbolic_chol_ = SparseFactor(SparseFactorizationCholesky, structure_, sfopts);
+            sfopts_.orderMethod = SparseOrderDefault;
+            symbolic_chol_ = SparseFactor(SparseFactorizationCholesky, structure_, sfopts_);
         }
-        symbolic_ldlt_ = SparseFactor(SparseFactorizationLDLT, structure_, sfopts);
-        if (symbolic_chol_.status != SparseStatusOK || symbolic_ldlt_.status != SparseStatusOK) {
-            throw std::runtime_error("Accelerate SparseFactor symbolic analysis failed.");
+        if (symbolic_chol_.status != SparseStatusOK) {
+            throw std::runtime_error("Accelerate SparseFactor Cholesky symbolic analysis failed.");
         }
         has_symbolic_ = true;
+        has_symbolic_ldlt_ = false;
 #elif defined(RTO3D_USE_EIGEN)
         has_symbolic_ = false;
 #endif
@@ -95,7 +94,14 @@ public:
         }
         SparseCleanup(numeric_);
 
-        // Fallback: pivoted symmetric indefinite LDL^T (post-buckling / indefinite tangent)
+        // Fallback: pivoted symmetric indefinite LDL^T (built lazily on first indefinite state)
+        if (!has_symbolic_ldlt_) {
+            symbolic_ldlt_ = SparseFactor(SparseFactorizationLDLT, structure_, sfopts_);
+            if (symbolic_ldlt_.status != SparseStatusOK) {
+                throw std::runtime_error("Accelerate SparseFactor LDLT symbolic analysis failed.");
+            }
+            has_symbolic_ldlt_ = true;
+        }
         numeric_ = SparseFactor(symbolic_ldlt_, A);
         if (numeric_.status != SparseStatusOK) {
             SparseCleanup(numeric_);
@@ -159,9 +165,9 @@ public:
     void cleanup() {
 #ifdef RTO3D_USE_ACCELERATE
         if (has_numeric_) { SparseCleanup(numeric_); has_numeric_ = false; }
+        if (has_symbolic_ldlt_) { SparseCleanup(symbolic_ldlt_); has_symbolic_ldlt_ = false; }
         if (has_symbolic_) {
             SparseCleanup(symbolic_chol_);
-            SparseCleanup(symbolic_ldlt_);
             has_symbolic_ = false;
         }
 #else
@@ -175,10 +181,12 @@ private:
     std::vector<long> col_starts_;
     std::vector<int> row_indices_;
     bool has_symbolic_ = false;
+    bool has_symbolic_ldlt_ = false;
     bool has_numeric_ = false;
 
 #ifdef RTO3D_USE_ACCELERATE
     SparseMatrixStructure structure_{};
+    SparseSymbolicFactorOptions sfopts_{};
     SparseOpaqueSymbolicFactorization symbolic_chol_{};
     SparseOpaqueSymbolicFactorization symbolic_ldlt_{};
     SparseOpaqueFactorization_Double numeric_{};

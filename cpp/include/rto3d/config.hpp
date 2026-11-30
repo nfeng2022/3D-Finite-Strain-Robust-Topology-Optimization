@@ -82,6 +82,9 @@ struct NonlinearSolverConfig3D {
     bool tol_rforce = false;
     int max_c_updates = 45;
     bool verbose = false;
+    std::string solver_type = "direct";  // "direct" (MeTiS+Chol/LDLT) or "gmg" (3D Element-Galerkin Multigrid)
+    double gmg_nr_tol = 1e-7;
+    double gmg_uq_tol = 1e-6;
 };
 
 struct OptimizationConfig3D {
@@ -127,6 +130,10 @@ struct OptimizationConfig3D {
 struct ProblemConfig3D {
     std::string name = "rto3d_cpp_problem";
     std::string mesh_file;
+    std::array<int, 3> mesh_grid = {0, 0, 0};          // optional structured pinned-column grid (nelx nely nelz)
+    std::array<double, 3> mesh_dims = {1200.0, 1200.0, 3600.0};
+    double total_fz = -8500.0;
+    double load_pad_hw = 120.0;
     std::string output_prefix;
     MaterialConfig3D material;
     UQConfig3D uq;
@@ -168,7 +175,14 @@ inline ProblemConfig3D load_config_file(const std::string& path) {
 
         if (key == "name") cfg.name = val;
         else if (key == "mesh_file") cfg.mesh_file = val;
+        else if (key == "mesh_grid") { std::istringstream ss(val); ss >> cfg.mesh_grid[0] >> cfg.mesh_grid[1] >> cfg.mesh_grid[2]; }
+        else if (key == "mesh_dims") { std::istringstream ss(val); ss >> cfg.mesh_dims[0] >> cfg.mesh_dims[1] >> cfg.mesh_dims[2]; }
+        else if (key == "total_fz") cfg.total_fz = std::stod(val);
+        else if (key == "load_pad_hw") cfg.load_pad_hw = std::stod(val);
         else if (key == "output_prefix") cfg.output_prefix = val;
+        else if (key == "solver_type") cfg.solver.solver_type = val;
+        else if (key == "gmg_nr_tol") cfg.solver.gmg_nr_tol = std::stod(val);
+        else if (key == "gmg_uq_tol") cfg.solver.gmg_uq_tol = std::stod(val);
         else if (key == "E") cfg.material.E = std::stod(val);
         else if (key == "nu") cfg.material.nu = std::stod(val);
         else if (key == "E_min_ratio") cfg.material.E_min_ratio = std::stod(val);

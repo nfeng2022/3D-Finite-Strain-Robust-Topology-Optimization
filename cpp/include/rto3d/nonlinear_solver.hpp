@@ -248,7 +248,8 @@ inline FEASolution3D solve_nonlinear_fea_3d(
     double pE,
     double pEL,
     double c_start,
-    const std::function<void(const std::string&)>& log_fn = nullptr) {
+    const std::function<void(const std::string&)>& log_fn = nullptr,
+    const std::vector<double>* u_init = nullptr) {
     const auto t0 = std::chrono::steady_clock::now();
     const int nfree = mesh.nfree;
     const int ndof = mesh.ndof;
@@ -341,6 +342,40 @@ inline FEASolution3D solve_nonlinear_fea_3d(
         }
         return false;
     };
+
+    // Fast warm-start path: attempt a single full-load NR solve from previous iteration's u
+    // Falls back immediately to exact zero-start adaptive load-stepping if non-convergent or distorted.
+    if (u_init != nullptr && static_cast<int>(u_init->size()) == ndof) {
+        std::vector<double> u_new(ndof, 0.0);
+        bool dist = false; int n_it = 0; double tol = 0.0;
+        std::vector<NRIterRecord3D> recs;
+        bool ok = nr_step(*u_init, 1.0, u_new, dist, n_it, tol, recs);
+        total_nr_iters += n_it;
+        if (ok) {
+            LoadStepRecord3D sr{c_vec[0], 1, 1.0, 1.0, true, false, std::move(recs), tol, "Warm-start"};
+            emit_step_nr_table(log_fn, sr);
+            if (!solver.factorize(K_vals)) {
+                throw std::runtime_error("Final tangent stiffness factorization failed.");
+            }
+            FEASolution3D sol;
+            sol.u = std::move(u_new);
+            sol.F_ext.assign(ndof, 0.0);
+            for (int i = 0; i < nfree; ++i) sol.F_ext[mesh.free_dof[i]] = mesh.Pf[i];
+            sol.F_int = std::move(F_int);
+            sol.eleF = std::move(eleF);
+            sol.eleP = std::move(eleP);
+            sol.eleA = std::move(eleA);
+            sol.eleEnergy = std::move(eleEnergy);
+            sol.c_vec = std::move(c_vec);
+            sol.num_c_updates = mat.interp_flag
+                ? static_cast<int>(std::llround((sol.c_vec[0] - mat.c0) / std::max(mat.dc, 1e-12))) : 0;
+            sol.num_load_steps = 1;
+            sol.total_nr_iters = total_nr_iters;
+            sol.solve_time = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+            sol.step_history.push_back(std::move(sr));
+            return sol;
+        }
+    }
 
     for (int c_iter = 0; c_iter <= max_c_updates; ++c_iter) {
         std::vector<double> u_prev(ndof, 0.0), u_new(ndof, 0.0);

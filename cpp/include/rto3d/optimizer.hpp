@@ -13,10 +13,12 @@
 #include "config.hpp"
 #include "element.hpp"
 #include "filters.hpp"
+#include "gmg_engine.hpp"
 #include "io_xdmf.hpp"
 #include "logger.hpp"
 #include "mesh.hpp"
 #include "mma.hpp"
+#include "multigrid_solver.hpp"
 #include "parallel.hpp"
 #include "random_field.hpp"
 #include "sparse_solver.hpp"
@@ -75,8 +77,13 @@ public:
             );
         }
 
-        // One-time symbolic factorization for the entire 3D optimization
-        solver_.analyze(mesh_.nfree, mesh_.csc_col_starts, mesh_.csc_row_indices);
+        use_gmg_ = (cfg_.solver.solver_type == "gmg");
+        if (use_gmg_) {
+            gmg_.setup(mesh_);
+        } else {
+            // One-time symbolic factorization for the entire 3D optimization
+            solver_.analyze(mesh_.nfree, mesh_.csc_col_starts, mesh_.csc_row_indices);
+        }
 
         if (cfg_.opt.filter_enabled && cfg_.opt.filter_radius > 0.0) {
             filter_ = build_density_filter_3d(
@@ -167,10 +174,21 @@ public:
         std::function<void(const std::string&)> log_fn_1 = nullptr;
         if (log_fea_1) log_fn_1 = [&](const std::string& s) { logger.write_line(s); };
 
-        EvaluationResult3D ev = has_uq_
-            ? evaluate_robust_3d(x_phys, x_filt, beta_cur, proj_active, mesh_, elem_, solver_,
-                                 mat, cfg_.uq, uq_data_, cfg_.solver, pE, pEL, mat.c0, log_fn_1)
-            : evaluate_deterministic_3d(x_phys, mesh_, elem_, solver_, mat, cfg_.solver, pE, pEL, mat.c0, log_fn_1);
+        GMGWarmCache3D gmg_cache;
+        EvaluationResult3D ev;
+        if (use_gmg_) {
+            ev = has_uq_
+                ? evaluate_robust_gmg_3d(x_phys, x_filt, beta_cur, proj_active, mesh_, elem_, gmg_,
+                                         mat, cfg_.uq, uq_data_, cfg_.solver, pE, pEL, mat.c0,
+                                         cfg_.solver.gmg_nr_tol, cfg_.solver.gmg_uq_tol, gmg_cache, log_fn_1)
+                : evaluate_deterministic_gmg_3d(x_phys, mesh_, elem_, gmg_, mat, cfg_.solver, pE, pEL, mat.c0,
+                                                cfg_.solver.gmg_nr_tol, cfg_.solver.gmg_uq_tol, gmg_cache, log_fn_1);
+        } else {
+            ev = has_uq_
+                ? evaluate_robust_3d(x_phys, x_filt, beta_cur, proj_active, mesh_, elem_, solver_,
+                                     mat, cfg_.uq, uq_data_, cfg_.solver, pE, pEL, mat.c0, log_fn_1)
+                : evaluate_deterministic_3d(x_phys, mesh_, elem_, solver_, mat, cfg_.solver, pE, pEL, mat.c0, log_fn_1);
+        }
 
         double f0 = ev.objective;
         const double f0_scale = 1.0 / std::max(std::abs(f0), 1e-12);
@@ -319,10 +337,20 @@ public:
             std::function<void(const std::string&)> log_fn = nullptr;
             if (log_fea) log_fn = [&](const std::string& s) { logger.write_line(s); };
 
-            ev = has_uq_
-                ? evaluate_robust_3d(x_phys, x_filt, beta_cur, proj_active, mesh_, elem_, solver_,
-                                     mat, cfg_.uq, uq_data_, cfg_.solver, pE, pEL, c_try, log_fn)
-                : evaluate_deterministic_3d(x_phys, mesh_, elem_, solver_, mat, cfg_.solver, pE, pEL, c_try, log_fn);
+            if (use_gmg_) {
+                ev = has_uq_
+                    ? evaluate_robust_gmg_3d(x_phys, x_filt, beta_cur, proj_active, mesh_, elem_, gmg_,
+                                             mat, cfg_.uq, uq_data_, cfg_.solver, pE, pEL, c_try,
+                                             cfg_.solver.gmg_nr_tol, cfg_.solver.gmg_uq_tol, gmg_cache, log_fn)
+                    : evaluate_deterministic_gmg_3d(x_phys, mesh_, elem_, gmg_, mat, cfg_.solver, pE, pEL, c_try,
+                                                    cfg_.solver.gmg_nr_tol, cfg_.solver.gmg_uq_tol, gmg_cache, log_fn);
+            } else {
+                const std::vector<double>* u_warm = ev.fea.u.empty() ? nullptr : &ev.fea.u;
+                ev = has_uq_
+                    ? evaluate_robust_3d(x_phys, x_filt, beta_cur, proj_active, mesh_, elem_, solver_,
+                                         mat, cfg_.uq, uq_data_, cfg_.solver, pE, pEL, c_try, log_fn, u_warm)
+                    : evaluate_deterministic_3d(x_phys, mesh_, elem_, solver_, mat, cfg_.solver, pE, pEL, c_try, log_fn, u_warm);
+            }
             c_prev_used = ev.fea.c_vec[0];
 
             f0 = ev.objective;
@@ -357,7 +385,11 @@ public:
                 result.history.empty() ? 0 : result.history.back().iter,
                 result.xPhys, result.u, result.eleEnergy
             };
-            save_binary_results_3d(cfg_.output_prefix + ".rto3d.bin", mesh_, result.history, result.snapshots, final_snap);
+            if (static_cast<int>(mesh_.conn.size()) == mesh_.nele) {
+                save_binary_results_3d(cfg_.output_prefix + ".rto3d.bin", mesh_, result.history, result.snapshots, final_snap);
+            } else {
+                save_binary_results_structured_3d(cfg_.output_prefix + ".rto3d.bin", mesh_, result.history, result.snapshots, final_snap);
+            }
             save_history_csv_3d(cfg_.output_prefix + "_history.csv", result.history);
         }
 
@@ -374,10 +406,12 @@ private:
     ProblemConfig3D cfg_;
     ElementData3D elem_;
     SymmetricSparseSolver solver_;
+    GeometricMultigridSolver3D gmg_;
     DensityFilter3D filter_;
     SymmetryOperator3D symm_;
     UQData3D uq_data_;
     std::vector<char> solid_mask_;
+    bool use_gmg_ = false;
     bool use_filter_ = false;
     bool use_symm_ = false;
     bool has_uq_ = false;

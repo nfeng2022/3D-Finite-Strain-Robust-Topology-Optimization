@@ -1,4 +1,11 @@
-"""3D visualization and animated GIF generation from HDF5 3D archives."""
+"""3D visualization and animated GIF generation from HDF5 3D archives.
+
+Uses:
+  - Exterior-surface voxel Poly3DCollection for coarse meshes (nelx <= 16), and
+  - High-speed Numba-accelerated trilinear iso-surface 3D raymarching with
+    smooth gradient normals, studio Phong lighting, and ambient occlusion for
+    high-resolution fine 3D meshes (e.g. 40x40x120 = 192,000 H8 elements).
+"""
 
 from __future__ import annotations
 
@@ -9,25 +16,258 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+from numba import njit, prange
 import numpy as np
 from PIL import Image
+
+
+@njit(cache=True)
+def _trilinear_sample(rho: np.ndarray, x: float, y: float, z: float,
+                      nx: int, ny: int, nz: int) -> float:
+    """Sample continuous density field rho[nz, ny, nx] at normalized grid coords (x in [0,nx], ...)."""
+    fx = x - 0.5
+    fy = y - 0.5
+    fz = z - 0.5
+    ix = int(np.floor(fx))
+    iy = int(np.floor(fy))
+    iz = int(np.floor(fz))
+    tx = fx - ix
+    ty = fy - iy
+    tz = fz - iz
+
+    def get(px: int, py: int, pz: int) -> float:
+        if px < 0 or px >= nx or py < 0 or py >= ny or pz < 0 or pz >= nz:
+            return 0.0
+        return rho[pz, py, px]
+
+    c000 = get(ix, iy, iz)
+    c100 = get(ix + 1, iy, iz)
+    c010 = get(ix, iy + 1, iz)
+    c110 = get(ix + 1, iy + 1, iz)
+    c001 = get(ix, iy, iz + 1)
+    c101 = get(ix + 1, iy, iz + 1)
+    c011 = get(ix, iy + 1, iz + 1)
+    c111 = get(ix + 1, iy + 1, iz + 1)
+
+    c00 = c000 * (1.0 - tx) + c100 * tx
+    c10 = c010 * (1.0 - tx) + c110 * tx
+    c01 = c001 * (1.0 - tx) + c101 * tx
+    c11 = c011 * (1.0 - tx) + c111 * tx
+    c0 = c00 * (1.0 - ty) + c10 * ty
+    c1 = c01 * (1.0 - ty) + c11 * ty
+    return c0 * (1.0 - tz) + c1 * tz
+
+
+@njit(parallel=True, cache=True)
+def _raymarch_isosurface(
+    rho: np.ndarray,
+    Lx: float, Ly: float, Lz: float,
+    img_w: int, img_h: int,
+    elev_deg: float, azim_deg: float,
+    threshold: float,
+    r_base: float, g_base: float, b_base: float,
+) -> np.ndarray:
+    """Render smooth studio-lit 3D iso-surface of rho[nz, ny, nx] via orthographic raymarching."""
+    nz, ny, nx = rho.shape
+    dx = Lx / nx
+    dy = Ly / ny
+    dz = Lz / nz
+    cx, cy, cz = 0.5 * Lx, 0.5 * Ly, 0.5 * Lz
+
+    el = np.deg2rad(elev_deg)
+    az = np.deg2rad(azim_deg)
+    # Camera forward direction (from camera toward target)
+    vx = -np.cos(el) * np.cos(az)
+    vy = -np.cos(el) * np.sin(az)
+    vz = -np.sin(el)
+    # Camera right vector
+    rx = -np.sin(az)
+    ry = np.cos(az)
+    rz = 0.0
+    # Camera up vector = right x (-forward) = (-forward) x ... -> up = (-sin(el)*cos(az), -sin(el)*sin(az), cos(el))
+    ux = -np.sin(el) * np.cos(az)
+    uy = -np.sin(el) * np.sin(az)
+    uz = np.cos(el)
+
+    # Bounding projection scale so full 3D box fits cleanly with margin
+    half_h = 0.54 * (Lz * np.cos(el) + np.sqrt(Lx * Lx + Ly * Ly) * np.sin(el))
+    half_w = half_h * (float(img_w) / float(img_h))
+
+    # Two studio directional lights (key + cool rim/fill) in world space
+    l1x, l1y, l1z = 0.45, -0.55, 0.70
+    n1 = np.sqrt(l1x * l1x + l1y * l1y + l1z * l1z)
+    l1x /= n1; l1y /= n1; l1z /= n1
+    # Rotate light with camera so shading stays crisp across rotating GIFs
+    kx = l1x * rx + l1y * ux - l1z * vx
+    ky = l1x * ry + l1y * uy - l1z * vy
+    kz = l1x * rz + l1y * uz - l1z * vz
+    kn = np.sqrt(kx * kx + ky * ky + kz * kz)
+    kx /= kn; ky /= kn; kz /= kn
+
+    fx_l = -0.6 * rx + 0.3 * ux - 0.7 * vx
+    fy_l = -0.6 * ry + 0.3 * uy - 0.7 * vy
+    fz_l = -0.6 * rz + 0.3 * uz - 0.7 * vz
+    fn_l = np.sqrt(fx_l * fx_l + fy_l * fy_l + fz_l * fz_l)
+    fx_l /= fn_l; fy_l /= fn_l; fz_l /= fn_l
+
+    step = 0.35 * min(dx, min(dy, dz))
+    max_diag = np.sqrt(Lx * Lx + Ly * Ly + Lz * Lz)
+    out = np.ones((img_h, img_w, 3), dtype=np.float64)
+
+    for py in prange(img_h):
+        # 2x2 supersampling for crisp anti-aliased edges
+        for px in range(img_w):
+            cr_acc = 0.0
+            cg_acc = 0.0
+            cb_acc = 0.0
+            for sy in range(2):
+                sv = 1.0 - 2.0 * (py + 0.25 + 0.5 * sy) / img_h
+                for sx in range(2):
+                    su = 2.0 * (px + 0.25 + 0.5 * sx) / img_w - 1.0
+                    ox = cx + su * half_w * rx + sv * half_h * ux - max_diag * vx
+                    oy = cy + su * half_w * ry + sv * half_h * uy - max_diag * vy
+                    oz = cz + su * half_w * rz + sv * half_h * uz - max_diag * vz
+
+                    # Ray-AABB intersection with [0, Lx] x [0, Ly] x [0, Lz]
+                    tmin = -1e18
+                    tmax = 1e18
+                    # X slab
+                    if abs(vx) > 1e-12:
+                        t1 = (0.0 - ox) / vx
+                        t2 = (Lx - ox) / vx
+                        if t1 > t2:
+                            t1, t2 = t2, t1
+                        if t1 > tmin: tmin = t1
+                        if t2 < tmax: tmax = t2
+                    elif ox < 0.0 or ox > Lx:
+                        tmax = -1.0
+                    # Y slab
+                    if abs(vy) > 1e-12:
+                        t1 = (0.0 - oy) / vy
+                        t2 = (Ly - oy) / vy
+                        if t1 > t2:
+                            t1, t2 = t2, t1
+                        if t1 > tmin: tmin = t1
+                        if t2 < tmax: tmax = t2
+                    elif oy < 0.0 or oy > Ly:
+                        tmax = -1.0
+                    # Z slab
+                    if abs(vz) > 1e-12:
+                        t1 = (0.0 - oz) / vz
+                        t2 = (Lz - oz) / vz
+                        if t1 > t2:
+                            t1, t2 = t2, t1
+                        if t1 > tmin: tmin = t1
+                        if t2 < tmax: tmax = t2
+                    elif oz < 0.0 or oz > Lz:
+                        tmax = -1.0
+
+                    hit = False
+                    hx = hy = hz = 0.0
+                    if tmax > tmin and tmax > 0.0:
+                        t_cur = max(tmin, 0.0)
+                        prev_val = _trilinear_sample(
+                            rho, (ox + t_cur * vx) / dx, (oy + t_cur * vy) / dy, (oz + t_cur * vz) / dz,
+                            nx, ny, nz
+                        )
+                        if prev_val >= threshold:
+                            hit = True
+                            hx = ox + t_cur * vx
+                            hy = oy + t_cur * vy
+                            hz = oz + t_cur * vz
+                        else:
+                            t_prev = t_cur
+                            t_cur += step
+                            while t_cur <= tmax:
+                                val = _trilinear_sample(
+                                    rho, (ox + t_cur * vx) / dx, (oy + t_cur * vy) / dy, (oz + t_cur * vz) / dz,
+                                    nx, ny, nz
+                                )
+                                if val >= threshold:
+                                    # 5-step binary refinement for razor-sharp iso-surface
+                                    a = t_prev
+                                    b = t_cur
+                                    for _ in range(5):
+                                        mid = 0.5 * (a + b)
+                                        mv = _trilinear_sample(
+                                            rho, (ox + mid * vx) / dx, (oy + mid * vy) / dy, (oz + mid * vz) / dz,
+                                            nx, ny, nz
+                                        )
+                                        if mv >= threshold:
+                                            b = mid
+                                        else:
+                                            a = mid
+                                    th = 0.5 * (a + b)
+                                    hx = ox + th * vx
+                                    hy = oy + th * vy
+                                    hz = oz + th * vz
+                                    hit = True
+                                    break
+                                t_prev = t_cur
+                                t_cur += step
+
+                    if hit:
+                        gx = hx / dx
+                        gy = hy / dy
+                        gz = hz / dz
+                        # Boundary-aware outward normal via central difference of density
+                        eps = 0.65
+                        d_x = _trilinear_sample(rho, gx + eps, gy, gz, nx, ny, nz) - _trilinear_sample(rho, gx - eps, gy, gz, nx, ny, nz)
+                        d_y = _trilinear_sample(rho, gx, gy + eps, gz, nx, ny, nz) - _trilinear_sample(rho, gx, gy - eps, gz, nx, ny, nz)
+                        d_z = _trilinear_sample(rho, gx, gy, gz + eps, nx, ny, nz) - _trilinear_sample(rho, gx, gy, gz - eps, nx, ny, nz)
+                        nx_v = -d_x; ny_v = -d_y; nz_v = -d_z
+                        # Clamp face normals at domain walls (z=0, z=Lz, etc.)
+                        if gz < 0.35: nz_v -= 1.5
+                        elif gz > nz - 0.35: nz_v += 1.5
+                        if gx < 0.35: nx_v -= 1.5
+                        elif gx > nx - 0.35: nx_v += 1.5
+                        if gy < 0.35: ny_v -= 1.5
+                        elif gy > ny - 0.35: ny_v += 1.5
+                        nn = np.sqrt(nx_v * nx_v + ny_v * ny_v + nz_v * nz_v)
+                        if nn > 1e-12:
+                            nx_v /= nn; ny_v /= nn; nz_v /= nn
+                        else:
+                            nx_v = -vx; ny_v = -vy; nz_v = -vz
+
+                        # Soft local ambient occlusion along normal
+                        ao1 = _trilinear_sample(rho, gx + 1.4 * nx_v, gy + 1.4 * ny_v, gz + 1.4 * nz_v, nx, ny, nz)
+                        ao2 = _trilinear_sample(rho, gx + 3.0 * nx_v, gy + 3.0 * ny_v, gz + 3.0 * nz_v, nx, ny, nz)
+                        ao = max(0.45, 1.0 - 0.35 * ao1 - 0.25 * ao2)
+
+                        diff1 = max(0.0, nx_v * kx + ny_v * ky + nz_v * kz)
+                        diff2 = max(0.0, nx_v * fx_l + ny_v * fy_l + nz_v * fz_l)
+                        # Blinn-Phong specular highlight
+                        hx_l = kx - vx; hy_l = ky - vy; hz_l = kz - vz
+                        hn = np.sqrt(hx_l * hx_l + hy_l * hy_l + hz_l * hz_l)
+                        spec = max(0.0, (nx_v * hx_l + ny_v * hy_l + nz_v * hz_l) / max(hn, 1e-12)) ** 24
+
+                        shade = (0.26 + 0.68 * diff1 + 0.20 * diff2) * ao
+                        cr_acc += min(1.0, r_base * shade + 0.22 * spec)
+                        cg_acc += min(1.0, g_base * shade + 0.22 * spec)
+                        cb_acc += min(1.0, b_base * shade + 0.22 * spec)
+                    else:
+                        cr_acc += 1.0
+                        cg_acc += 1.0
+                        cb_acc += 1.0
+
+            out[py, px, 0] = 0.25 * cr_acc
+            out[py, px, 1] = 0.25 * cg_acc
+            out[py, px, 2] = 0.25 * cb_acc
+    return out
 
 
 def _extract_voxel_surface(occ: np.ndarray, dx: float, dy: float, dz: float):
     """Extract only exterior boundary quad faces of an occupancy grid (nz, ny, nx) -> (verts, face_z)."""
     nz, ny, nx = occ.shape
     pad = np.pad(occ, 1, mode="constant", constant_values=False)
-
-    # 6 face directions: (axis_shift, 4 corner offsets in (x, y, z), shade)
     directions = [
-        ((-1, 0, 0), [(0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0)], 0.55),  # -z
-        ((+1, 0, 0), [(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)], 1.00),  # +z
-        ((0, -1, 0), [(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)], 0.72),  # -y
-        ((0, +1, 0), [(0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0)], 0.88),  # +y
-        ((0, 0, -1), [(0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0)], 0.68),  # -x
-        ((0, 0, +1), [(1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1)], 0.92),  # +x
+        ((-1, 0, 0), [(0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0)], 0.55),
+        ((+1, 0, 0), [(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)], 1.00),
+        ((0, -1, 0), [(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)], 0.72),
+        ((0, +1, 0), [(0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0)], 0.88),
+        ((0, 0, -1), [(0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0)], 0.68),
+        ((0, 0, +1), [(1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1)], 0.92),
     ]
-
     quads = []
     shades = []
     for (sz, sy, sx), corners, shade in directions:
@@ -43,7 +283,6 @@ def _extract_voxel_surface(occ: np.ndarray, dx: float, dy: float, dz: float):
         q[:, :, 2] = (zz[:, None] + c[None, :, 2]) * dz
         quads.append(q)
         shades.append(np.full(len(zz), shade, dtype=np.float64))
-
     if not quads:
         return np.zeros((0, 4, 3)), np.zeros(0)
     return np.concatenate(quads, axis=0), np.concatenate(shades, axis=0)
@@ -51,8 +290,23 @@ def _extract_voxel_surface(occ: np.ndarray, dx: float, dy: float, dz: float):
 
 def _plot_3d_solid(ax, rho_3d: np.ndarray, Lx: float, Ly: float, Lz: float,
                    threshold: float = 0.5, elev: float = 18.0, azim: float = 35.0,
-                   base_rgb=(0.76, 0.16, 0.18)):
+                   base_rgb=(0.76, 0.16, 0.18), img_size: tuple[int, int] = (320, 560)):
     nz, ny, nx = rho_3d.shape
+    if nx >= 20:
+        img = _raymarch_isosurface(
+            np.ascontiguousarray(rho_3d, dtype=np.float64),
+            float(Lx), float(Ly), float(Lz),
+            img_size[0], img_size[1],
+            float(elev), float(azim), float(threshold),
+            float(base_rgb[0]), float(base_rgb[1]), float(base_rgb[2]),
+        )
+        ax.imshow(img, interpolation="bilinear")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        return
+
     occ = rho_3d >= threshold
     quads, shades = _extract_voxel_surface(occ, Lx / nx, Ly / ny, Lz / nz)
     if len(quads) > 0:
@@ -100,7 +354,7 @@ def render_3d_summary_png(
     det_label: str = "Deterministic 3D",
     rob_label: str = "Robust 3D (Material UQ)",
 ) -> Path:
-    """Render 4-panel 3D summary PNG: Det 3D + mid-Z slice vs Robust 3D + mid-Z slice."""
+    """Render 4-panel 3D summary PNG: Det 3D + vertical/horizontal cuts vs Robust 3D + cuts."""
     out_png = Path(out_png)
     out_png.parent.mkdir(parents=True, exist_ok=True)
 
@@ -122,15 +376,16 @@ def render_3d_summary_png(
         r_std = float(fr["history/std_compliance"][-1])
         r_vol = float(fr["history/volume_fraction"][-1])
 
-    fig = plt.figure(figsize=(13.5, 5.4), dpi=150)
+    fig = plt.figure(figsize=(13.5, 5.4), dpi=160)
     gs = fig.add_gridspec(2, 4, width_ratios=[1.35, 0.85, 1.35, 0.85], height_ratios=[1.0, 1.0])
-
-    ax_d3d = fig.add_subplot(gs[:, 0], projection="3d")
-    _plot_3d_solid(ax_d3d, d_rho, dL[0], dL[1], dL[2], threshold=threshold, base_rgb=(0.18, 0.42, 0.78))
-    ax_d3d.set_title(f"{det_label}\nf0={d_f0:,.1f}, Vol={d_vol:.4f}", fontsize=10.5, pad=6)
 
     d_vslice, v_title = _best_vertical_slice(d_rho, ref_rho=r_rho)
     r_vslice, _ = _best_vertical_slice(r_rho, ref_rho=r_rho)
+
+    ax_d3d = fig.add_subplot(gs[:, 0], projection=("3d" if dnx < 20 else None))
+    _plot_3d_solid(ax_d3d, d_rho, dL[0], dL[1], dL[2], threshold=threshold,
+                   base_rgb=(0.18, 0.44, 0.82), img_size=(460, 760))
+    ax_d3d.set_title(f"{det_label}\nf0={d_f0:,.1f}, Vol={d_vol:.4f}", fontsize=10.5, pad=6)
 
     ax_dxz = fig.add_subplot(gs[0, 1])
     ax_dxz.imshow(d_vslice, origin="lower", cmap="coolwarm", vmin=0, vmax=1, aspect="equal")
@@ -142,8 +397,9 @@ def render_3d_summary_png(
     ax_dxy.set_title("Mid-Z Cross Section (X-Y)", fontsize=9)
     ax_dxy.set_xticks([]); ax_dxy.set_yticks([])
 
-    ax_r3d = fig.add_subplot(gs[:, 2], projection="3d")
-    _plot_3d_solid(ax_r3d, r_rho, rL[0], rL[1], rL[2], threshold=threshold, base_rgb=(0.78, 0.18, 0.20))
+    ax_r3d = fig.add_subplot(gs[:, 2], projection=("3d" if rnx < 20 else None))
+    _plot_3d_solid(ax_r3d, r_rho, rL[0], rL[1], rL[2], threshold=threshold,
+                   base_rgb=(0.82, 0.18, 0.20), img_size=(460, 760))
     ax_r3d.set_title(
         f"{rob_label}\nObj={r_obj:,.1f} (E={r_mean:,.1f}, S={r_std:,.1f}), Vol={r_vol:.4f}",
         fontsize=10.0, pad=6,
@@ -160,7 +416,7 @@ def render_3d_summary_png(
     ax_rxy.set_xticks([]); ax_rxy.set_yticks([])
 
     plt.tight_layout()
-    plt.savefig(out_png, dpi=150, bbox_inches="tight")
+    plt.savefig(out_png, dpi=160, bbox_inches="tight")
     plt.close(fig)
     return out_png
 
@@ -170,10 +426,10 @@ def generate_3d_optimization_gif(
     gif_path: str | Path,
     title: str = "3D Topology Optimization",
     threshold: float = 0.5,
-    max_frames: int = 40,
+    max_frames: int = 36,
     fps: int = 6,
     dpi: int = 95,
-    base_rgb=(0.76, 0.16, 0.18),
+    base_rgb=(0.82, 0.18, 0.20),
 ) -> Path:
     """Generate a lightweight (<5 MB) animated GIF of 3D topology evolution + convergence curve."""
     gif_path = Path(gif_path)
@@ -209,9 +465,10 @@ def generate_3d_optimization_gif(
             fig = plt.figure(figsize=(10.0, 4.4), dpi=dpi)
             gs = fig.add_gridspec(2, 3, width_ratios=[1.35, 0.75, 1.25])
 
-            ax3d = fig.add_subplot(gs[:, 0], projection="3d")
-            _plot_3d_solid(ax3d, rho, L[0], L[1], L[2], threshold=threshold, azim=azim, base_rgb=base_rgb)
-            ax3d.set_title(f"3D Iso-Solid (Iter {it_cur})", fontsize=9.5, pad=4)
+            ax3d = fig.add_subplot(gs[:, 0], projection=("3d" if nx < 20 else None))
+            _plot_3d_solid(ax3d, rho, L[0], L[1], L[2], threshold=threshold, azim=azim,
+                           base_rgb=base_rgb, img_size=(300, 500))
+            ax3d.set_title(f"3D Iso-Surface (Iter {it_cur})", fontsize=9.5, pad=4)
 
             ax_xz = fig.add_subplot(gs[0, 1])
             ax_xz.imshow(v_slice, origin="lower", cmap="coolwarm", vmin=0, vmax=1, aspect="equal")
@@ -266,11 +523,11 @@ def generate_3d_comparison_gif(
     det_subtitle: str = "Deterministic 3D",
     rob_subtitle: str = "Robust 3D (Material UQ)",
     threshold: float = 0.5,
-    max_frames: int = 38,
+    max_frames: int = 36,
     fps: int = 6,
     dpi: int = 92,
 ) -> Path:
-    """Generate a side-by-side 3D comparison GIF (Det vs Robust + mid-Z cross-sections)."""
+    """Generate a side-by-side 3D comparison GIF (Det vs Robust + cross-sections)."""
     gif_path = Path(gif_path)
     gif_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -312,8 +569,9 @@ def generate_3d_comparison_gif(
             fig = plt.figure(figsize=(11.2, 4.6), dpi=dpi)
             gs = fig.add_gridspec(2, 4, width_ratios=[1.3, 0.75, 1.3, 0.75])
 
-            ax1 = fig.add_subplot(gs[:, 0], projection="3d")
-            _plot_3d_solid(ax1, d_rho, dL[0], dL[1], dL[2], threshold=threshold, azim=azim, base_rgb=(0.18, 0.42, 0.78))
+            ax1 = fig.add_subplot(gs[:, 0], projection=("3d" if dnx < 20 else None))
+            _plot_3d_solid(ax1, d_rho, dL[0], dL[1], dL[2], threshold=threshold, azim=azim,
+                           base_rgb=(0.18, 0.44, 0.82), img_size=(280, 480))
             ax1.set_title(f"{det_subtitle}\nIt {it_d}, f0={f_d:,.1f}", fontsize=9.2, pad=4)
 
             ax2 = fig.add_subplot(gs[0, 1])
@@ -326,8 +584,9 @@ def generate_3d_comparison_gif(
             ax3.set_title("Mid-Z Sec", fontsize=8)
             ax3.set_xticks([]); ax3.set_yticks([])
 
-            ax4 = fig.add_subplot(gs[:, 2], projection="3d")
-            _plot_3d_solid(ax4, r_rho, rL[0], rL[1], rL[2], threshold=threshold, azim=azim, base_rgb=(0.78, 0.18, 0.20))
+            ax4 = fig.add_subplot(gs[:, 2], projection=("3d" if rnx < 20 else None))
+            _plot_3d_solid(ax4, r_rho, rL[0], rL[1], rL[2], threshold=threshold, azim=azim,
+                           base_rgb=(0.82, 0.18, 0.20), img_size=(280, 480))
             ax4.set_title(f"{rob_subtitle}\nIt {it_r}, Obj={f_r:,.1f}", fontsize=9.2, pad=4)
 
             ax5 = fig.add_subplot(gs[0, 3])

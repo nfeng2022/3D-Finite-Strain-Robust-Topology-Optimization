@@ -222,10 +222,11 @@ inline EvaluationResult3D evaluate_deterministic_3d(
     double pE,
     double pEL,
     double c_start,
-    const std::function<void(const std::string&)>& log_fn = nullptr) {
+    const std::function<void(const std::string&)>& log_fn = nullptr,
+    const std::vector<double>* u_init = nullptr) {
     std::vector<double> E0_vec(mesh.nele, mat.E);
     EvaluationResult3D res;
-    res.fea = solve_nonlinear_fea_3d(mesh, elem, solver, xPhys, E0_vec, mat, solver_cfg, pE, pEL, c_start, log_fn);
+    res.fea = solve_nonlinear_fea_3d(mesh, elem, solver, xPhys, E0_vec, mat, solver_cfg, pE, pEL, c_start, log_fn, u_init);
     res.fea_time = res.fea.solve_time;
 
     const auto ta0 = std::chrono::steady_clock::now();
@@ -263,13 +264,14 @@ inline EvaluationResult3D evaluate_robust_3d(
     double pE,
     double pEL,
     double c_start,
-    const std::function<void(const std::string&)>& log_fn = nullptr) {
+    const std::function<void(const std::string&)>& log_fn = nullptr,
+    const std::vector<double>* u_init = nullptr) {
     const int nele = mesh.nele, ndof = mesh.ndof, nfree = mesh.nfree;
     const int m = uq_data.m;
     const int n_pairs = (m * (m + 1)) / 2;
 
     EvaluationResult3D res;
-    res.fea = solve_nonlinear_fea_3d(mesh, elem, solver, xPhys, uq_data.E0, mat, solver_cfg, pE, pEL, c_start, log_fn);
+    res.fea = solve_nonlinear_fea_3d(mesh, elem, solver, xPhys, uq_data.E0, mat, solver_cfg, pE, pEL, c_start, log_fn, u_init);
     res.fea_time = res.fea.solve_time;
 
     const auto tu0 = std::chrono::steady_clock::now();

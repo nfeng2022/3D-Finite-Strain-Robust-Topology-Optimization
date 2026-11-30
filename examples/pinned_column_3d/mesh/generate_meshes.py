@@ -45,11 +45,13 @@ def build_3d_pinned_column_mesh(
 
     # Bottom center pin: ux=uy=uz=0
     bot_center = nid(ix_c, iy_c, 0)
-    # Symmetric bottom anti-twist (prevents rigid rotation about Z while allowing free X/Y bending)
-    bot_xm = nid(ix_c - 1, iy_c, 0)
-    bot_xp = nid(ix_c + 1, iy_c, 0)
-    bot_ym = nid(ix_c, iy_c - 1, 0)
-    bot_yp = nid(ix_c, iy_c + 1, 0)
+    # Symmetric bottom anti-twist at end-cap edge (600 +/- pad_hw) for mesh-independent BCs
+    off_x = max(1, int(round(load_pad_half_width / dx)))
+    off_y = max(1, int(round(load_pad_half_width / dy)))
+    bot_xm = nid(ix_c - off_x, iy_c, 0)
+    bot_xp = nid(ix_c + off_x, iy_c, 0)
+    bot_ym = nid(ix_c, iy_c - off_y, 0)
+    bot_yp = nid(ix_c, iy_c + off_y, 0)
 
     # Top center roller: ux=uy=0 (uz free)
     top_center = nid(ix_c, iy_c, nelz)
@@ -80,6 +82,10 @@ def build_3d_pinned_column_mesh(
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Generate 3D Pinned Column FEAP meshes")
+    parser.add_argument("--fine-60", action="store_true", help="Also write 60x60x180 (648k elems, ~85 MB) FEAP mesh")
+    args = parser.parse_args()
     mesh_dir = Path(__file__).resolve().parent
 
     # 1. Coarse mesh for Python testing & debugging (10 x 10 x 30 = 3,000 H8 elements, 11,253 DOFs)
@@ -91,11 +97,21 @@ if __name__ == "__main__":
     )
     print(f"Wrote coarse FEAP mesh: {p_coarse} ({coarse.nele} elems, {coarse.nnodes} nodes, {coarse.ndof} DOFs, {len(coarse.nodal_loads)} loaded nodes)")
 
-    # 2. Fine mesh for high-performance C++ run (20 x 20 x 60 = 24,000 H8 elements, 80,703 DOFs)
+    # 2. Medium-fine mesh (20 x 20 x 60 = 24,000 H8 elements, 80,703 DOFs)
     fine = build_3d_pinned_column_mesh(20, 20, 60)
     p_fine = write_feap_mesh_3d(
         fine,
         mesh_dir / "pinned_column_3d_20x20x60.txt",
-        title="3D Pinned Column Fine Mesh (20x20x60 H8, 1200x1200x3600 mm, Pz=-8500 N)",
+        title="3D Pinned Column Medium-Fine Mesh (20x20x60 H8, 1200x1200x3600 mm, Pz=-8500 N)",
     )
-    print(f"Wrote fine FEAP mesh:   {p_fine} ({fine.nele} elems, {fine.nnodes} nodes, {fine.ndof} DOFs, {len(fine.nodal_loads)} loaded nodes)")
+    print(f"Wrote 20x20x60 FEAP mesh: {p_fine} ({fine.nele} elems, {fine.nnodes} nodes, {fine.ndof} DOFs, {len(fine.nodal_loads)} loaded nodes)")
+
+    # 3. Optional ultra-fine mesh (60 x 60 x 180 = 648,000 H8 elements, 2,020,503 DOFs)
+    if args.fine_60:
+        ultra = build_3d_pinned_column_mesh(60, 60, 180)
+        p_ultra = write_feap_mesh_3d(
+            ultra,
+            mesh_dir / "pinned_column_3d_60x60x180.txt",
+            title="3D Pinned Column Refined Fine Mesh (60x60x180 H8, 1200x1200x3600 mm, Pz=-8500 N)",
+        )
+        print(f"Wrote 60x60x180 FEAP mesh: {p_ultra} ({ultra.nele} elems, {ultra.nnodes} nodes, {ultra.ndof} DOFs, {len(ultra.nodal_loads)} loaded nodes)")

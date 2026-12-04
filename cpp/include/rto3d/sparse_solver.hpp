@@ -96,9 +96,14 @@ public:
         }
         SparseCleanup(numeric_);
 
-        // Fallback: pivoted symmetric indefinite LDL^T (built lazily on first indefinite state)
+        // Fallback: pivoted symmetric indefinite LDL^T (built lazily with deterministic
+        // SparseOrderAMD to avoid an Apple Accelerate ARM64 libSparse bug where
+        // SparseFactorizationLDLT + SparseOrderMetis intermittently raises SIGBUS/SIGILL
+        // on large 300k+ DOF 3D meshes).
         if (!has_symbolic_ldlt_) {
-            symbolic_ldlt_ = SparseFactor(SparseFactorizationLDLT, structure_, sfopts_);
+            SparseSymbolicFactorOptions ldlt_opts = sfopts_;
+            ldlt_opts.orderMethod = SparseOrderAMD;
+            symbolic_ldlt_ = SparseFactor(SparseFactorizationLDLT, structure_, ldlt_opts);
             if (symbolic_ldlt_.status != SparseStatusOK) {
                 throw std::runtime_error("Accelerate SparseFactor LDLT symbolic analysis failed.");
             }
@@ -155,8 +160,7 @@ public:
         X_colmajor.resize(static_cast<std::size_t>(n_) * ncols);
 #ifdef RTO3D_USE_ACCELERATE
         if (is_ldlt_) {
-            // Pivoted LDL^T: solve column-by-column via DenseVector_Double to avoid
-            // Apple Accelerate multi-RHS LDLT SIGBUS on large 3D systems (>200k DOFs).
+            // Solve column-by-column via DenseVector_Double on pivoted LDL^T.
             for (int c = 0; c < ncols; ++c) {
                 const std::size_t off = static_cast<std::size_t>(c) * static_cast<std::size_t>(n_);
                 DenseVector_Double bv{n_, const_cast<double*>(B_colmajor.data() + off)};
@@ -164,8 +168,7 @@ public:
                 SparseSolve(numeric_, bv, xv);
             }
         } else {
-            // SPD Cholesky: chunk into blocks of <= 16 columns for BLAS3 throughput
-            // without triggering oversized internal multi-RHS workspace allocations.
+            // SPD Cholesky: chunk <= 16 columns for full BLAS3 throughput.
             constexpr int kMaxChunk = 16;
             SparseAttributes_t mattr{};
             mattr.kind = SparseOrdinary;

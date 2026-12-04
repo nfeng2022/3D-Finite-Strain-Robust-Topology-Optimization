@@ -1,11 +1,32 @@
 #include <iostream>
 #include <string>
 
+#if defined(__APPLE__) || defined(__linux__)
+#include <csignal>
+#include <cstdlib>
+#include <execinfo.h>
+#include <unistd.h>
+static void crash_signal_handler(int sig) {
+    const char msg[] = "\n[FATAL] Caught signal, stack trace:\n";
+    (void)::write(STDERR_FILENO, msg, sizeof(msg) - 1);
+    void* frames[48];
+    int n = backtrace(frames, 48);
+    backtrace_symbols_fd(frames, n, STDERR_FILENO);
+    std::_Exit(128 + sig);
+}
+#endif
+
 #include "rto3d/config.hpp"
 #include "rto3d/mesh.hpp"
 #include "rto3d/optimizer.hpp"
 
 int main(int argc, char** argv) {
+#if defined(__APPLE__) || defined(__linux__)
+    std::signal(SIGBUS, crash_signal_handler);
+    std::signal(SIGSEGV, crash_signal_handler);
+    std::signal(SIGILL, crash_signal_handler);
+    std::signal(SIGABRT, crash_signal_handler);
+#endif
     if (argc < 2) {
         std::cerr << "Usage: " << argv[0]
                   << " <config.cfg> [--max-loop N] [--output-prefix PATH] [--threads T]\n";

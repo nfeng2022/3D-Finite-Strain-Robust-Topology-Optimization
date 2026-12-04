@@ -1,3 +1,27 @@
+// ============================================================================
+//  uq_sensitivity.hpp — 2nd-Order Perturbation UQ & Coupled Adjoint Sensitivities
+// ============================================================================
+// Evaluates both deterministic compliance sensitivity and robust compliance
+// objective J = E[f0] + alpha * Std[f0] with exact analytical design
+// sensitivities dJ/dxPhys using the 2nd-order Taylor-perturbation UQ method
+// and the coupled 3-level adjoint system (mukl -> lambdak -> lambda0) for
+// direct sparse LDL^T solves.
+//
+// Major sections in this header:
+//   1. Evaluation & Element Scalar Derivative Data Structures
+//   2. Per-Element Chain-Rule Scalar Derivatives (SIMP, LEI, Lognormal Mat UQ,
+//      Heaviside Geo UQ up to 3rd mixed order wrt xi and xPhys)
+//   3. Deterministic Compliance Adjoint Sensitivity (direct sparse path)
+//   4. Robust UQ Evaluation & Coupled Adjoint Sensitivity:
+//        - Forward UQ1: K_T * (du/dxi_k) = g_ext1_k - g_int1_k
+//        - Forward UQ2: K_T * (d2u/dxi_k dxi_l) = -g_int2_kl
+//        - 2nd-Order Taylor Compliance Mean E[f0] & Std[f0]
+//        - Adjoint Solve 1: K_T * mukl = -c_kl * F_ext  (single solve + scaling)
+//        - Adjoint Solve 2: K_T * lambdak = -dJ/du_k - d(mukl.Rkl)/du_k
+//        - Adjoint Solve 3: K_T * lambda0 = -dJ/du0  - d(mukl.Rkl + lamk.Rk)/du0
+//        - Total Design Gradient: dJ/dxPhys = dR0/dx + dRk/dx + dRkl/dx
+// ============================================================================
+
 #pragma once
 
 #include <chrono>
@@ -16,23 +40,31 @@
 
 namespace rto3d {
 
+// === SECTION 1: EVALUATION RESULT & ELEMENT SCALAR DERIVATIVE CONTAINERS ===
+
+// Returned by deterministic and robust evaluation routines for each optimization loop.
 struct EvaluationResult3D {
-    double objective = 0.0;
-    std::vector<double> df0_dxPhys;
-    double mean_f = 0.0;
-    double std_f = 0.0;
-    double f0_nominal = 0.0;
-    FEASolution3D fea;
-    double fea_time = 0.0;
-    double uq_adj_time = 0.0;
+    double objective = 0.0;             // Objective value: f0 (det) or E[f0] + alpha*Std[f0] (robust)
+    std::vector<double> df0_dxPhys;     // Analytical gradient d(objective)/d(xPhys) per element (nele)
+    double mean_f = 0.0;                // 2nd-order perturbation mean compliance E[f0]
+    double std_f = 0.0;                 // 2nd-order perturbation compliance std deviation Std[f0]
+    double f0_nominal = 0.0;            // Nominal compliance F_ext^T * u0 at xi = 0
+    FEASolution3D fea;                  // Converged nominal nonlinear FEA solution
+    double fea_time = 0.0;              // Wall-clock time for nominal nonlinear FEA [s]
+    double uq_adj_time = 0.0;           // Wall-clock time for UQ forward + coupled adjoint solves [s]
 };
 
+// All per-element scalar quantities and partial derivatives wrt random modes xi_k, xi_l
+// and physical density xPhys needed across UQ1, UQ2, Adjoint1, and Adjoint2.
 struct ElemScalarDerivsFull {
     double E_simped, E_simpedL, gamma, dg, d2g, d3g, dE_dxf, dEL_dxf;
     std::vector<double> dxf_dxi, d2xf_dxidxf, dE_dxi, dEL_dxi, d2E_dxidxf, d2EL_dxidxf;
     std::vector<double> d2xf_dxi2, d3xf_dxi2dxf, d2E_dxi2, d2EL_dxi2, d3E_dxi2dxf, d3EL_dxi2dxf;
 };
 
+// === SECTION 2: PER-ELEMENT SCALAR CHAIN-RULE DERIVATIVES (UQ + SIMP + LEI) ===
+// Computes exact derivatives of E_simped, E_simpedL, LEI weight gamma, and
+// projected density xf with respect to all m random modes (xi_1..xi_m) and xPhys.
 inline ElemScalarDerivsFull compute_elem_scalar_derivs(
     int e, double xf, double xopt_e, double c_e, double E0,
     const MaterialConfig3D& mat, double pE, double pEL,
@@ -41,6 +73,7 @@ inline ElemScalarDerivsFull compute_elem_scalar_derivs(
     const double E_min = mat.E_min();
     const double dminL = mat.dminL;
 
+    // --- Sub-step: SIMP moduli (nonlinear E_simped, linear-LEI E_simpedL) & LEI gamma derivs ---
     ElemScalarDerivsFull d;
     const double simpE = pow_d0(xf, pE), d1_pE = pow_d1(xf, pE), d2_pE = pow_d2(xf, pE), d3_pE = pow_d3(xf, pE);
     const double simpEL = pow_d0(xf, pEL), d1_pEL = pow_d1(xf, pEL), d2_pEL = pow_d2(xf, pEL), d3_pEL = pow_d3(xf, pEL);
@@ -59,6 +92,7 @@ inline ElemScalarDerivsFull compute_elem_scalar_derivs(
     d.d2xf_dxi2.assign(m * m, 0.0);
     d.d3xf_dxi2dxf.assign(m * m, 0.0);
 
+    // --- Sub-step: Material UQ derivatives dE0/dxi, d2E0/dxi2 (lognormal KL field) ---
     std::vector<double> dE0_dxi(m, 0.0), d2E0_dxi2(m * m, 0.0);
     if (uq.flg_material && m2 > 0) {
         const double f1 = E0 * uq.mat_sig;
@@ -73,6 +107,7 @@ inline ElemScalarDerivsFull compute_elem_scalar_derivs(
         }
     }
 
+    // --- Sub-step: Geometric UQ derivatives dxf/dxi .. d3xf/(dxi2 dxf) (uniform eta KL field) ---
     if (uq.flg_geometric && proj_active && m3 > 0) {
         const double eta0 = uq.eta0[e];
         const double t1 = std::tanh(beta_proj * eta0);
@@ -103,6 +138,7 @@ inline ElemScalarDerivsFull compute_elem_scalar_derivs(
         }
     }
 
+    // --- Sub-step: Product-rule expansion for SIMP moduli wrt (xi_k, xi_l, xPhys) ---
     d.dE_dxf = (E0 - E_min) * d1_pE;
     d.dEL_dxf = (E0 - E_minL) * d1_pEL;
     const double om_dminL = 1.0 - dminL;
@@ -144,6 +180,9 @@ inline ElemScalarDerivsFull compute_elem_scalar_derivs(
     return d;
 }
 
+// === SECTION 3: DETERMINISTIC ADJOINT COMPLIANCE SENSITIVITY (DIRECT PATH) ===
+// Computes elemental sensitivity lam^T * (dF_int / dxPhys_e) using cached Gauss-point
+// 1st PK stress eleP and 4th-order tangent eleA from the converged nominal FEA.
 inline std::vector<double> compute_det_sensitivity_3d(
     const std::vector<double>& u,
     const std::vector<double>& lam,
@@ -213,6 +252,8 @@ inline std::vector<double> compute_det_sensitivity_3d(
     return sens;
 }
 
+// Runs nominal nonlinear FEA, solves single adjoint K_T * lam = -F_ext, and
+// returns deterministic compliance f0 = F_ext^T * u and analytical gradient df0/dxPhys.
 inline EvaluationResult3D evaluate_deterministic_3d(
     const std::vector<double>& xPhys,
     const FEMesh3D& mesh,
@@ -250,6 +291,10 @@ inline EvaluationResult3D evaluate_deterministic_3d(
     return res;
 }
 
+// === SECTION 4: ROBUST UQ EVALUATION & COUPLED ADJOINT SENSITIVITIES (DIRECT PATH) ===
+// Computes J = E[f0] + alpha * Std[f0] via 2nd-order perturbation UQ over m KL/load modes
+// and exact analytical sensitivities dJ/dxPhys via the 3-level coupled adjoint system
+// (mukl -> lambdak -> lambda0), reusing the single SparseLDLT factorization of K_T(u0).
 inline EvaluationResult3D evaluate_robust_3d(
     const std::vector<double>& xPhys,
     const std::vector<double>& xopt,
@@ -283,7 +328,7 @@ inline EvaluationResult3D evaluate_robust_3d(
     const auto& eleA = res.fea.eleA;
     const auto& c_vec = res.fea.c_vec;
 
-    // Precompute element scalar derivatives once per element (reused in UQ1, UQ2, Adj1, Adj2)
+    // --- Sub-step 4.0: Precompute element scalar chain-rule derivatives (reused in UQ1/2 & Adj1/2) ---
     std::vector<ElemScalarDerivsFull> sd(nele);
     parallel_for(nele, [&](std::size_t e) {
         sd[e] = compute_elem_scalar_derivs(
@@ -292,7 +337,8 @@ inline EvaluationResult3D evaluate_robust_3d(
         );
     });
 
-    // --- 1. UQ1: assemble g_int1 (ndof x m) ---
+    // --- Sub-step 4.1 (UQ1): Assemble 1st-order internal force derivative g_int1 = dF_int/dxi_k ---
+    // Solves K_T * (du/dxi_k) = g_ext1_k - g_int1_k for k = 0..m-1.
     std::vector<double> g_int1_ele(static_cast<std::size_t>(nele) * 24 * m, 0.0);
     parallel_for(nele, [&](std::size_t e) {
         const auto& elem = elem_bank.at(e);
@@ -369,7 +415,9 @@ inline EvaluationResult3D evaluate_robust_3d(
             du_dxi[static_cast<std::size_t>(k) * ndof + mesh.free_dof[i]] =
                 du_f[static_cast<std::size_t>(k) * nfree + i];
 
-    // --- 2. UQ2: assemble g_int2 (ndof x n_pairs) ---
+    // --- Sub-step 4.2 (UQ2): Assemble 2nd-order perturbation RHS g_int2 (ndof x n_pairs) ---
+    // Includes 6th-order hyperelastic tangent contractions A6(dF_k, dF_l) and solves
+    // K_T * (d2u / dxi_k dxi_l) = -g_int2_kl for all symmetric pairs k <= l.
     std::vector<double> g_int2_ele(static_cast<std::size_t>(nele) * 24 * n_pairs, 0.0);
     parallel_for(nele, [&](std::size_t e) {
         const auto& elem = elem_bank.at(e);
@@ -499,7 +547,8 @@ inline EvaluationResult3D evaluate_robust_3d(
             d2u_dxi2[static_cast<std::size_t>(p) * ndof + mesh.free_dof[i]] =
                 d2u_f[static_cast<std::size_t>(p) * nfree + i];
 
-    // --- 3. Compliance Taylor expansion & UQ statistics ---
+    // --- Sub-step 4.3: 2nd-Order Taylor Compliance Statistics (E[f0], Var[f0], Std[f0]) ---
+    // E[f0] = f0(0) + 0.5 * tr(H_f), Var[f0] = ||grad_f||^2 + 0.5 * ||H_f||_F^2.
     auto dot_ndof = [&](const double* a, const double* b) {
         double s = 0.0;
         for (int i = 0; i < ndof; ++i) s += a[i] * b[i];
@@ -535,8 +584,8 @@ inline EvaluationResult3D evaluate_robust_3d(
     const double obj = mean_f + alpha * std_f;
     const double alpha_over_std = (std_f > 1e-30) ? (alpha / std_f) : 0.0;
 
-    // --- 4. Coupled Adjoint System: mukl, lambdak, lambda0 ---
-    // Note: all RHS for mukl are scalar multiples of F_ext_f! Solve ONE system Kff * w = -Pf and scale!
+    // --- Sub-step 4.4: Coupled Adjoint Level 1 — mukl (for 2nd-order state d2u/dxi2) ---
+    // All n_pairs RHS vectors are scalar multiples of -F_ext -> solve Kff * w = -Pf ONCE and scale!
     std::vector<double> neg_Pf(nfree), base_mu_f(nfree);
     for (int i = 0; i < nfree; ++i) neg_Pf[i] = -mesh.Pf[i];
     solver.solve(neg_Pf, base_mu_f);
@@ -553,7 +602,8 @@ inline EvaluationResult3D evaluate_robust_3d(
         }
     }
 
-    // Adjoint UQ1: dRkl_du0_ele (nele*24), dRkl_dui_ele (nele*24*m), dRkl_dxf (nele)
+    // --- Sub-step 4.5: Differentiate 2nd-order residual mukl^T * Rkl wrt (u0, du/dxi_k, xPhys) ---
+    // Contracts 6th-order (A6) and 8th-order (A8) hyperelastic tangents at each Gauss point.
     std::vector<double> dRkl_du0_ele(static_cast<std::size_t>(nele) * 24, 0.0);
     std::vector<double> dRkl_dui_ele(static_cast<std::size_t>(nele) * 24 * m, 0.0);
     std::vector<double> dRkl_dxf(nele, 0.0);
@@ -779,7 +829,7 @@ inline EvaluationResult3D evaluate_robust_3d(
         dRkl_dxf[e] = acc_dxf;
     });
 
-    // Solve lambdak (ndof x m)
+    // --- Sub-step 4.6: Coupled Adjoint Level 2 — solve lambdak (ndof x m) ---
     std::vector<double> rhs_lamk_f(static_cast<std::size_t>(nfree) * m, 0.0);
     for (int i = 0; i < m; ++i) {
         double* rcol = &rhs_lamk_f[static_cast<std::size_t>(i) * nfree];
@@ -811,7 +861,7 @@ inline EvaluationResult3D evaluate_robust_3d(
             lambdak[static_cast<std::size_t>(k) * ndof + mesh.free_dof[i]] =
                 lamk_f[static_cast<std::size_t>(k) * nfree + i];
 
-    // Adjoint UQ2: dRk_du0_ele (nele*24), dRk_dxf (nele)
+    // --- Sub-step 4.7: Differentiate 1st-order residual lambdak^T * Rk wrt (u0, xPhys) ---
     std::vector<double> dRk_du0_ele(static_cast<std::size_t>(nele) * 24, 0.0);
     std::vector<double> dRk_dxf(nele, 0.0);
 
@@ -936,7 +986,7 @@ inline EvaluationResult3D evaluate_robust_3d(
         dRk_dxf[e] = acc_dxf;
     });
 
-    // Solve lambda0 (ndof)
+    // --- Sub-step 4.8: Coupled Adjoint Level 3 — solve nominal adjoint lambda0 & sum dJ/dxPhys ---
     std::vector<double> rhs_lam0_f(nfree, 0.0);
     for (int f = 0; f < nfree; ++f) {
         int dof = mesh.free_dof[f];

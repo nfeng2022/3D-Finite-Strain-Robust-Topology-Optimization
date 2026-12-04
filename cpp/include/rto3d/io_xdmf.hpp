@@ -1,3 +1,15 @@
+// ============================================================================
+//  io_xdmf.hpp — Binary Result Archive (.rto3d.bin) & CSV History Export
+// ============================================================================
+// Defines the lightweight result-archiving data structures and writers used by
+// the C++17 optimization engine:
+//   1. HistoryRecord3D & Snapshot3D containers
+//   2. Self-describing binary archive writer (`RTO3DB01` format) storing mesh
+//      geometry, convergence history, periodic snapshots, and final state
+//      (convertible to HDF5 + ParaView XDMF via `scripts/bin_to_h5.py`)
+//   3. Comma-separated convergence history CSV writer for live plotting
+// ============================================================================
+
 #pragma once
 
 #include <cstdint>
@@ -12,35 +24,41 @@
 
 namespace rto3d {
 
+// === SECTION 1: HISTORY & SNAPSHOT DATA STRUCTURES ===
+
+// Per-iteration optimization, continuation, and FEA performance telemetry.
 struct HistoryRecord3D {
-    int iter = 0;
-    double f0 = 0.0;
-    double mean_f = 0.0;
-    double std_f = 0.0;
-    double vol = 0.0;
-    double dx = 0.0;
-    double df = 0.0;
-    double pE = 0.0;
-    double pL = 0.0;
-    double beta = 0.0;
-    double c_final = 0.0;
-    int c_updates = 0;
-    int fea_steps = 0;
-    int fea_nr = 0;
-    double fea_time = 0.0;
-    double uq_adj_time = 0.0;
-    double total_time = 0.0;
+    int iter = 0;           // 1-based outer optimization iteration number
+    double f0 = 0.0;        // Objective value: f0 (det) or E[f0] + alpha*Std[f0] (robust)
+    double mean_f = 0.0;    // Expected compliance E[f0]
+    double std_f = 0.0;     // Compliance standard deviation Std[f0] (0 if deterministic)
+    double vol = 0.0;       // Current physical material volume fraction
+    double dx = 0.0;        // Max absolute design variable change ||x_k - x_{k-1}||_inf
+    double df = 0.0;        // Scaled objective change |f0_s(k) - f0_s(k-1)|
+    double pE = 0.0;        // Active SIMP penalty exponent for nonlinear modulus
+    double pL = 0.0;        // Active SIMP penalty exponent for linear LEI modulus
+    double beta = 0.0;      // Active Heaviside projection sharpness (0 if inactive)
+    double c_final = 0.0;   // Converged LEI Heaviside cutoff c used in FEA
+    int c_updates = 0;      // Number of adaptive LEI c-shifts during FEA
+    int fea_steps = 0;      // Number of converged incremental load steps
+    int fea_nr = 0;         // Total Newton-Raphson iterations across all steps
+    double fea_time = 0.0;  // Nonlinear FEA solve wall-clock time [s]
+    double uq_adj_time = 0.0;// UQ perturbation + coupled adjoint solve time [s]
+    double total_time = 0.0;// Total wall-clock time for this optimization iteration [s]
 };
 
+// Full 3D field snapshot saved periodically (every `save_interval` iters) for ParaView/animation.
 struct Snapshot3D {
-    int iter = 0;
-    std::vector<double> xPhys;      // (nele)
-    std::vector<double> u;          // (ndof)
-    std::vector<double> eleEnergy;  // (nele)
+    int iter = 0;                   // Iteration number at which snapshot was captured
+    std::vector<double> xPhys;      // Physical element densities (nele)
+    std::vector<double> u;          // Converged nodal displacements (ndof = 3 * nnodes)
+    std::vector<double> eleEnergy;  // Element total strain energy (nele)
 };
 
-// Self-describing binary archive (.rto3d.bin) + CSV history + direct ParaView XDMF
-// scripts/bin_to_h5.py converts .rto3d.bin into exact compressed .h5 + .xmf matching Python.
+// === SECTION 2: BINARY ARCHIVE WRITER (RTO3DB01 FORMAT) ===
+// Writes a self-describing binary archive (.rto3d.bin) containing header metadata,
+// nodal coordinates, H8 connectivity, history table, periodic snapshots, and final state.
+// Use `scripts/bin_to_h5.py` to convert .rto3d.bin into compressed .h5 + .xmf for ParaView.
 inline void save_binary_results_3d(
     const std::string& bin_path,
     const FEMesh3D& mesh,
@@ -60,6 +78,7 @@ inline void save_binary_results_3d(
                   static_cast<std::streamsize>(v.size() * sizeof(double)));
     };
 
+    // --- Sub-step: Write 8-byte format magic header & mesh/record dimensions ---
     const char magic[8] = {'R', 'T', 'O', '3', 'D', 'B', '0', '1'};
     ofs.write(magic, 8);
     write_i32(mesh.nnodes);
@@ -118,6 +137,8 @@ inline void save_binary_results_3d(
     ofs.flush();
 }
 
+// === SECTION 3: CONVERGENCE HISTORY CSV WRITER ===
+// Exports the 17-column iteration history table to CSV for spreadsheets and live plots.
 inline void save_history_csv_3d(const std::string& csv_path,
                                 const std::vector<HistoryRecord3D>& history) {
     std::filesystem::path p(csv_path);

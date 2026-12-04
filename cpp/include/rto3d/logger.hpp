@@ -1,3 +1,11 @@
+// ============================================================================
+//  logger.hpp — Structured Text Log Writer for 3D Topology Optimization
+// ============================================================================
+// Manages the human-readable `.log` file (with optional console echoing) that
+// records problem setup, mesh/material/UQ/projection summaries, per-iteration
+// Newton-Raphson convergence tables, iteration summaries, and final statistics.
+// ============================================================================
+
 #pragma once
 
 #include <chrono>
@@ -15,8 +23,10 @@
 
 namespace rto3d {
 
+// === SECTION 1: OPTIMIZATION TEXT LOGGER CLASS ===
 class OptimizationLogger3D {
 public:
+    // --- Sub-step: Open/truncate log file (creating parent directories if needed) ---
     OptimizationLogger3D(const std::string& log_path, bool echo_console = false)
         : log_path_(log_path), echo_console_(echo_console) {
         if (!log_path_.empty()) {
@@ -45,6 +55,7 @@ public:
         }
     }
 
+    // --- Sub-step: Write run banner & full configuration summary (Mesh, Mat, Opt, Proj, UQ) ---
     void write_header(const ProblemConfig3D& cfg, const FEMesh3D& mesh,
                       const UQData3D* uq_data, int n_threads) {
         auto now = std::chrono::system_clock::now();
@@ -136,6 +147,7 @@ public:
         write_line(std::string(84, '='));
     }
 
+    // --- Sub-step: Write divider & active continuation/LEI parameters for one iteration ---
     void write_iteration_header(int loop, double pE, double pL, double beta_proj, double c_start) {
         std::ostringstream ss;
         ss << "\n" << std::string(84, '-') << "\n"
@@ -146,6 +158,7 @@ public:
         write_line(ss.str());
     }
 
+    // --- Sub-step: Write single-line post-iteration telemetry summary ---
     void write_iteration_summary(
         int loop, double f0, double mean_f, double std_f, double vol,
         double dx, double df, double pE, double pL, double beta_proj,
@@ -169,6 +182,7 @@ public:
         write_line(ss.str());
     }
 
+    // --- Sub-step: Write completion banner with final objective, volume, and runtime ---
     void write_footer(int total_iters, double final_obj, double final_mean,
                       double final_std, double final_vol, double total_time) {
         write_line("\n" + std::string(84, '='));

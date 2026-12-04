@@ -17,23 +17,29 @@ from pathlib import Path
 import sys
 import numpy as np
 
+# Add the local Python rto3d package to sys.path when executed directly
 REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT / "python"))
 
 from rto3d.mesh import FEMesh3D, build_box_mesh, write_feap_mesh_3d
 
 
+# ==============================================================================
+# STRUCTURED 3D PINNED-COLUMN MESH BUILDER
+# ==============================================================================
+
 def build_3d_pinned_column_mesh(
-    nelx: int,
-    nely: int,
-    nelz: int,
-    Lx: float = 1200.0,
-    Ly: float = 1200.0,
-    Lz: float = 3600.0,
-    total_fz: float = -8500.0,
-    load_pad_half_width: float = 120.0,
+    nelx: int,                        # Number of H8 elements along X (must be even for center node)
+    nely: int,                        # Number of H8 elements along Y (must be even for center node)
+    nelz: int,                        # Number of H8 elements along Z (vertical column axis; even)
+    Lx: float = 1200.0,               # Column cross-section width in X [mm]
+    Ly: float = 1200.0,               # Column cross-section depth in Y [mm]
+    Lz: float = 3600.0,               # Column height in Z [mm] (aspect ratio 1:1:3)
+    total_fz: float = -8500.0,        # Total compressive vertical load applied at top pad [N]
+    load_pad_half_width: float = 120.0,  # Half-width of square top load pad [mm] (full pad = 240x240 mm)
 ) -> FEMesh3D:
     """Construct a structured 3D H8 mesh for the 3D pinned column."""
+    # --- Sub-step: Validate mesh parity and compute uniform element spacing ---
     assert nelx % 2 == 0 and nely % 2 == 0 and nelz % 2 == 0, "Use even element counts for exact center node"
     nx, ny = nelx + 1, nely + 1
     ix_c, iy_c = nelx // 2, nely // 2
@@ -41,8 +47,10 @@ def build_3d_pinned_column_mesh(
     dy = Ly / float(nely)
 
     def nid(ix: int, iy: int, iz: int) -> int:
+        """Convert 0-based (ix, iy, iz) grid indices to flattened node ID."""
         return iz * (ny * nx) + iy * nx + ix
 
+    # --- Sub-step: Define pinned-roller and anti-twist Dirichlet supports ---
     # Bottom center pin: ux=uy=uz=0
     bot_center = nid(ix_c, iy_c, 0)
     # Symmetric bottom anti-twist at end-cap edge (600 +/- pad_hw) for mesh-independent BCs
@@ -60,7 +68,7 @@ def build_3d_pinned_column_mesh(
     supp_y = [bot_center, bot_xm, bot_xp, top_center]
     supp_z = [bot_center]
 
-    # Distribute total compressive load uniformly over the top-center load pad
+    # --- Sub-step: Distribute compressive load uniformly over top-center load pad ---
     loaded_nodes = []
     for iy in range(ny):
         y = iy * dy
@@ -80,6 +88,10 @@ def build_3d_pinned_column_mesh(
 
     return build_box_mesh(Lx, Ly, Lz, nelx, nely, nelz, supp_x, supp_y, supp_z, loads)
 
+
+# ==============================================================================
+# CLI ENTRY POINT — GENERATE BENCHMARK MESH SUITE
+# ==============================================================================
 
 if __name__ == "__main__":
     import argparse

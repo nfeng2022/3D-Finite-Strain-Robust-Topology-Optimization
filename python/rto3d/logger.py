@@ -1,4 +1,13 @@
-"""Real-time line-buffered FEM Newton-Raphson & 3D optimization convergence logger."""
+"""Real-time line-buffered FEM Newton-Raphson & 3D optimization convergence logger.
+
+Produces structured plain-text ``.log`` transcripts containing:
+  - Run header summarizing mesh dimensions, material/LEI settings, solver controls,
+    filter/projection/continuation parameters, and active UQ random-field modes.
+  - Per-iteration banner and optional step-by-step Newton-Raphson residual tables.
+  - Per-iteration MMA optimization telemetry (objective, mean/std compliance, volume
+    fraction, design/objective changes, LEI cutoff ``c``, and wall-time breakdown).
+  - Run completion footer with stop reason, final metrics, and archive file paths.
+"""
 
 from __future__ import annotations
 
@@ -13,20 +22,27 @@ from .random_field import UQData3D
 from .uq_sensitivity import EvaluationResult3D
 
 
+# ==============================================================================
+# REAL-TIME 3D OPTIMIZATION LOGGER
+# ==============================================================================
+
 class OptimizationLogger3D:
     """Writes live FEM quadratic convergence tables and optimization statistics to a .log file."""
 
     def __init__(self, log_path: str | Path) -> None:
+        """Open a line-buffered UTF-8 log file at ``log_path`` (creating parent directories)."""
         self.path = Path(log_path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._fp = open(self.path, "w", encoding="utf-8", buffering=1)
 
     def write_line(self, text: str = "") -> None:
+        """Append a single line and flush immediately so ``tail -f`` shows live progress."""
         if self._fp is None or self._fp.closed:
             return
         self._fp.write(text + "\n")
         self._fp.flush()
 
+    # --- Section: Problem Configuration Header ---
     def write_header(
         self,
         mesh: FEMesh3D,
@@ -35,6 +51,7 @@ class OptimizationLogger3D:
         solid_count: int = 0,
         output_prefix: Optional[str | Path] = None,
     ) -> None:
+        """Write full problem configuration banner at the start of an optimization run."""
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         mode = "ROBUST 3D TOPOLOGY OPTIMIZATION" if cfg.uq.any_active else "DETERMINISTIC 3D TOPOLOGY OPTIMIZATION"
         self.write_line("=" * 88)
@@ -64,6 +81,7 @@ class OptimizationLogger3D:
             f"symm={cfg.opt.symmetry_type if cfg.opt.symmetry_enabled else 0}, "
             f"max_loop={cfg.opt.max_loop}, mma_move={cfg.opt.mma_move:.3g}"
         )
+        # Resolve effective Heaviside threshold and delayed-projection status for auditability
         eta_used = 0.5 * (uq_data.geo_lb + uq_data.geo_ub) if uq_data.flg_geometric else cfg.opt.eta
         eff_delay = bool(
             cfg.opt.projection_after_continuation
@@ -88,7 +106,9 @@ class OptimizationLogger3D:
                 )
         self.write_line("=" * 88)
 
+    # --- Section: Per-Iteration Banners & Convergence Tables ---
     def write_iteration_banner(self, loop: int, max_loop: int, pE: float, pEL: float, beta: float) -> None:
+        """Write divider banner showing current iteration index and active continuation parameters."""
         self.write_line("")
         self.write_line("=" * 88)
         self.write_line(
@@ -98,6 +118,7 @@ class OptimizationLogger3D:
         self.write_line("=" * 88)
 
     def write_fea_summary(self, fea: FEASolution3D) -> None:
+        """Write compact summary table of all converged load steps in the current FEA solve."""
         self.write_line("-" * 80)
         self.write_line(f"  {'Step #':>6s}  {'Load Ratio':>11s}  {'dLambda':>9s}  {'NR Iters':>9s}  {'Final Tol':>14s}  {'Status':<16s}")
         self.write_line("-" * 80)
@@ -118,6 +139,7 @@ class OptimizationLogger3D:
         beta: float, change_f: float, change_x_inf: float, change_x_2: float,
         iter_time: float, is_robust: bool,
     ) -> None:
+        """Write two-line optimization telemetry block (objective, constraints, deltas, timings)."""
         if is_robust:
             self.write_line(
                 f"  OPT | It.:{loop:5d} | f0.:{ev.objective:13.4f} "
@@ -137,11 +159,13 @@ class OptimizationLogger3D:
             f"Time:{iter_time:6.3f}s (FEA:{ev.fea_time:6.3f}s, UQ+Adj:{ev.uq_adj_time:6.3f}s)"
         )
 
+    # --- Section: Final Summary Footer & Cleanup ---
     def write_footer(
         self, total_iters: int, stop_reason: str, ev: EvaluationResult3D,
         vol: float, elapsed: float, is_robust: bool,
         h5_path: Optional[Path] = None, xmf_path: Optional[Path] = None,
     ) -> None:
+        """Write completion banner summarizing stop reason, final metrics, and artifact paths."""
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         self.write_line("")
         self.write_line("=" * 88)
@@ -165,6 +189,7 @@ class OptimizationLogger3D:
         self.write_line("=" * 88)
 
     def close(self) -> None:
+        """Flush and safely close the log file handle."""
         if self._fp is not None and not self._fp.closed:
             self._fp.flush()
             self._fp.close()

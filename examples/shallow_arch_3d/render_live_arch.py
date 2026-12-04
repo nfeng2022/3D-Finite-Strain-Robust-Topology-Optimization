@@ -30,6 +30,10 @@ import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
 
 
+# ==============================================================================
+# C++17 BINARY CHECKPOINT READER (.rto3d.bin)
+# ==============================================================================
+
 def read_rto3d_bin_latest(bin_path: Path) -> dict:
     """Parse an RTO3DB01 binary checkpoint and return mesh, history, and latest snapshot."""
     with open(bin_path, "rb") as f:
@@ -63,6 +67,10 @@ def read_rto3d_bin_latest(bin_path: Path) -> dict:
         "eleEnergy": eleEnergy,
     }
 
+
+# ==============================================================================
+# EXTERIOR HEX SURFACE EXTRACTION & ORTHOGRAPHIC 3D RENDERING
+# ==============================================================================
 
 def extract_exposed_quads(
     coords: np.ndarray,
@@ -246,7 +254,13 @@ def render_projected_surface(
     ax.add_collection(pc)
 
 
+# ==============================================================================
+# 4-PANEL LIVE ENGINEERING DASHBOARD COMPOSER
+# ==============================================================================
+
 def render_dashboard(bin_path: Path, out_path: Path, threshold: float = 0.5, title_prefix: str = "3D Robust Shallow Arch") -> int:
+    """Render 4-panel dashboard (3D iso, X-Z front, X-Y top, convergence curves) atomically."""
+    # --- Sub-step 1: Load latest checkpoint and extract exterior solid quad faces ---
     data = read_rto3d_bin_latest(bin_path)
     nx, ny, nz = data["nelx"], data["nely"], data["nelz"]
     coords_3d = data["coords"].reshape(nz + 1, ny + 1, nx + 1, 3)
@@ -260,6 +274,7 @@ def render_dashboard(bin_path: Path, out_path: Path, threshold: float = 0.5, tit
     solid_mask = density_3d >= eff_th
     quads, normals, dens = extract_exposed_quads(data["coords"], data["conn"], solid_mask, density_3d)
 
+    # --- Sub-step 2: Build 2x2 matplotlib figure and banner title ---
     hist = data["hist"]
     it_num = data["iter"]
 
@@ -330,6 +345,7 @@ def render_dashboard(bin_path: Path, out_path: Path, threshold: float = 0.5, tit
     else:
         ax_conv.axis("off")
 
+    # --- Sub-step 3: Atomic save (write .tmp.png then os.replace so viewers never see partial PNGs) ---
     out_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = out_path.with_suffix(".tmp.png")
     fig.savefig(tmp_path, dpi=180, facecolor="white")
@@ -338,7 +354,12 @@ def render_dashboard(bin_path: Path, out_path: Path, threshold: float = 0.5, tit
     return it_num
 
 
+# ==============================================================================
+# CLI ENTRY POINT (ONE-SHOT OR CONTINUOUS LIVE WATCHER)
+# ==============================================================================
+
 def main() -> None:
+    """Parse CLI arguments and run either one-shot rendering or live file polling."""
     parser = argparse.ArgumentParser(description="Live 3D Shallow Arch Topology Renderer")
     parser.add_argument("--bin", required=True, help="Path to _live.rto3d.bin or final .rto3d.bin")
     parser.add_argument("--out", required=True, help="Output PNG path (atomically updated)")

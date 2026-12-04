@@ -16,6 +16,11 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "python"))
 
 
+# ==============================================================================
+# BINARY SCHEMA CONSTANTS (17-COLUMN SCALAR HISTORY MATRIX)
+# ==============================================================================
+
+# Column layout of each 17-double history row emitted by the C++17 solver
 HISTORY_COLS = [
     "iteration", "objective", "mean_compliance", "std_compliance",
     "volume_fraction", "change_x", "change_f", "p_simp", "p_simpL",
@@ -24,20 +29,28 @@ HISTORY_COLS = [
 ]
 
 
+# ==============================================================================
+# RTO3DB01 BINARY ARCHIVE PARSER
+# ==============================================================================
+
 def read_rto3d_bin(bin_path: str) -> dict:
+    """Read a C++17 ``RTO3DB01`` binary archive into a dictionary of NumPy arrays."""
     with open(bin_path, "rb") as f:
+        # --- Sub-step 1: Validate magic header and unpack 7 integer dimensions ---
         magic = f.read(8)
         if magic != b"RTO3DB01":
             raise ValueError(f"Invalid magic header in {bin_path}: {magic!r}")
         nnodes, nele, nelx, nely, nelz, nhist, nsnaps = struct.unpack("<7i", f.read(28))
         ndof = 3 * nnodes
 
+        # --- Sub-step 2: Read static mesh coordinates, H8 connectivity, and scalar history ---
         coords = np.frombuffer(f.read(nnodes * 3 * 8), dtype=np.float64).reshape(nnodes, 3).copy()
         conn = np.frombuffer(f.read(nele * 8 * 4), dtype=np.int32).reshape(nele, 8).copy()
 
         hist_raw = np.frombuffer(f.read(nhist * 17 * 8), dtype=np.float64).reshape(nhist, 17).copy()
         history = {name: hist_raw[:, j] for j, name in enumerate(HISTORY_COLS)}
 
+        # --- Sub-step 3: Read intermediate and final 3D field snapshots ---
         snapshots = {}
         for _ in range(nsnaps):
             (it,) = struct.unpack("<i", f.read(4))
@@ -65,13 +78,19 @@ def read_rto3d_bin(bin_path: str) -> dict:
     }
 
 
+# ==============================================================================
+# HDF5 + PARAVIEW XDMF 2.0 WRITER
+# ==============================================================================
+
 def write_h5_xdmf_from_bin(bin_path: str, prefix: str, name: str = "rto3d_cpp") -> tuple[str, str]:
+    """Convert ``bin_path`` into compressed ``<prefix>.h5`` and temporal ``<prefix>.xmf``."""
     data = read_rto3d_bin(bin_path)
     h5_path = prefix + ".h5"
     xmf_path = prefix + ".xmf"
     h5_rel = os.path.basename(h5_path)
     nn, ne = data["nnodes"], data["nele"]
 
+    # --- Sub-step 1: Write compressed HDF5 datasets (/mesh, /history, /steps/iter_XXXX) ---
     Path(h5_path).parent.mkdir(parents=True, exist_ok=True)
     with h5py.File(h5_path, "w") as f:
         f.attrs["name"] = name
@@ -115,7 +134,7 @@ def write_h5_xdmf_from_bin(bin_path: str, prefix: str, name: str = "rto3d_cpp") 
             )
             g.create_dataset("strain_energy", data=s["eleEnergy"], compression="gzip", compression_opts=4)
 
-    # Write ParaView XDMF 2.0 Hexahedron temporal collection
+    # --- Sub-step 2: Emit ParaView XDMF 2.0 Hexahedron temporal collection XML ---
     lines = [
         '<?xml version="1.0" ?>',
         '<!DOCTYPE Xdmf SYSTEM "Xdmf.dtd" []>',
@@ -155,7 +174,12 @@ def write_h5_xdmf_from_bin(bin_path: str, prefix: str, name: str = "rto3d_cpp") 
     return h5_path, xmf_path
 
 
+# ==============================================================================
+# COMMAND-LINE INTERFACE
+# ==============================================================================
+
 def main():
+    """CLI wrapper converting one ``.rto3d.bin`` archive to ``.h5`` + ``.xmf``."""
     parser = argparse.ArgumentParser(description="Convert .rto3d.bin to ParaView .h5 + .xmf")
     parser.add_argument("bin_path", help="Path to .rto3d.bin file")
     parser.add_argument("--out-prefix", default=None, help="Output prefix (default: strip .rto3d.bin)")

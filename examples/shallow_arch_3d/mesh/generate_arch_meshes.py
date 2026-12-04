@@ -22,19 +22,24 @@ from pathlib import Path
 import numpy as np
 
 
+# ==============================================================================
+# CURVED 3D ANNULAR-SECTOR FEAP MESH GENERATOR
+# ==============================================================================
+
 def write_curved_arch_feap_mesh(
-    out_path: Path,
-    nelx: int,
-    nely: int,
-    nelz: int,
-    R_in: float = 100.0,
-    R_out: float = 104.0,
-    alpha_deg: float = 30.0,
-    width: float = 4.0,
-    total_fz: float = -100.0,
-    crown_half_cols: int = 2,
+    out_path: Path,             # Destination FEAP .txt file path
+    nelx: int,                  # Number of H8 elements along circumferential span theta (must be even)
+    nely: int,                  # Number of H8 elements along out-of-plane width Y (must be even)
+    nelz: int,                  # Number of H8 elements through radial thickness R_in -> R_out
+    R_in: float = 100.0,        # Inner (intrados) arch radius [m]
+    R_out: float = 104.0,       # Outer (extrados) arch radius [m] (radial depth H = R_out - R_in = 4.0 m)
+    alpha_deg: float = 30.0,    # Total included span angle alpha [deg] (theta in [-alpha/2, +alpha/2])
+    width: float = 4.0,         # Out-of-plane extrusion width along Y [m]
+    total_fz: float = -100.0,   # Total vertical downward load at outer crown [MN]
+    crown_half_cols: int = 2,   # Half-width (in node columns) of loaded crown strip around theta = 0 [-]
 ) -> dict:
     """Build and write a structured curved 3D H8 FEAP mesh for the shallow arch."""
+    # --- Sub-step 1: Compute cylindrical grid parameters and nodal (x, y, z) coordinates ---
     assert nelx % 2 == 0 and nely % 2 == 0, "Use even nelx and nely for exact symmetry planes"
     nx, ny, nz = nelx + 1, nely + 1, nelz + 1
     nnodes = nx * ny * nz
@@ -44,9 +49,10 @@ def write_curved_arch_feap_mesh(
     thetas = np.linspace(-0.5 * alpha, 0.5 * alpha, nx)
     ys = np.linspace(0.0, width, ny)
     rs = np.linspace(R_in, R_out, nz)
-    z_offset = R_in * np.cos(0.5 * alpha)
+    z_offset = R_in * np.cos(0.5 * alpha)  # Shift vertically so inner support hinges sit at z = 0
 
     def nid(ix: int, iy: int, iz: int) -> int:
+        """Convert 0-based (ix, iy, iz) cylindrical grid indices to flat node ID."""
         return (iz * ny + iy) * nx + ix  # 0-based
 
     coords = np.zeros((nnodes, 3), dtype=np.float64)
@@ -61,6 +67,7 @@ def write_curved_arch_feap_mesh(
                 coords[idx, 1] = y
                 coords[idx, 2] = r * np.cos(th) - z_offset
 
+    # --- Sub-step 2: Identify pinned hinge supports and crown-loaded nodes ---
     # Pinned inner-radius hinge lines at left (ix=0, iz=0) and right (ix=nelx, iz=0)
     pinned_nodes = []
     for iy in range(ny):
@@ -76,6 +83,7 @@ def write_curved_arch_feap_mesh(
             loaded_nodes.append(nid(ix, iy, nelz))
     fz_per_node = float(total_fz) / float(len(loaded_nodes))
 
+    # --- Sub-step 3: Write FEAP ASCII mesh file (COORdinates, ELEMents, BOUNdary, FORCe) ---
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w") as f:
         f.write(
@@ -132,8 +140,13 @@ def write_curved_arch_feap_mesh(
     }
 
 
+# ==============================================================================
+# CLI ENTRY POINT — GENERATE MEDIUM & FINE SHALLOW ARCH MESHES
+# ==============================================================================
+
 if __name__ == "__main__":
     mesh_dir = Path(__file__).resolve().parent
+    # Each tuple: (filename, nelx, nely, nelz, width [m], total_fz [MN], crown_half_cols)
     specs = [
         ("shallow_arch_3d_120x12x16_open.txt", 120, 12, 16, 4.0, -100.0, 1),
         ("shallow_arch_3d_240x16x24_open.txt", 240, 16, 24, 4.0, -100.0, 2),

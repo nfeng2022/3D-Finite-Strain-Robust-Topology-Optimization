@@ -1,4 +1,10 @@
-"""3D conic density filter, smooth Heaviside projection, and 3D symmetry operators."""
+"""3D conic density filter, smooth Heaviside projection, and 3D symmetry operators.
+
+Implements the standard three-field topology optimization density pipeline:
+    ``x_red`` --(SymmetryOperator3D)--> ``x_design`` --(H filter)--> ``x_filt``
+              --(Heaviside projection)--> ``x_phys``
+along with exact adjoint/chain-rule mappings back to reduced MMA design variables.
+"""
 
 from __future__ import annotations
 
@@ -9,17 +15,34 @@ from scipy import sparse
 from scipy.spatial import cKDTree
 
 
+# =============================================================================
+# 1. 3D Spatial Density Filter Construction
+# =============================================================================
+
 def build_density_filter_3d(
     centroids: np.ndarray,
     radius: float,
     filter_type: str = "hat",
     active_elements: Optional[np.ndarray] = None,
 ) -> sparse.csr_matrix:
-    """Build sparse 3D row-normalized conic density filter matrix H (nele, nele)."""
+    """Build sparse 3D row-normalized conic density filter matrix H (nele, nele).
+
+    Applies ``x_filt = H @ x_design`` to enforce a minimum length scale and prevent
+    checkerboarding. Sensitivity chain rule uses the transpose ``df/dx_design = H.T @ df/dx_filt``.
+
+    Args:
+        centroids: (nele, 3) element centroid coordinates [mm].
+        radius: Filter neighborhood radius R_min [mm]; <= 0 returns identity matrix.
+        filter_type: Weight kernel ("hat", "constant", or "gaussian").
+        active_elements: Optional 0-based indices of active design elements; inactive
+            (e.g., passive solid) elements receive identity rows so they neither blend
+            into nor receive density from neighboring design elements.
+    """
     nele = centroids.shape[0]
     if radius <= 0.0:
         return sparse.eye(nele, format="csr", dtype=np.float64)
 
+    # --- Step 1: Identify active design elements vs. excluded passive elements ---
     if active_elements is not None:
         active = np.asarray(active_elements, dtype=np.int32)
         active_mask = np.zeros(nele, dtype=bool)
@@ -28,9 +51,11 @@ def build_density_filter_3d(
         active = np.arange(nele, dtype=np.int32)
         active_mask = np.ones(nele, dtype=bool)
 
+    # --- Step 2: Spatial ball query via 3D k-d tree in O(nele log nele) ---
     tree = cKDTree(centroids[active])
     pairs = tree.query_ball_tree(tree, r=radius)
 
+    # --- Step 3: Evaluate kernel weights and normalize each row to unit sum ---
     rows = []
     cols = []
     vals = []
@@ -55,6 +80,7 @@ def build_density_filter_3d(
             cols.append(g_nbrs)
             vals.append(w)
 
+    # --- Step 4: Assign identity rows to inactive (passive solid) elements ---
     inactive = np.flatnonzero(~active_mask).astype(np.int32)
     if len(inactive) > 0:
         rows.append(inactive)
@@ -68,10 +94,21 @@ def build_density_filter_3d(
     )
 
 
+# =============================================================================
+# 2. Smooth Heaviside Density Projection
+# =============================================================================
+
 def heaviside_project(
     x_filt: np.ndarray, beta: float, eta: float = 0.5
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Smooth Heaviside projection and its elementwise derivative drho/dx_filt."""
+    """Smooth Heaviside projection and its elementwise derivative drho/dx_filt.
+
+    Evaluates Wang et al. (2011) threshold projection:
+        rho = (tanh(beta * eta) + tanh(beta * (x_filt - eta)))
+              / (tanh(beta * eta) + tanh(beta * (1 - eta)))
+    which maps filtered densities in [0, 1] smoothly toward crisp 0/1 designs
+    as sharpness ``beta`` increases, while remaining exactly 0 at 0 and 1 at 1.
+    """
     if beta <= 0.0:
         return x_filt.copy(), np.ones_like(x_filt)
     t_eta = np.tanh(beta * eta)
@@ -79,13 +116,21 @@ def heaviside_project(
     denom = t_eta + t_1_eta
     t_diff = np.tanh(beta * (x_filt - eta))
     x_proj = (t_eta + t_diff) / denom
+    # Derivative: d/dx tanh(beta*(x - eta)) = beta * sech^2(...) = beta * (1 - tanh^2(...))
     dx_proj = (1.0 - t_diff * t_diff) * (beta / denom)
     return x_proj, dx_proj
 
 
+# =============================================================================
+# 3. 3D Structured-Mesh Geometric Symmetry Operator
+# =============================================================================
+
 @dataclass
 class SymmetryOperator3D:
     """Exact 3D geometric symmetry mapping on a structured (nelx, nely, nelz) brick mesh.
+
+    Groups symmetry-equivalent elements into orbits so MMA optimizes only ``n_reduced``
+    independent design variables, guaranteeing exact symmetry and reducing problem size.
 
     Supported symm_type values:
         0    : None
@@ -99,23 +144,26 @@ class SymmetryOperator3D:
         1234 : Octant + X<->Y diagonal swap (D4h square column symmetry, requires nelx == nely)
     """
 
-    symm_type: int
-    nelx: int
-    nely: int
-    nelz: int
-    nele: int
-    n_reduced: int
-    elem_to_group: np.ndarray   # (nele,) int32 in [0, n_reduced)
-    group_sizes: np.ndarray     # (n_reduced,) float64
-    rep_indices: np.ndarray     # (n_reduced,) int32
+    symm_type: int              # Symmetry code in {0, 1, 2, 3, 12, 13, 23, 123, 1234}
+    nelx: int                   # Mesh element count along X
+    nely: int                   # Mesh element count along Y
+    nelz: int                   # Mesh element count along Z
+    nele: int                   # Total elements (nelx * nely * nelz)
+    n_reduced: int              # Number of independent symmetry orbit groups
+    elem_to_group: np.ndarray   # (nele,) int32 group index in [0, n_reduced) for each element
+    group_sizes: np.ndarray     # (n_reduced,) float64 number of elements in each symmetry orbit
+    rep_indices: np.ndarray     # (n_reduced,) int32 canonical representative element ID per orbit
 
     @classmethod
     def create(cls, nelx: int, nely: int, nelz: int, symm_type: int) -> "SymmetryOperator3D":
+        """Construct orbit mapping tables for a structured (nelx, nely, nelz) mesh."""
         nele = nelx * nely * nelz
+        # --- Fast path: no symmetry (identity mapping) ---
         if symm_type == 0:
             idx = np.arange(nele, dtype=np.int32)
             return cls(0, nelx, nely, nelz, nele, nele, idx, np.ones(nele), idx)
 
+        # --- Step 1: Validate symmetry code and decode active mirror/swap planes ---
         if symm_type == 1234 and nelx != nely:
             raise ValueError(f"symm_type=1234 requires nelx == nely, got {nelx} vs {nely}")
 
@@ -127,7 +175,7 @@ class SymmetryOperator3D:
         if not (mirror_x or mirror_y or mirror_z or swap_xy):
             raise ValueError(f"Unsupported 3D symm_type={symm_type}")
 
-        # Map each (ix, iy, iz) to its canonical representative key
+        # --- Step 2: Fold every brick (ix, iy, iz) into its canonical fundamental domain ---
         key_to_group: dict[tuple[int, int, int], int] = {}
         elem_to_group = np.empty(nele, dtype=np.int32)
         reps: list[int] = []
@@ -151,6 +199,7 @@ class SymmetryOperator3D:
                         reps.append(e)
                     elem_to_group[e] = gid
 
+        # --- Step 3: Tally orbit multiplicities and return SymmetryOperator3D ---
         n_red = len(reps)
         group_sizes = np.bincount(elem_to_group, minlength=n_red).astype(np.float64)
         return cls(
@@ -179,4 +228,5 @@ class SymmetryOperator3D:
         return x_red[self.elem_to_group]
 
     def symmetrize(self, x_full: np.ndarray) -> np.ndarray:
+        """Project an arbitrary full-mesh vector onto the exact symmetric subspace."""
         return self.backward_vars(self.forward_vars(x_full))

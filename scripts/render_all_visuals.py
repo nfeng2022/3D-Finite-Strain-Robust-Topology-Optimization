@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Convert C++ .rto3d.bin outputs to ParaView .h5/.xmf and render all 3D summary PNGs and GIFs."""
+"""Convert C++ .rto3d.bin outputs to ParaView .h5/.xmf and render all 3D summary PNGs and GIFs.
+
+Batch post-processing pipeline for the 3D Pinned Column benchmark (both fine 40x40x120
+C++17 GMG runs and coarse 10x10x30 Python runs), writing publication-ready visuals into
+``docs/animations/``.
+"""
 
 from __future__ import annotations
 
@@ -7,6 +12,7 @@ import os
 from pathlib import Path
 import sys
 
+# Add rto3d package and helper scripts directory to sys.path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "python"))
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
@@ -19,13 +25,18 @@ from rto3d.visualization import (
 )
 
 
+# ==============================================================================
+# BATCH CONVERSION & 3D VISUALIZATION DRIVER
+# ==============================================================================
+
 def main():
+    """Convert binary archives and render all coarse/fine pinned-column visual assets."""
     ex_dir = REPO_ROOT / "examples" / "pinned_column_3d"
     res_dir = ex_dir / "results"
     anim_dir = REPO_ROOT / "docs" / "animations"
     anim_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Convert fine C++ binary archives to ParaView .h5 + .xmf
+    # --- Step 1: Convert fine C++ binary archives (.rto3d.bin) to ParaView .h5 + .xmf ---
     fine_det_bin = res_dir / "fine_cpp_det" / "pinned_column_3d_det_fine.rto3d.bin"
     fine_rob_bin = res_dir / "fine_cpp_robust" / "pinned_column_3d_robust_fine.rto3d.bin"
     fine_det_h5 = res_dir / "fine_cpp_det" / "pinned_column_3d_det_fine.h5"
@@ -47,7 +58,7 @@ def main():
         )
         print(f"Converted fine Robust -> {fine_rob_h5}")
 
-    # 2. Render refined fine 40x40x120 3D visuals
+    # --- Step 2: Render refined fine 40x40x120 3D visuals (raymarched iso-surfaces) ---
     if fine_det_h5.exists():
         generate_3d_optimization_gif(
             fine_det_h5,
@@ -79,7 +90,7 @@ def main():
             rob_subtitle="Robust 3D (40x40x120, Mat UQ)",
         )
 
-    # 3. Render coarse 10x10x30 Python 3D visuals
+    # --- Step 3: Render coarse 10x10x30 Python 3D visuals (exterior voxel surfaces) ---
     coarse_det_h5 = res_dir / "coarse_python_det" / "pinned_column_3d_det_coarse.h5"
     coarse_rob_h5 = res_dir / "coarse_python_robust" / "pinned_column_3d_robust_coarse.h5"
     if coarse_det_h5.exists():
@@ -113,6 +124,7 @@ def main():
             rob_subtitle="Robust 3D (10x10x30, Mat UQ)",
         )
 
+    # --- Step 4: Print inventory & file sizes of generated visual assets ---
     print("\nRendered visual assets:")
     for p in sorted(anim_dir.glob("*")):
         print(f"  {p.name:44s} {os.path.getsize(p)/1e6:6.2f} MB")

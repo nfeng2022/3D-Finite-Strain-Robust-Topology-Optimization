@@ -1,3 +1,21 @@
+// ============================================================================
+//  nonlinear_solver.hpp — 3D Finite-Strain Nonlinear FEA Assembly & NR Solver
+// ============================================================================
+// Provides the direct-solver finite-element assembly and incremental
+// Newton-Raphson (NR) driver for 3D finite-strain Neo-Hookean hyperelasticity
+// with Wang et al. (2014) Linear-Elastic Energy Interpolation (LEI) in soft
+// void elements.
+//
+// Major sections in this header:
+//   1. Diagnostics & Solution Data Structures (NRIterRecord3D, LoadStepRecord3D,
+//      FEASolution3D)
+//   2. Parallel 3D H8 Element Assembly (Deformation gradient F, Jacobian check,
+//      Neo-Hookean stress/tangent, LEI blending, scatter into CSC stiffness)
+//   3. Formatted Per-Step NR Convergence Table Logger
+//   4. Incremental Nonlinear FEA Solver (Warm-start fast path, fixed/adaptive
+//      load stepping, cutbacks, and adaptive LEI Heaviside cutoff c-updates)
+// ============================================================================
+
 #pragma once
 
 #include <atomic>
@@ -20,44 +38,55 @@
 
 namespace rto3d {
 
+// === SECTION 1: CONVERGENCE RECORDS & FEA SOLUTION CONTAINERS ===
+
+// Diagnostic metrics recorded at each Newton-Raphson equilibrium iteration.
 struct NRIterRecord3D {
     int iteration = 0;
-    double energy_norm = 0.0;
-    double force_norm = 0.0;
-    double du_norm = 0.0;
-    double tol = 0.0;
+    double energy_norm = 0.0;  // Incremental work norm |du . R|
+    double force_norm = 0.0;   // Euclidean residual force norm ||R||_2
+    double du_norm = 0.0;      // Euclidean displacement increment norm ||du||_2
+    double tol = 0.0;          // Active convergence measure (energy or force norm)
 };
 
+// Diagnostic summary for a single incremental load step (converged or failed).
 struct LoadStepRecord3D {
-    double c_value = 0.0;
-    int step_index = 0;
-    double load_ratio = 0.0;
-    double delta_lambda = 0.0;
-    bool converged = false;
-    bool distorted = false;
+    double c_value = 0.0;      // Active LEI Heaviside threshold c during this step
+    int step_index = 0;        // 1-based load step counter
+    double load_ratio = 0.0;   // Cumulative applied load fraction lambda in (0, 1]
+    double delta_lambda = 0.0; // Load increment attempted in this step
+    bool converged = false;    // True if NR converged within max_iter
+    bool distorted = false;    // True if any Gauss point inverted (det(F) <= tolj_gauss)
     std::vector<NRIterRecord3D> nr_iters;
-    double final_tol = 0.0;
-    std::string message;
+    double final_tol = 0.0;    // Final convergence measure at termination
+    std::string message;       // Status note (e.g., "Warm-start", cutback info)
 };
 
+// Complete converged 3D nonlinear FEA state passed to UQ and adjoint sensitivity modules.
 struct FEASolution3D {
-    std::vector<double> u;           // (ndof)
-    std::vector<double> F_ext;       // (ndof)
-    std::vector<double> F_int;       // (ndof)
-    // Gauss point states: eleF[(e*8+ipt)*9+r], eleP[(e*8+ipt)*9+r], eleA[((e*8+ipt)*9+r)*9+s]
+    std::vector<double> u;           // Converged global nodal displacements (ndof)
+    std::vector<double> F_ext;       // Full external nodal load vector (ndof)
+    std::vector<double> F_int;       // Converged internal nodal force vector (ndof)
+    // Gauss point states (8 Gauss points per H8 brick, 9-component F/P, 9x9 tangent A4):
+    //   eleF[(e*8+ipt)*9+r], eleP[(e*8+ipt)*9+r], eleA[((e*8+ipt)*9+r)*9+s]
     std::vector<double> eleF;
     std::vector<double> eleP;
     std::vector<double> eleA;
-    std::vector<double> eleEnergy;   // (nele)
-    std::vector<double> c_vec;       // (nele)
-    int num_c_updates = 0;
-    int num_load_steps = 0;
-    int total_nr_iters = 0;
-    double solve_time = 0.0;
+    std::vector<double> eleEnergy;   // Element total strain energy (nele)
+    std::vector<double> c_vec;       // Final per-element LEI threshold c (nele)
+    int num_c_updates = 0;           // Number of adaptive LEI c-shifts performed
+    int num_load_steps = 0;          // Number of converged load steps
+    int total_nr_iters = 0;          // Total NR iterations across all attempts
+    double solve_time = 0.0;         // Wall-clock solve duration [s]
     std::vector<LoadStepRecord3D> step_history;
 };
 
-// Parallel 3D element assembly directly into lower-triangular CSC values of Kff and global F_int
+// === SECTION 2: PARALLEL 3D H8 ELEMENT ASSEMBLY (DIRECT CSC PATH) ===
+// Computes deformation gradient F = I + gamma * grad(u), verifies positive
+// Jacobian (det F > tolj_gauss), evaluates Neo-Hookean 1st Piola-Kirchhoff
+// stress P and 4th-order tangent A4, blends with linear elasticity via LEI
+// factor gamma(xPhys; c, beta0), and scatters into global F_int and lower-tri CSC Kff.
+// Returns false immediately if any Gauss point exhibits element inversion.
 inline bool assemble_global_3d(
     const std::vector<double>& u,
     const FEMesh3D& mesh,
@@ -91,21 +120,25 @@ inline bool assemble_global_3d(
     std::vector<double> K_ele(static_cast<std::size_t>(nele) * 576, 0.0);
     std::atomic<int> any_bad{0};
 
+    // --- Sub-step: Parallel element loop (constitutive evaluation & local K_e, F_int_e) ---
     parallel_for(nele, [&](std::size_t e) {
         if (any_bad.load(std::memory_order_relaxed)) return;
         const auto& elem = elem_bank.at(e);
 
+        // Compute SIMP-penalized nonlinear (E_simped) and linear-LEI (E_simpedL) moduli
         const double xf = xPhys[e];
         const double E0 = E0_vec[e];
         const double E_simped = pow_d0(xf, pE) * (E0 - E_min) + E_min;
         const double E_minL = dminL * E0;
         const double E_simpedL = pow_d0(xf, pEL) * (E0 - E_minL) + E_minL;
 
+        // Evaluate LEI energy interpolation weight gamma(xf) in [0, 1]
         double gamma = 1.0, dg = 0.0, d2g = 0.0, d3g = 0.0;
         if (interp) heaviside_gamma_derivs(xf, c_vec[e], beta0, gamma, dg, d2g, d3g);
         const double g2 = gamma * gamma;
         const double om_g2 = 1.0 - g2;
 
+        // Gather element nodal displacement vector ue (24 DOFs)
         double ue[24];
         const auto& lme = mesh.lm[e];
         for (int a = 0; a < 24; ++a) ue[a] = u[lme[a]];
@@ -115,13 +148,16 @@ inline bool assemble_global_3d(
         double e_eng = 0.0;
         double Fv[9], Pt[9], At[9][9], tmp[9][24];
 
+        // 2x2x2 Gauss quadrature over H8 element for hyperelastic stress & tangent
         for (int ipt = 0; ipt < 8; ++ipt) {
             const auto& B = elem.Bm[ipt];
+            // Scaled deformation gradient F = I + gamma * (B * ue)
             for (int r = 0; r < 9; ++r) {
                 double s = (r == 0 || r == 4 || r == 8) ? 1.0 : 0.0;
                 for (int a = 0; a < 24; ++a) s += gamma * B[r][a] * ue[a];
                 Fv[r] = s;
             }
+            // Jacobian determinant det(F); abort assembly if element inverts
             const double detF =
                 Fv[0] * (Fv[4] * Fv[8] - Fv[7] * Fv[5]) -
                 Fv[3] * (Fv[1] * Fv[8] - Fv[7] * Fv[2]) +
@@ -131,10 +167,12 @@ inline bool assemble_global_3d(
                 return;
             }
 
+            // Compressible Neo-Hookean strain energy density psi, 1st PK stress P, tangent A4
             const double psi = neo_hookean_P_A4_3d(Fv, E_simped, nu, Pt, At);
             const double dv = elem.dvol[ipt];
             e_eng += psi * dv;
 
+            // Cache Gauss-point tensors for subsequent UQ & adjoint sensitivity passes
             const std::size_t gp_off = (e * 8 + ipt) * 9;
             const std::size_t a_off = (e * 8 + ipt) * 81;
             for (int r = 0; r < 9; ++r) {
@@ -143,12 +181,14 @@ inline bool assemble_global_3d(
                 for (int s = 0; s < 9; ++s) eleA[a_off + r * 9 + s] = At[r][s];
             }
 
+            // Integrate hyperelastic internal force p_nl += B^T * P * dV
             for (int a = 0; a < 24; ++a) {
                 double acc = 0.0;
                 for (int r = 0; r < 9; ++r) acc += B[r][a] * Pt[r];
                 p_nl[a] += dv * acc;
             }
 
+            // Integrate hyperelastic tangent stiffness kt_nl += B^T * A4 * B * dV (lower tri)
             for (int r = 0; r < 9; ++r) {
                 for (int b = 0; b < 24; ++b) {
                     double acc = 0.0;
@@ -165,11 +205,12 @@ inline bool assemble_global_3d(
             }
         }
 
-        // Fill upper half of symmetric kt_nl
+        // Mirror lower triangle into upper triangle of symmetric kt_nl
         for (int a = 0; a < 24; ++a)
             for (int b = a + 1; b < 24; ++b)
                 kt_nl[a][b] = kt_nl[b][a];
 
+        // Blend nonlinear hyperelastic and small-strain linear terms via LEI (gamma^2, 1-gamma^2)
         double e_lin = 0.0;
         const std::size_t f_off = e * 24;
         const std::size_t k_off = e * 576;
@@ -188,7 +229,7 @@ inline bool assemble_global_3d(
 
     if (any_bad.load()) return false;
 
-    // Scatter into global F_int and precomputed lower-triangular CSC K_csc_vals
+    // --- Sub-step: Scatter element vectors & matrices into global F_int and CSC Kff ---
     F_int.assign(mesh.ndof, 0.0);
     K_csc_vals.assign(mesh.csc_nnz, 0.0);
     for (int e = 0; e < nele; ++e) {
@@ -204,6 +245,8 @@ inline bool assemble_global_3d(
     return true;
 }
 
+// === SECTION 3: PER-STEP NEWTON-RAPHSON DIAGNOSTIC TABLE ===
+// Emits a formatted convergence table for one load step to the optimization log.
 inline void emit_step_nr_table(const std::function<void(const std::string&)>& log_fn,
                                const LoadStepRecord3D& rec) {
     if (!log_fn) return;
@@ -238,6 +281,13 @@ inline void emit_step_nr_table(const std::function<void(const std::string&)>& lo
     log_fn(fs.str());
 }
 
+// === SECTION 4: INCREMENTAL NONLINEAR FEA SOLVER (DIRECT SPARSE LDL^T) ===
+// Solves static finite-strain equilibrium F_int(u) = F_ext using:
+//   (a) Optional single-step warm-start NR from previous optimization iteration u_init
+//   (b) Fixed-step (scheme_type == 1) or adaptive variable-step (scheme_type == 2)
+//       incremental Newton-Raphson with automatic step-size cutbacks
+//   (c) Outer adaptive LEI cutoff shift (c += dc) if soft elements invert
+// Leaves `solver` factorized at the converged tangent K_T(u) for UQ/adjoint reuse.
 inline FEASolution3D solve_nonlinear_fea_3d(
     const FEMesh3D& mesh,
     const ElementBank3D& elem,
@@ -262,6 +312,7 @@ inline FEASolution3D solve_nonlinear_fea_3d(
     std::vector<double> F_int, K_vals, eleF, eleP, eleA, eleEnergy;
     std::vector<double> Rf(nfree), duf(nfree);
 
+    // --- Sub-step: Inner Newton-Raphson equilibrium solver for load fraction `lf` ---
     auto nr_step = [&](const std::vector<double>& u_prev, double lf,
                        std::vector<double>& u_cur, bool& distorted,
                        int& n_it, double& tol_out, std::vector<NRIterRecord3D>& nr_recs) -> bool {
@@ -344,7 +395,7 @@ inline FEASolution3D solve_nonlinear_fea_3d(
         return false;
     };
 
-    // Fast warm-start path: attempt a single full-load NR solve from previous iteration's u
+    // --- Sub-step: Warm-start fast path (single full-load NR solve from previous u_init) ---
     // Falls back immediately to exact zero-start adaptive load-stepping if non-convergent or distorted.
     if (u_init != nullptr && static_cast<int>(u_init->size()) == ndof) {
         std::vector<double> u_new(ndof, 0.0);
@@ -378,6 +429,7 @@ inline FEASolution3D solve_nonlinear_fea_3d(
         }
     }
 
+    // --- Sub-step: Outer adaptive LEI loop (increments Heaviside cutoff c += dc on failure) ---
     for (int c_iter = 0; c_iter <= max_c_updates; ++c_iter) {
         std::vector<double> u_prev(ndof, 0.0), u_new(ndof, 0.0);
         double load_ratio = 0.0;
@@ -386,6 +438,7 @@ inline FEASolution3D solve_nonlinear_fea_3d(
         std::vector<LoadStepRecord3D> step_history;
 
         if (solver_cfg.scheme_type == 1) {
+            // Fixed equal load increments: lf = 1/N, 2/N, ..., 1.0
             const int nsteps = solver_cfg.num_fixed_steps;
             bool ok = true;
             for (int s = 1; s <= nsteps; ++s) {
@@ -403,6 +456,7 @@ inline FEASolution3D solve_nonlinear_fea_3d(
             }
             converged_all = ok;
         } else {
+            // Adaptive variable load-stepping with growth/shrink and 0.5x cutbacks on failure
             double incr = solver_cfg.ini_incr;
             while (true) {
                 double lf = std::min(1.0, load_ratio + incr);

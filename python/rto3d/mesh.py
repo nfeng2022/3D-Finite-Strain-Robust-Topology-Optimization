@@ -1,4 +1,12 @@
-"""3D 8-node Hexahedral (H8) finite element mesh builder, FEAP 3D parser/writer, and DOF maps."""
+"""3D 8-node Hexahedral (H8) finite element mesh builder, FEAP 3D parser/writer, and DOF maps.
+
+Conventions used throughout ``rto3d``:
+    - Each node has 3 translational DOFs: ``[3*n, 3*n + 1, 3*n + 2]`` -> ``(ux, uy, uz)``.
+    - Each H8 brick element has 8 nodes -> 24 local DOFs in FEAP / VTK_HEXAHEDRON order:
+          bottom face (z-): 0:(0,0,0), 1:(1,0,0), 2:(1,1,0), 3:(0,1,0)
+          top    face (z+): 4:(0,0,1), 5:(1,0,1), 6:(1,1,1), 7:(0,1,1)
+    - Structured box meshes index nodes/elements with X varying fastest, then Y, then Z.
+"""
 
 from __future__ import annotations
 
@@ -8,35 +16,48 @@ from typing import Optional, Sequence
 import numpy as np
 
 
+# =============================================================================
+# 1. Core 3D Finite Element Mesh Container
+# =============================================================================
+
 @dataclass
 class FEMesh3D:
-    """Structured or unstructured 3D H8 (8-node brick) finite element mesh."""
+    """Structured or unstructured 3D H8 (8-node brick) finite element mesh.
 
-    coords: np.ndarray        # (nnodes, 3) float64 [x, y, z]
-    conn: np.ndarray          # (nele, 8) int32 0-based H8 connectivity
-    supp_x: np.ndarray        # 0-based node indices with ux = 0
-    supp_y: np.ndarray        # 0-based node indices with uy = 0
-    supp_z: np.ndarray        # 0-based node indices with uz = 0
-    nodal_loads: np.ndarray   # (nloads, 4) float64 [node_id (0-based), fx, fy, fz]
-    nelx: int = 0
-    nely: int = 0
-    nelz: int = 0
+    Stores nodal geometry, H8 element connectivity, Dirichlet support sets,
+    external nodal point loads, and precomputed DOF/assembly maps (element
+    location matrix ``lm``, free/supported DOF partitions, centroids, and
+    sparse COO sparsity pattern for global tangent stiffness assembly).
+    """
 
-    # Derived fields
-    nnodes: int = 0
-    nele: int = 0
-    ndof: int = 0
-    lm: np.ndarray = None           # (nele, 24) int32 element DOF map
-    free_dof: np.ndarray = None     # (nfree,) int32
-    supp_dof: np.ndarray = None     # (nsupp,) int32
-    Pf: np.ndarray = None           # (nfree,) float64 external force on free DOFs
-    Us: np.ndarray = None           # (nsupp,) float64 prescribed support displacements
-    centroids: np.ndarray = None    # (nele, 3) float64 element centroids
-    k_rows: np.ndarray = None       # (nele * 576,) int32 COO row indices
-    k_cols: np.ndarray = None       # (nele * 576,) int32 COO col indices
-    is_uniform: bool = False        # True if all brick elements have identical geometry
+    # --- Primary user-supplied mesh definition ---
+    coords: np.ndarray        # (nnodes, 3) float64 nodal coordinates [x, y, z] [mm]
+    conn: np.ndarray          # (nele, 8) int32 0-based H8 element connectivity (FEAP/VTK order)
+    supp_x: np.ndarray        # 0-based node indices with prescribed ux = 0
+    supp_y: np.ndarray        # 0-based node indices with prescribed uy = 0
+    supp_z: np.ndarray        # 0-based node indices with prescribed uz = 0
+    nodal_loads: np.ndarray   # (nloads, 4) float64 rows [node_id (0-based), fx, fy, fz] [N]
+    nelx: int = 0             # Structured grid element count along X (0 if unstructured)
+    nely: int = 0             # Structured grid element count along Y (0 if unstructured)
+    nelz: int = 0             # Structured grid element count along Z (0 if unstructured)
+
+    # --- Derived topology, DOF maps, and assembly arrays (populated in __post_init__) ---
+    nnodes: int = 0                 # Total number of mesh nodes
+    nele: int = 0                   # Total number of H8 elements
+    ndof: int = 0                   # Total global DOFs = 3 * nnodes
+    lm: np.ndarray = None           # (nele, 24) int32 element-to-global DOF location matrix
+    free_dof: np.ndarray = None     # (nfree,) int32 unconstrained global DOF indices
+    supp_dof: np.ndarray = None     # (nsupp,) int32 Dirichlet-constrained global DOF indices
+    Pf: np.ndarray = None           # (nfree,) float64 external force vector restricted to free DOFs [N]
+    Us: np.ndarray = None           # (nsupp,) float64 prescribed support displacements (zeros) [mm]
+    centroids: np.ndarray = None    # (nele, 3) float64 element geometric centroids [mm]
+    k_rows: np.ndarray = None       # (nele * 576,) int32 flat COO row indices for 24x24 stiffness assembly
+    k_cols: np.ndarray = None       # (nele * 576,) int32 flat COO col indices for 24x24 stiffness assembly
+    is_uniform: bool = False        # True if all H8 elements share identical local brick geometry
 
     def __post_init__(self) -> None:
+        """Sanitize input arrays and precompute DOF partitions, centroids, and COO indices."""
+        # --- Step 1: Normalize input array dtypes and shapes ---
         self.coords = np.asarray(self.coords, dtype=np.float64)
         self.conn = np.asarray(self.conn, dtype=np.int32)
         self.supp_x = np.unique(np.asarray(self.supp_x, dtype=np.int32))
@@ -51,6 +72,7 @@ class FEMesh3D:
         self.nele = self.conn.shape[0]
         self.ndof = 3 * self.nnodes
 
+        # --- Step 2: Build element location matrix (LM) mapping 24 local DOFs -> global DOFs ---
         # Element location matrix (nele, 24): [3*n0, 3*n0+1, 3*n0+2, ..., 3*n7+2]
         lm = np.empty((self.nele, 24), dtype=np.int32)
         for a in range(8):
@@ -59,7 +81,7 @@ class FEMesh3D:
             lm[:, 3 * a + 2] = 3 * self.conn[:, a] + 2
         self.lm = lm
 
-        # Support & free DOF arrays
+        # --- Step 3: Partition global DOFs into supported (Dirichlet) and free sets ---
         supp_dofs = []
         if len(self.supp_x) > 0:
             supp_dofs.append(3 * self.supp_x)
@@ -76,23 +98,26 @@ class FEMesh3D:
         is_free[self.supp_dof] = False
         self.free_dof = np.flatnonzero(is_free).astype(np.int32)
 
-        # Element centroids
+        # --- Step 4: Compute element centroids & check geometric brick uniformity ---
+        # Centroids are used by the 3D density filter and KL random-field correlation kernel.
         self.centroids = self.coords[self.conn].mean(axis=1)
 
         # Check geometric uniformity (identical brick dimensions across all elements)
+        # so the solver can reuse a single reference ElementData3D across all elements.
         el0 = self.coords[self.conn[0]] - self.coords[self.conn[0, 0]]
         diffs = (self.coords[self.conn] - self.coords[self.conn[:, 0:1]]) - el0[None, :, :]
         self.is_uniform = bool(np.max(np.abs(diffs)) < 1e-9)
 
-        # Assemble external force vector
+        # --- Step 5: Assemble external load vector and sparse COO stiffness pattern ---
         self.rebuild_load_vector()
         self.Us = np.zeros(len(self.supp_dof), dtype=np.float64)
 
-        # Precompute sparse COO indices for 24x24 element stiffnesses
+        # Precompute sparse COO indices for 24x24 = 576 entries per element stiffness matrix
         self.k_rows = np.repeat(self.lm, 24, axis=1).ravel()
         self.k_cols = np.tile(self.lm, (1, 24)).ravel()
 
     def rebuild_load_vector(self) -> None:
+        """Scatter ``nodal_loads`` into the global force vector and extract free-DOF ``Pf``."""
         P_full = np.zeros(self.ndof, dtype=np.float64)
         for row in self.nodal_loads:
             nid = int(round(row[0]))
@@ -102,6 +127,7 @@ class FEMesh3D:
         self.Pf = P_full[self.free_dof].copy()
 
     def set_uniform_nodal_load(self, fx: float, fy: float, fz: float) -> None:
+        """Overwrite all loaded nodes with a uniform (fx, fy, fz) [N] force vector and rebuild ``Pf``."""
         if len(self.nodal_loads) > 0:
             self.nodal_loads[:, 1] = fx
             self.nodal_loads[:, 2] = fy
@@ -115,6 +141,10 @@ class FEMesh3D:
         nids = np.rint(self.nodal_loads[:, 0]).astype(np.int32)
         return np.column_stack([3 * nids, 3 * nids + 1, 3 * nids + 2])
 
+
+# =============================================================================
+# 2. Structured 3D Box Mesh Generator
+# =============================================================================
 
 def build_box_mesh(
     Lx: float,
@@ -136,6 +166,7 @@ def build_box_mesh(
         0:(0,0,0), 1:(1,0,0), 2:(1,1,0), 3:(0,1,0),
         4:(0,0,1), 5:(1,0,1), 6:(1,1,1), 7:(0,1,1).
     """
+    # --- Step 1: Generate structured 3D nodal coordinate grid ---
     nx, ny, nz = nelx + 1, nely + 1, nelz + 1
     xs = np.linspace(0.0, Lx, nx)
     ys = np.linspace(0.0, Ly, ny)
@@ -143,6 +174,7 @@ def build_box_mesh(
     zz, yy, xx = np.meshgrid(zs, ys, xs, indexing="ij")
     coords = np.column_stack([xx.ravel(), yy.ravel(), zz.ravel()])
 
+    # --- Step 2: Assemble 8-node brick connectivity in FEAP / VTK_HEXAHEDRON order ---
     ix = np.arange(nelx, dtype=np.int32)
     iy = np.arange(nely, dtype=np.int32)
     iz = np.arange(nelz, dtype=np.int32)
@@ -157,6 +189,7 @@ def build_box_mesh(
     n7 = n4 + nx
     conn = np.column_stack([n0, n1, n2, n3, n4, n5, n6, n7]).astype(np.int32)
 
+    # --- Step 3: Package into FEMesh3D container ---
     return FEMesh3D(
         coords=coords,
         conn=conn,
@@ -170,8 +203,17 @@ def build_box_mesh(
     )
 
 
+# =============================================================================
+# 3. FEAP 3D ASCII Mesh Parser & Writer
+# =============================================================================
+
 def parse_feap_mesh_3d(filepath: str | Path) -> FEMesh3D:
-    """Parse a 3D FEAP-format mesh (.txt) containing 8-node brick elements."""
+    """Parse a 3D FEAP-format mesh (.txt) containing 8-node brick elements.
+
+    Reads standard FEAP sections ``COORdinates``, ``ELEMents``, ``BOUNdary``,
+    and ``FORCe``, converting 1-based FEAP node/element IDs to 0-based indices
+    and auto-detecting structured grid counts ``(nelx, nely, nelz)`` when possible.
+    """
     lines = Path(filepath).read_text(encoding="utf-8", errors="ignore").splitlines()
 
     coords_list = []
@@ -181,6 +223,7 @@ def parse_feap_mesh_3d(filepath: str | Path) -> FEMesh3D:
     supp_z = []
     loads_list = []
 
+    # --- Step 1: State-machine scan through FEAP sections ---
     section = None
     for raw in lines:
         s = raw.strip()
@@ -206,6 +249,7 @@ def parse_feap_mesh_3d(filepath: str | Path) -> FEMesh3D:
             section = None
             continue
 
+        # Parse active section record (converting FEAP 1-based IDs to 0-based)
         parts = s.split()
         if section == "coords" and len(parts) >= 5:
             nid = int(parts[0])
@@ -229,6 +273,7 @@ def parse_feap_mesh_3d(filepath: str | Path) -> FEMesh3D:
             fx, fy, fz = float(parts[2]), float(parts[3]), float(parts[4])
             loads_list.append((float(nid), fx, fy, fz))
 
+    # --- Step 2: Sort records by FEAP ID and build NumPy arrays ---
     coords_list.sort(key=lambda r: r[0])
     conn_list.sort(key=lambda r: r[0])
 
@@ -240,6 +285,7 @@ def parse_feap_mesh_3d(filepath: str | Path) -> FEMesh3D:
         else np.zeros((0, 4), dtype=np.float64)
     )
 
+    # --- Step 3: Detect structured Cartesian grid dimensions (nelx, nely, nelz) ---
     ux = np.unique(np.round(coords[:, 0], 6))
     uy = np.unique(np.round(coords[:, 1], 6))
     uz = np.unique(np.round(coords[:, 2], 6))
@@ -265,15 +311,22 @@ def write_feap_mesh_3d(
     filepath: str | Path,
     title: str = "3D FEAP H8 Mesh",
 ) -> Path:
-    """Export an FEMesh3D to a standard 3D FEAP-format .txt mesh file."""
+    """Export an FEMesh3D to a standard 3D FEAP-format .txt mesh file.
+
+    Writes 1-based ``COORdinates``, ``ELEMents``, ``BOUNdary conditions``, and
+    ``FORCe conditions`` blocks compatible with FEAP and ``parse_feap_mesh_3d``.
+    """
     path = Path(filepath)
     path.parent.mkdir(parents=True, exist_ok=True)
 
+    # --- Step 1: Collect unique constrained nodes across X, Y, Z supports ---
     sx_set = set(int(i) for i in mesh.supp_x)
     sy_set = set(int(i) for i in mesh.supp_y)
     sz_set = set(int(i) for i in mesh.supp_z)
     all_supp = sorted(sx_set | sy_set | sz_set)
 
+    # --- Step 2: Format FEAP header & COORdinates section ---
+    # Header control line: numnp, numel, nummat=1, ndm=3, ndf=3, nen=8
     out = [
         f"FEAP * * {title}",
         f"{mesh.nnodes:8d} {mesh.nele:8d}       1       3       3       8",
@@ -284,6 +337,7 @@ def write_feap_mesh_3d(
         x, y, z = mesh.coords[i]
         out.append(f"{i + 1:8d}  0  {x:16.8E}  {y:16.8E}  {z:16.8E}")
 
+    # --- Step 3: Format ELEMents connectivity section (1-based) ---
     out.append("")
     out.append("ELEMents")
     for e in range(mesh.nele):
@@ -294,6 +348,7 @@ def write_feap_mesh_3d(
             f"{n[4]:7d} {n[5]:7d} {n[6]:7d} {n[7]:7d}"
         )
 
+    # --- Step 4: Format BOUNdary & FORCe sections and terminate file ---
     out.append("")
     out.append("BOUNdary conditions")
     for nid in all_supp:

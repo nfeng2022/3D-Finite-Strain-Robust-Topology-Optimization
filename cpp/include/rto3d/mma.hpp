@@ -1,3 +1,16 @@
+// ============================================================================
+//  mma.hpp — Method of Moving Asymptotes (MMA) Optimizer (Single Constraint)
+// ============================================================================
+// Exact C++17 implementation of Krister Svanberg's (2007/2008) Method of
+// Moving Asymptotes (mmasub + primal-dual interior-point subsolv) specialized
+// for single-constraint (m = 1, volume fraction) topology optimization.
+//
+// Major sections in this header:
+//   1. Moving Asymptote Update & Move-Limit Box Bounds [alfa, beta]
+//   2. Convex Separable Subproblem Coefficients (p0, q0, P, Q, b_rhs)
+//   3. Primal-Dual Interior-Point Subproblem Solver (KKT residual + Schur 2x2)
+// ============================================================================
+
 #pragma once
 
 #include <algorithm>
@@ -6,7 +19,23 @@
 
 namespace rto3d {
 
-// Exact Krister Svanberg (2007/2008) MMA for single-constraint (m=1) topology optimization
+// === SECTION 1: MMA SUBPROBLEM GENERATOR & INTERIOR-POINT SOLVER (m = 1) ===
+// Solves one MMA outer iteration for n active design variables with 1 inequality
+// constraint fval <= 0 (volume fraction).
+//
+// Parameters:
+//   n          : Number of active (non-solid, symmetry-reduced) design variables
+//   iter_num   : 1-based outer optimization iteration counter (controls asymptote init)
+//   xval       : Current design variables (size n)
+//   xmin, xmax : Box lower/upper bounds on design variables (typically 0 and 1)
+//   xold1,xold2: Design vectors from iterations k-1 and k-2 (for oscillation detection)
+//   df0dx      : Objective gradient wrt design variables (size n)
+//   fval       : Current volume constraint value (V/V_max - 1 <= 0)
+//   dfdx       : Constraint gradient wrt design variables (size n)
+//   low, upp   : [in/out] Moving lower and upper asymptotes (updated in place)
+//   xmma       : [out] New design variable vector produced by MMA
+//   c_mma      : Penalty weight on artificial constraint slack variable y (default 1000)
+//   move       : Maximum per-iteration design variable step size (default 0.5)
 inline void mmasub_m1(
     int n,
     int iter_num,
@@ -24,17 +53,20 @@ inline void mmasub_m1(
     std::vector<double>& xmma,
     double c_mma = 1000.0,
     double move = 0.5) {
-    const double epsimin = 1e-7;
-    const double raa0 = 1e-5;
-    const double albefa = 0.1;
-    const double asyinit = 0.5;
-    const double asyincr = 1.2;
-    const double asydecr = 0.7;
+    // --- Sub-step: Standard Svanberg MMA algorithmic constants ---
+    const double epsimin = 1e-7;   // Final barrier parameter tolerance
+    const double raa0 = 1e-5;      // Small strictly-positive curvature floor
+    const double albefa = 0.1;     // Fractional distance from asymptotes for [alfa, beta]
+    const double asyinit = 0.5;    // Initial asymptote half-width factor (iter < 3)
+    const double asyincr = 1.2;    // Asymptote expansion factor when monotone
+    const double asydecr = 0.7;    // Asymptote contraction factor when oscillating
     const double a0 = 1.0, a = 0.0, d_mma = 0.0;
 
     std::vector<double> xmami(n), low_new(n), upp_new(n), alfa(n), beta(n);
     std::vector<double> p0(n), q0(n), P(n), Q(n);
 
+    // --- Sub-step: Update moving asymptotes [low, upp], move-limit bounds [alfa, beta], ---
+    // --- and convex separable approximation coefficients (p0, q0, P, Q)                ---
     double b_rhs = -fval;
     for (int j = 0; j < n; ++j) {
         double xm = std::max(xmax[j] - xmin[j], 1e-5);
@@ -43,6 +75,7 @@ inline void mmasub_m1(
             low_new[j] = xval[j] - asyinit * xm;
             upp_new[j] = xval[j] + asyinit * xm;
         } else {
+            // Detect oscillation via sign of consecutive design changes
             double zzz = (xval[j] - xold1[j]) * (xold1[j] - xold2[j]);
             double fac = (zzz > 0.0) ? asyincr : ((zzz < 0.0) ? asydecr : 1.0);
             double ln = xval[j] - fac * (xold1[j] - low[j]);
@@ -51,6 +84,7 @@ inline void mmasub_m1(
             upp_new[j] = std::clamp(un, xval[j] + 0.01 * xm, xval[j] + 10.0 * xm);
         }
 
+        // Enforce move limits and stay strictly inside the asymptotes
         double a1 = low_new[j] + albefa * (xval[j] - low_new[j]);
         double a2 = xval[j] - move * (xmax[j] - xmin[j]);
         alfa[j] = std::max(std::max(a1, a2), xmin[j]);
@@ -59,6 +93,7 @@ inline void mmasub_m1(
         double b2 = xval[j] + move * (xmax[j] - xmin[j]);
         beta[j] = std::min(std::min(b1, b2), xmax[j]);
 
+        // Build convex rational approximation terms for objective (p0, q0) and constraint (P, Q)
         double ux1 = upp_new[j] - xval[j];
         double xl1 = xval[j] - low_new[j];
         double ux2 = ux1 * ux1;
@@ -77,7 +112,8 @@ inline void mmasub_m1(
         b_rhs += P[j] / ux1 + Q[j] / xl1;
     }
 
-    // Primal-dual interior-point subsolv (m = 1)
+    // === SECTION 2: PRIMAL-DUAL INTERIOR-POINT SUBPROBLEM SOLVER (m = 1) ===
+    // --- Sub-step: Initialize strictly interior primal (x, y, z, s) & dual (xsi, eta, lam, mu, zet) ---
     double epsi = 1.0;
     std::vector<double> x(n), xsi(n), eta(n);
     for (int j = 0; j < n; ++j) {
@@ -91,6 +127,7 @@ inline void mmasub_m1(
     std::vector<double> dx(n), dxsi(n), deta(n), xold(n), xsiold(n), etaold(n);
     std::vector<double> delx(n), diagxinv(n), GG(n);
 
+    // --- Sub-step: Evaluate perturbed KKT optimality residual vector (L2 and L_inf norms) ---
     auto eval_residual = [&](double& rnorm, double& rmax) {
         double gvec = 0.0;
         double sum2 = 0.0;
@@ -120,6 +157,7 @@ inline void mmasub_m1(
         rnorm = std::sqrt(sum2);
     };
 
+    // --- Sub-step: Barrier continuation loop (epsi = 1 -> 1e-7 by factors of 0.1) ---
     while (epsi > epsimin) {
         double residunorm = 0.0, residumax = 0.0;
         eval_residual(residunorm, residumax);
@@ -131,6 +169,7 @@ inline void mmasub_m1(
             double gg_diagxinv_gg = 0.0;
             double gg_delx_diagxinv = 0.0;
 
+            // Assemble diagonal primal Hessian D_x and Schur-complement inner products
             for (int j = 0; j < n; ++j) {
                 double ux1 = upp_new[j] - x[j];
                 double xl1 = x[j] - low_new[j];
@@ -157,7 +196,7 @@ inline void mmasub_m1(
             double diagy = d_mma + mu / y;
             double diaglamyi = s / lam + 1.0 / diagy;
 
-            // Solve 2x2 system: [Alam, a; a, -zet/z] [dlam; dz] = [blam; delz]
+            // Solve reduced 2x2 Schur-complement system: [Alam, a; a, -zet/z] [dlam; dz] = [blam; delz]
             double Alam = diaglamyi + gg_diagxinv_gg;
             double blam = dellam + dely / diagy - gg_delx_diagxinv;
             double A22 = -zet / z;
@@ -165,11 +204,13 @@ inline void mmasub_m1(
             double dlam = (A22 * blam - a * delz) / det2;
             double dz   = (-a * blam + Alam * delz) / det2;
 
+            // Back-substitute Newton steps for scalar slack/dual variables
             double dy = (-dely + dlam) / diagy;
             double dmu = -mu + epsi / y - (mu * dy) / y;
             double dzet = -zet + epsi / z - (zet * dz) / z;
             double ds = -s + epsi / lam - (s * dlam) / lam;
 
+            // Back-substitute dx, dxsi, deta and compute fraction-to-the-boundary max step length
             double stmxx = std::max(
                 std::max(-1.01 * dy / y, -1.01 * dz / z),
                 std::max(std::max(-1.01 * dlam / lam, -1.01 * dmu / mu),
@@ -189,6 +230,7 @@ inline void mmasub_m1(
             }
             double steg = 1.0 / std::max(1.0, std::max(stmalbe, stmxx));
 
+            // Backtracking line search enforcing strict decrease in KKT residual norm
             xold = x; xsiold = xsi; etaold = eta;
             double yold = y, zold = z, lamold = lam, muold = mu, zetold = zet, sold = s;
 
@@ -216,6 +258,7 @@ inline void mmasub_m1(
         epsi *= 0.1;
     }
 
+    // --- Sub-step: Commit updated asymptotes and optimal MMA design vector ---
     low.swap(low_new);
     upp.swap(upp_new);
     xmma.swap(x);

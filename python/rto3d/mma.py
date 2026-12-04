@@ -1,10 +1,19 @@
-"""Method of Moving Asymptotes (MMA) optimizer (Krister Svanberg 2007/2008)."""
+"""Method of Moving Asymptotes (MMA) optimizer (Krister Svanberg 2007/2008).
+
+Provides a direct, faithful NumPy port of Svanberg's ``mmasub`` / ``subsolv``
+algorithm for large-scale structural topology optimization with box constraints
+``xmin <= x <= xmax`` and ``m`` inequality constraints ``f_i(x) <= 0``.
+"""
 
 from __future__ import annotations
 
 from typing import Tuple
 import numpy as np
 
+
+# ==============================================================================
+# PRIMAL-DUAL INTERIOR-POINT SUBPROBLEM SOLVER (SUBSOLV)
+# ==============================================================================
 
 def _subsolv(
     m: int,
@@ -24,7 +33,14 @@ def _subsolv(
     c: np.ndarray,
     d: np.ndarray,
 ) -> np.ndarray:
-    """Primal-dual interior-point solver for the MMA convex subproblem."""
+    """Primal-dual interior-point solver for the MMA convex separable subproblem.
+
+    Minimizes the rational convex approximation:
+        min  sum_j [ p0_j/(upp_j - x_j) + q0_j/(x_j - low_j) ] + a0*z + sum_i (c_i*y_i + 0.5*d_i*y_i^2)
+        s.t. sum_j [ P_ij/(upp_j - x_j) + Q_ij/(x_j - low_j) ] - a_i*z - y_i <= b_i,
+             alfa_j <= x_j <= beta_j,  y_i >= 0,  z >= 0.
+    """
+    # --- Sub-step: Initialize primal variables (x, y, z), duals (lam, xsi, eta, mu, zet), and slacks (s) ---
     een = np.ones(n, dtype=np.float64)
     eem = np.ones(m, dtype=np.float64)
     epsi = 1.0
@@ -41,6 +57,7 @@ def _subsolv(
     zet = 1.0
     s = eem.copy()
 
+    # --- Sub-step: Outer barrier continuation loop (epsi -> 0.1 * epsi until epsimin) ---
     itera = 0
     while epsi > epsimin:
         epsvecn = epsi * een
@@ -52,6 +69,7 @@ def _subsolv(
         uxinv1 = 1.0 / ux1
         xlinv1 = 1.0 / xl1
 
+        # Evaluate perturbed KKT optimality residuals at current barrier parameter epsi
         plam = p0 + P.T @ lam
         qlam = q0 + Q.T @ lam
         gvec = P @ uxinv1 + Q @ xlinv1
@@ -71,11 +89,13 @@ def _subsolv(
         residunorm = float(np.linalg.norm(residu))
         residumax = float(np.max(np.abs(residu)))
 
+        # --- Sub-step: Inner damped Newton iterations for current barrier epsi ---
         ittt = 0
         while residumax > 0.9 * epsi and ittt < 200:
             ittt += 1
             itera += 1
 
+            # Assemble diagonal Hessian blocks and constraint Jacobian GG = dg/dx
             ux1 = upp - x
             xl1 = x - low
             ux2 = ux1 * ux1
@@ -105,6 +125,7 @@ def _subsolv(
             diaglam = s / lam
             diaglamyi = diaglam + diagyinv
 
+            # Solve condensed Newton system via Schur complement (size m+1 when m < n, else n+1)
             if m < n:
                 blam = dellam + dely / diagy - GG @ (delx * diagxinv)
                 bb = np.concatenate([blam, [delz]])
@@ -136,6 +157,7 @@ def _subsolv(
                 dz = float(solut[n])
                 dlam = (GG @ dx) * diaglamyiinv - dz * (a * diaglamyiinv) + dellamyi * diaglamyiinv
 
+            # Back-substitute remaining primal/dual Newton search directions
             dy = -dely / diagy + dlam / diagy
             dxsi = -xsi + epsvecn / (x - alfa) - (xsi * dx) / (x - alfa)
             deta = -eta + epsvecn / (beta - x) + (eta * dx) / (beta - x)
@@ -143,6 +165,7 @@ def _subsolv(
             dzet = -zet + epsi / z - zet * dz / z
             ds = -s + epsvecm / lam - (s * dlam) / lam
 
+            # Fraction-to-the-boundary rule: enforce strict positivity of slacks, duals, and bounds
             xx = np.concatenate([y, [z], lam, xsi, eta, mu, [zet], s])
             dxx = np.concatenate([dy, [dz], dlam, dxsi, deta, dmu, [dzet], ds])
 
@@ -157,6 +180,7 @@ def _subsolv(
             stminv = max(stmalbexx, 1.0)
             steg = 1.0 / stminv
 
+            # Save iterate before backtracking line search
             xold = x.copy()
             yold = y.copy()
             zold = z
@@ -167,6 +191,7 @@ def _subsolv(
             zetold = zet
             sold = s.copy()
 
+            # Backtracking line search to guarantee monotone decrease of ||residu||_2
             itto = 0
             resinew = 2.0 * residunorm
             while resinew > residunorm and itto < 50:
@@ -217,6 +242,10 @@ def _subsolv(
     return x
 
 
+# ==============================================================================
+# MMA OUTER UPDATE STEP (MMASUB)
+# ==============================================================================
+
 def mmasub(
     m: int,
     n: int,
@@ -238,7 +267,13 @@ def mmasub(
     d: np.ndarray | None = None,
     move: float = 0.5,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Perform one MMA iteration and return (xmma, low_new, upp_new)."""
+    """Perform one MMA iteration and return ``(xmma, low_new, upp_new)``.
+
+    Updates moving asymptotes ``low`` and ``upp`` based on sign oscillations of the
+    last two steps, enforces move limits ``move``, constructs the convex separable
+    approximation ``(p0, q0, P, Q, b)``, and calls ``_subsolv``.
+    """
+    # --- Sub-step: Default MMA asymptote & regularization constants ---
     epsimin = 1e-7
     raa0 = 1e-5
     albefa = 0.1
@@ -255,10 +290,12 @@ def mmasub(
 
     xmami = np.maximum(xmax - xmin, 1e-5)
 
+    # --- Sub-step: Update lower and upper moving asymptotes (low_new, upp_new) ---
     if iter_num < 3:
         low_new = xval - asyinit * xmami
         upp_new = xval + asyinit * xmami
     else:
+        # Expand asymptotes on monotone steps (zzz > 0); tighten on oscillating steps (zzz < 0)
         zzz = (xval - xold1) * (xold1 - xold2)
         factor = np.ones(n, dtype=np.float64)
         factor[zzz > 0.0] = asyincr
@@ -272,6 +309,7 @@ def mmasub(
         low_new = np.clip(low_new, lowmin, lowmax)
         upp_new = np.clip(upp_new, uppmin, uppmax)
 
+    # --- Sub-step: Compute subproblem box bounds [alfa, beta] with move limits ---
     zzz1 = low_new + albefa * (xval - low_new)
     zzz2 = xval - move * (xmax - xmin)
     alfa = np.maximum(np.maximum(zzz1, zzz2), xmin)
@@ -280,6 +318,7 @@ def mmasub(
     zzz2 = xval + move * (xmax - xmin)
     beta = np.minimum(np.minimum(zzz1, zzz2), xmax)
 
+    # --- Sub-step: Build convex rational approximation coefficients (p0, q0, P, Q, b) ---
     ux1 = upp_new - xval
     xl1 = xval - low_new
     ux2 = ux1 * ux1
@@ -297,5 +336,6 @@ def mmasub(
     Q = (0.001 * dfdxp + 1.001 * dfdxm + raa0 * xmamiinv[None, :]) * xl2[None, :]
     b = P @ (1.0 / ux1) + Q @ (1.0 / xl1) - fval
 
+    # --- Sub-step: Solve convex MMA subproblem for updated design vector xmma ---
     xmma = _subsolv(m, n, epsimin, low_new, upp_new, alfa, beta, p0, q0, P, Q, a0, a, b, c, d)
     return xmma, low_new, upp_new

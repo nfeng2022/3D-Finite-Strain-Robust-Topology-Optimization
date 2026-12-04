@@ -1,3 +1,22 @@
+// ============================================================================
+//  multigrid_solver.hpp — 3D Matrix-Free / Element-Galerkin Geometric Multigrid
+// ============================================================================
+// Implements a memory-lean Geometric Multigrid (GMG) preconditioned Krylov
+// solver (PCG with automatic right-preconditioned BiCGSTAB fallback for
+// indefinite tangent stiffnesses near structural buckling) tailored for
+// large-scale 3D structured H8 finite-element systems (up to 60x60x180 = 2.02M
+// DOFs).
+//
+// Major sections in this header:
+//   1. Level Data Structure & Hierarchy Setup (8-color mesh partitioning,
+//      2x2x2 / 3x3x3 coarsening ratios, coarse BC transfer, coarsest CSC build)
+//   2. Element-Galerkin Operator Coarsening & Nodal Block-Jacobi Inverse
+//   3. Race-Free 8-Color Parallel Matrix-Vector Products (f64 / f32 / batched)
+//   4. Multigrid Transfer Operators (Trilinear Restriction & Prolongation)
+//   5. Mixed-Precision V-Cycle & Batched V-Cycle Preconditioners
+//   6. Outer Krylov Solvers (Single-RHS PCG, Batched Multi-RHS PCG, BiCGSTAB)
+// ============================================================================
+
 #pragma once
 
 #include <algorithm>
@@ -35,6 +54,9 @@ class GeometricMultigridSolver3D {
 public:
     static constexpr int SYM24 = 300;  // 24 * 25 / 2 packed lower-triangular entries
 
+    // === SECTION 1: MULTIGRID LEVEL DATA STRUCTURE ===
+    // Each Level represents one structured 3D H8 grid in the hierarchy (Level 0
+    // is the finest FE mesh; levels_.back() is solved directly via SparseLDLT).
     struct Level {
         int nelx = 0, nely = 0, nelz = 0;
         int nele = 0, nnodes = 0, ndof = 0;
@@ -72,19 +94,24 @@ public:
         mutable std::vector<float> x_buf, b_buf, r_buf, tmp_buf;
     };
 
+    // === SECTION 2: HIERARCHY SETUP & GEOMETRIC COARSENING SCHEDULE ===
+    // Builds the multi-level structured grid hierarchy, 8-color element sets,
+    // child-to-parent trilinear prolongation tables, coarse Dirichlet masks,
+    // and the symbolic CSC sparsity pattern for the coarsest direct solver.
     void setup(const FEMesh3D& mesh) {
         levels_.clear();
         if (mesh.nelx <= 0 || mesh.nely <= 0 || mesh.nelz <= 0) {
             throw std::runtime_error("GeometricMultigridSolver3D requires a structured 3D box mesh.");
         }
 
-        // Build fixed-DOF mask on level 0
+        // --- Sub-step: Build finest-level (Level 0) Dirichlet fixed-DOF mask ---
         std::vector<uint8_t> fixed0(mesh.ndof, 0);
         for (int d : mesh.supp_dof) fixed0[d] = 1;
 
         int cx = mesh.nelx, cy = mesh.nely, cz = mesh.nelz;
         std::vector<uint8_t> cur_fixed = std::move(fixed0);
 
+        // --- Sub-step: Iteratively construct coarser levels until nele <= 3500 ---
         while (true) {
             Level lvl;
             lvl.nelx = cx; lvl.nely = cy; lvl.nelz = cz;
@@ -93,7 +120,8 @@ public:
             lvl.ndof = 3 * lvl.nnodes;
             lvl.fixed_dof = std::move(cur_fixed);
 
-            // Partition elements into 8 conflict-free colors
+            // --- Sub-step: Partition H8 elements into 8 conflict-free red-black colors ---
+            // Elements of the same color share no nodes, enabling lock-free parallel scatter.
             for (int ez = 0; ez < cz; ++ez) {
                 for (int ey = 0; ey < cy; ++ey) {
                     for (int ex = 0; ex < cx; ++ex) {
@@ -104,7 +132,8 @@ public:
                 }
             }
 
-            // Decide coarsening factor while keeping coarsest <= 3500 elements and preferring exact center-node alignment
+            // --- Sub-step: Select isotropic coarsening factor (2x2x2 or 3x3x3) ---
+            // Keeps coarsest grid <= 3500 elements while preserving center-node alignment.
             int rx = 1, ry = 1, rz = 1;
             if (lvl.nele > 3500) {
                 if (cx % 2 == 0 && cy % 2 == 0 && cz % 2 == 0 && (cx / 2) % 2 == 0) {
@@ -116,6 +145,7 @@ public:
                 }
             }
 
+            // --- Sub-step: Terminate hierarchy at coarsest grid and build CSC direct pattern ---
             if (rx == 1) {
                 lvl.is_coarsest = true;
                 build_coarsest_direct_pattern(lvl);
@@ -128,6 +158,7 @@ public:
                 break;
             }
 
+            // --- Sub-step: Allocate element stiffnesses, smoother inverses, and V-cycle buffers ---
             lvl.rx = rx; lvl.ry = ry; lvl.rz = rz;
             build_child_prolongation_tables(lvl);
             lvl.Ke_f32.resize(static_cast<std::size_t>(lvl.nele) * SYM24);
@@ -140,7 +171,8 @@ public:
             lvl.r_buf.resize(lvl.ndof, 0.0f);
             lvl.tmp_buf.resize(lvl.ndof, 0.0f);
 
-            // Coarsen Dirichlet BCs: exact match at coincident nodes, plus nearest coarse node if fine BC falls between coarse nodes
+            // --- Sub-step: Restrict Dirichlet boundary conditions to next coarser grid ---
+            // Maps coincident nodes directly and snaps intermediate fixed fine nodes to nearest coarse node.
             int nx_c = cx / rx, ny_c = cy / ry, nz_c = cz / rz;
             int nn_c = (nx_c + 1) * (ny_c + 1) * (nz_c + 1);
             std::vector<uint8_t> next_fixed(3 * nn_c, 0);
@@ -167,7 +199,7 @@ public:
             cur_fixed = std::move(next_fixed);
         }
 
-        // Precompute lower-tri offset table for 24x24 symmetric packed storage
+        // --- Sub-step: Precompute 24x24 symmetric lower-triangular packed offset lookup ---
         int pos = 0;
         for (int a = 0; a < 24; ++a) {
             for (int b = 0; b <= a; ++b) {
@@ -183,12 +215,14 @@ public:
     Level& fine_level() { return levels_[0]; }
     const Level& fine_level() const { return levels_[0]; }
 
-    // After level 0 Ke_f64 (and Ke_f32) have been filled by parallel element assembly,
-    // build exact Galerkin coarse operators, smoothers, and factorize coarsest level.
+    // === SECTION 3: NUMERICAL HIERARCHY BUILD (GALERKIN COARSENING & COARSE FACTORIZATION) ===
+    // After level 0 Ke_f64 has been populated by element assembly, cast to float32,
+    // recursively build exact Galerkin coarse operators K_H = P^T K_h P, assemble
+    // 3x3 nodal block-Jacobi inverses, and factorize the coarsest CSC matrix.
     bool build_hierarchy() {
         const int nlv = static_cast<int>(levels_.size());
 
-        // Copy level 0 f64 -> f32 and compute level 0 diagonal
+        // --- Sub-step: Downcast finest tangent stiffness to float32 and build level-0 smoother ---
         {
             auto& l0 = levels_[0];
             const std::size_t tot = l0.Ke_f64.size();
@@ -198,7 +232,7 @@ public:
             if (!l0.is_coarsest) compute_level_diagonal(l0);
         }
 
-        // Exact element-Galerkin coarsening down the hierarchy
+        // --- Sub-step: Recursively apply element-wise Galerkin coarsening down the hierarchy ---
         for (int lv = 0; lv < nlv - 1; ++lv) {
             coarsen_galerkin(levels_[lv], levels_[lv + 1]);
             if (!levels_[lv + 1].is_coarsest) {
@@ -206,7 +240,7 @@ public:
             }
         }
 
-        // Assemble and factorize coarsest level with exact Accelerate Cholesky / LDLT
+        // --- Sub-step: Assemble coarsest-grid global stiffness in CSC format and factorize ---
         auto& lc = levels_.back();
         std::vector<double> cvals(lc.csc_row_indices.size(), 0.0);
         for (int e = 0; e < lc.nele; ++e) {
@@ -222,7 +256,8 @@ public:
         return lc.coarse_direct->factorize(cvals);
     }
 
-    // Exact double-precision race-free parallel matvec on level 0: y = K * x (with zeroed fixed DOFs)
+    // === SECTION 4: RACE-FREE 8-COLOR PARALLEL MATRIX-VECTOR PRODUCTS ===
+    // Exact double-precision matrix-free matvec on Level 0: y = K * x (fixed DOFs zeroed).
     void matvec_f64(const std::vector<double>& x, std::vector<double>& y) const {
         const auto& l0 = levels_[0];
         const int ndof = l0.ndof;
@@ -371,6 +406,7 @@ public:
         }
     }
 
+    // === SECTION 5: OUTER KRYLOV SOLVERS (BATCHED MULTI-RHS & SINGLE-RHS PCG/BiCGSTAB) ===
     // Batched multi-RHS GMG-PCG solver (columns stored in col-major ndof x ncols).
     // Processes chunks of up to 7 columns simultaneously to amortize memory bandwidth of Ke!
     // Any column encountering non-SPD curvature automatically falls back to BiCGSTAB.
@@ -398,6 +434,8 @@ public:
               double rtol = 1e-8, int max_iter = 250, bool use_initial_guess = false) const {
         const auto& l0 = levels_[0];
         const int ndof = l0.ndof;
+
+        // --- Sub-step: Initialize solution vector x and check trivial zero-RHS case ---
         if (!use_initial_guess || static_cast<int>(x.size()) != ndof) {
             x.assign(ndof, 0.0);
         } else {
@@ -414,6 +452,7 @@ public:
             return 0;
         }
 
+        // --- Sub-step: Compute initial residual r = b - K * x on free DOFs ---
         std::vector<double> r(ndof, 0.0), z(ndof, 0.0), p(ndof, 0.0), Ap(ndof, 0.0);
         if (use_initial_guess) {
             matvec_f64(x, Ap);
@@ -425,7 +464,7 @@ public:
         const double tol_abs = rtol * bnorm;
         if (vec_norm(r) <= tol_abs) return 0;
 
-        // Try GMG-Preconditioned Conjugate Gradient (SPD fast path)
+        // --- Sub-step: GMG-Preconditioned Conjugate Gradient (fast SPD path) ---
         apply_vcycle_f64(r, z);
         p = z;
         double rz = vec_dot(r, z);
@@ -461,11 +500,11 @@ public:
         }
 
         if (!indefinite_detected) {
-            // PCG ran out of iterations; check residual
+            // PCG ran out of iterations; accept if within 10x tolerance
             if (vec_norm(r) <= tol_abs * 10.0) return max_iter;
         }
 
-        // Indefinite fallback: Right-Preconditioned BiCGSTAB with GMG preconditioner
+        // --- Sub-step: Indefinite fallback via Right-Preconditioned BiCGSTAB ---
         return solve_bicgstab(b, x, rtol, max_iter);
     }
 
@@ -473,6 +512,8 @@ private:
     std::vector<Level> levels_;
     int sym_idx_[24][24];
 
+    // === SECTION 6: PRIVATE HELPERS — CONNECTIVITY, PROLONGATION & COARSEST CSC ===
+    // Compute the 24 global DOF indices for structured H8 brick element (ex, ey, ez).
     static inline void elem_dofs(int ex, int ey, int ez, int nx, int ny, int dofs[24]) {
         const int nxy = nx * ny;
         const int n0 = ez * nxy + ey * nx + ex;
@@ -499,6 +540,9 @@ private:
         return std::sqrt(vec_dot(a, a));
     }
 
+    // Precompute trilinear shape-function interpolation weights P[a][A] mapping
+    // the 8 coarse parent nodes A to the 8 fine child nodes a for every child
+    // brick (cx, cy, cz) inside a coarse element.
     static void build_child_prolongation_tables(Level& lvl) {
         static constexpr double H8_XI[8]   = {-1,  1,  1, -1, -1,  1,  1, -1};
         static constexpr double H8_ETA[8]  = {-1, -1,  1,  1, -1, -1,  1,  1};
@@ -527,6 +571,8 @@ private:
         }
     }
 
+    // Build free-DOF numbering, lower-triangular CSC sparsity graph, and element
+    // scatter lookup table for the coarsest grid, then perform symbolic analysis.
     static void build_coarsest_direct_pattern(Level& lc) {
         lc.dof_to_free.assign(lc.ndof, -1);
         lc.free_dof.clear();
@@ -597,6 +643,9 @@ private:
         lc.coarse_direct->analyze(lc.nfree, lc.csc_col_starts, lc.csc_row_indices);
     }
 
+    // === SECTION 7: BLOCK-JACOBI SMOOTHER INVERSE & GALERKIN COARSENING ===
+    // Assemble 3x3 nodal diagonal stiffness blocks via 8-color parallel pass and
+    // invert each nodal block (falling back to scalar diagonal if singular/indefinite).
     void compute_level_diagonal(Level& lvl) const {
         std::vector<float> blk(static_cast<std::size_t>(lvl.nnodes) * 9, 0.0f);
         const int nelx = lvl.nelx, nely = lvl.nely;
@@ -726,6 +775,8 @@ private:
         });
     }
 
+    // === SECTION 8: FLOAT32 MATVEC, SMOOTHER & INTER-GRID TRANSFER OPERATORS ===
+    // Race-free 8-color parallel float32 matrix-vector product y = K_lvl * x.
     void matvec_f32(const Level& lvl, const std::vector<float>& x, std::vector<float>& y) const {
         const int nelx = lvl.nelx, nely = lvl.nely;
         const int nx = nelx + 1, ny = nely + 1;
@@ -888,6 +939,9 @@ private:
         });
     }
 
+    // === SECTION 9: SINGLE-RHS & BATCHED V-CYCLE PRECONDITIONERS ===
+    // Recursive mixed-precision V-cycle on level `lv` (2 pre-smooth, restrict,
+    // coarse solve, prolongate correction, 2 post-smooth).
     void vcycle_recursive(int lv) const {
         const auto& lvl = levels_[lv];
         if (lvl.is_coarsest) {
@@ -923,6 +977,7 @@ private:
         smooth_jacobi(lvl, lvl.b_buf, lvl.x_buf, ns, false);
     }
 
+    // Batched damped 3x3 nodal block-Jacobi smoother for B simultaneous RHS vectors.
     void smooth_jacobi_batch(const Level& lvl, int B,
                              const float* const* bp, float* const* xp,
                              float* const* tp, int n_sweeps, bool zero_init) const {
@@ -956,6 +1011,7 @@ private:
         }
     }
 
+    // Recursive batched V-cycle advancing B simultaneous RHS vectors through the hierarchy.
     void vcycle_batch_recursive(int lv, int B,
                                 std::vector<std::vector<std::vector<float>>>& bx,
                                 std::vector<std::vector<std::vector<float>>>& bb,
@@ -997,6 +1053,9 @@ private:
         smooth_jacobi_batch(lvl, B, bp, xp, tp, ns, false);
     }
 
+    // === SECTION 10: BATCHED PCG CHUNK SOLVER & INDEFINITE BiCGSTAB FALLBACK ===
+    // Solve a chunk of B columns [col0 .. col0+B-1] simultaneously using GMG-PCG,
+    // streaming Ke once per iteration; falls back per-column to BiCGSTAB if non-SPD.
     void solve_chunk_batch(int B, int col0, const std::vector<double>& B_cm,
                            std::vector<double>& X_cm, double rtol, int max_iter,
                            bool use_init) const {
@@ -1137,6 +1196,7 @@ private:
         }
     }
 
+    // Wrap float32 V-cycle for outer float64 Krylov vectors (zeros Dirichlet DOFs).
     void apply_vcycle_f64(const std::vector<double>& r, std::vector<double>& z) const {
         const auto& l0 = levels_[0];
         const int ndof = l0.ndof;
@@ -1150,6 +1210,8 @@ private:
         });
     }
 
+    // Right-preconditioned BiCGSTAB with GMG V-cycle preconditioner for indefinite
+    // or non-convergent tangent stiffness systems (e.g., near buckling bifurcations).
     int solve_bicgstab(const std::vector<double>& b, std::vector<double>& x,
                        double rtol, int max_iter) const {
         const auto& l0 = levels_[0];

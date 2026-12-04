@@ -21,6 +21,10 @@ import numpy as np
 from PIL import Image
 
 
+# ==============================================================================
+# NUMBA RAYMARCHING KERNELS — CARTESIAN BOX DOMAINS
+# ==============================================================================
+
 @njit(cache=True)
 def _trilinear_sample(rho: np.ndarray, x: float, y: float, z: float,
                       nx: int, ny: int, nz: int) -> float:
@@ -68,6 +72,7 @@ def _raymarch_isosurface(
     r_base: float, g_base: float, b_base: float,
 ) -> np.ndarray:
     """Render smooth studio-lit 3D iso-surface of rho[nz, ny, nx] via orthographic raymarching."""
+    # --- Sub-step: Build orthographic camera basis (forward v, right r, up u) & light directions ---
     nz, ny, nx = rho.shape
     dx = Lx / nx
     dy = Ly / ny
@@ -114,6 +119,7 @@ def _raymarch_isosurface(
     max_diag = np.sqrt(Lx * Lx + Ly * Ly + Lz * Lz)
     out = np.ones((img_h, img_w, 3), dtype=np.float64)
 
+    # --- Sub-step: Parallel pixel loop with 2x2 supersampling, ray-box march, and Phong shading ---
     for py in prange(img_h):
         # 2x2 supersampling for crisp anti-aliased edges
         for px in range(img_w):
@@ -256,6 +262,10 @@ def _raymarch_isosurface(
     return out
 
 
+# ==============================================================================
+# NUMBA RAYMARCHING KERNELS — CURVED CYLINDRICAL ARCH DOMAINS
+# ==============================================================================
+
 @njit(cache=True)
 def _trilinear_sample_clamped(rho: np.ndarray, x: float, y: float, z: float,
                               nx: int, ny: int, nz: int) -> float:
@@ -332,6 +342,7 @@ def _raymarch_curved_arch_isosurface(
     supersample: int = 2,
 ) -> np.ndarray:
     """Render smooth studio-lit 3D iso-surface on a curved annular-sector arch via raymarching."""
+    # --- Sub-step: Compute curved arch AABB, camera basis, and projected tight viewport ---
     nz, ny, nx = rho.shape
     alpha_rad = np.deg2rad(alpha_deg)
     half_a = 0.5 * alpha_rad
@@ -423,6 +434,7 @@ def _raymarch_curved_arch_isosurface(
     ss = 2 if supersample >= 2 else 1
     inv_ss2 = 1.0 / float(ss * ss)
 
+    # --- Sub-step: Parallel pixel loop with ray-AABB march, bisection hit refinement & 3-tap AO ---
     for py in prange(img_h):
         for px in range(img_w):
             cr_acc = 0.0
@@ -569,6 +581,10 @@ def _raymarch_curved_arch_isosurface(
     return out
 
 
+# ==============================================================================
+# COARSE VOXEL SURFACE EXTRACTION & MATPLOTLIB 3D HELPER
+# ==============================================================================
+
 def _extract_voxel_surface(occ: np.ndarray, dx: float, dy: float, dz: float):
     """Extract only exterior boundary quad faces of an occupancy grid (nz, ny, nx) -> (verts, face_z)."""
     nz, ny, nx = occ.shape
@@ -604,7 +620,9 @@ def _extract_voxel_surface(occ: np.ndarray, dx: float, dy: float, dz: float):
 def _plot_3d_solid(ax, rho_3d: np.ndarray, Lx: float, Ly: float, Lz: float,
                    threshold: float = 0.5, elev: float = 18.0, azim: float = 35.0,
                    base_rgb=(0.76, 0.16, 0.18), img_size: tuple[int, int] = (320, 560)):
+    """Render a 3D density volume onto ``ax`` using raymarching (fine) or voxel faces (coarse)."""
     nz, ny, nx = rho_3d.shape
+    # Use Numba raymarching for fine grids (nx >= 20); fall back to Poly3DCollection for coarse grids
     if nx >= 20:
         img = _raymarch_isosurface(
             np.ascontiguousarray(rho_3d, dtype=np.float64),
@@ -659,6 +677,10 @@ def _best_vertical_slice(rho_3d: np.ndarray, ref_rho: Optional[np.ndarray] = Non
     return rho_3d[:, ny // 2, :], "Mid-Y Cut (X-Z)"
 
 
+# ==============================================================================
+# PUBLIC PNG SUMMARY & ANIMATED GIF RENDERING API
+# ==============================================================================
+
 def render_3d_summary_png(
     det_h5: str | Path,
     rob_h5: str | Path,
@@ -668,6 +690,7 @@ def render_3d_summary_png(
     rob_label: str = "Robust 3D (Material UQ)",
 ) -> Path:
     """Render 4-panel 3D summary PNG: Det 3D + vertical/horizontal cuts vs Robust 3D + cuts."""
+    # --- Sub-step: Load final density snapshots and scalar convergence metrics from HDF5 ---
     out_png = Path(out_png)
     out_png.parent.mkdir(parents=True, exist_ok=True)
 
@@ -689,6 +712,7 @@ def render_3d_summary_png(
         r_std = float(fr["history/std_compliance"][-1])
         r_vol = float(fr["history/volume_fraction"][-1])
 
+    # --- Sub-step: Compose 2x4 comparison layout (Det 3D + 2 cuts | Robust 3D + 2 cuts) ---
     fig = plt.figure(figsize=(13.5, 5.4), dpi=160)
     gs = fig.add_gridspec(2, 4, width_ratios=[1.35, 0.85, 1.35, 0.85], height_ratios=[1.0, 1.0])
 
@@ -745,6 +769,7 @@ def generate_3d_optimization_gif(
     base_rgb=(0.82, 0.18, 0.20),
 ) -> Path:
     """Generate a lightweight (<5 MB) animated GIF of 3D topology evolution + convergence curve."""
+    # --- Sub-step: Load HDF5 mesh, downsampled snapshot list, and full scalar history ---
     gif_path = Path(gif_path)
     gif_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -767,6 +792,7 @@ def generate_3d_optimization_gif(
         _, v_cut_title = _best_vertical_slice(final_rho)
         use_log_obj = (float(np.max(obj_all)) / max(float(np.min(obj_all)), 1e-12)) > 8.0 and float(np.min(obj_all)) > 0.0
 
+        # --- Sub-step: Render each animation frame with rotating camera and live history curves ---
         frames = []
         for f_idx, sk in enumerate(step_keys):
             it_cur = int(f["steps"][sk].attrs["iteration"])
@@ -818,6 +844,7 @@ def generate_3d_optimization_gif(
             frames.append(Image.fromarray(buf).quantize(colors=128))
             plt.close(fig)
 
+    # --- Sub-step: Encode palette-quantized frames into looping GIF (extended pause on last frame) ---
     if frames:
         durations = [int(1000 / fps)] * len(frames)
         durations[-1] = 2000
@@ -841,6 +868,7 @@ def generate_3d_comparison_gif(
     dpi: int = 92,
 ) -> Path:
     """Generate a side-by-side 3D comparison GIF (Det vs Robust + cross-sections)."""
+    # --- Sub-step: Load paired deterministic and robust HDF5 snapshot sequences ---
     gif_path = Path(gif_path)
     gif_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -865,6 +893,7 @@ def generate_3d_comparison_gif(
         _, v_cmp_title = _best_vertical_slice(r_final_rho)
         v_short = v_cmp_title.split(" (")[0]
 
+        # --- Sub-step: Render synchronized frames with matching camera azimuth and cross-sections ---
         frames = []
         for k in range(n_frames):
             dk = d_keys[d_idx[k]]

@@ -1,4 +1,11 @@
-"""HDF5 (.h5) 3D analysis data archiver and ParaView XDMF 2.0 (.xmf) Hexahedron writer."""
+"""HDF5 (.h5) 3D analysis data archiver and ParaView XDMF 2.0 (.xmf) Hexahedron writer.
+
+Stores mesh geometry, boundary conditions, optional Karhunen-Loeve UQ eigenmodes,
+gzip-compressed per-iteration 3D field snapshots (density, design/filtered fields,
+nodal displacements, strain energy, PK1 stress norm, sensitivities), and scalar
+optimization history inside a single self-contained ``.h5`` archive, paired with
+a temporal collection ``.xmf`` file ready to open directly in ParaView.
+"""
 
 from __future__ import annotations
 
@@ -12,6 +19,10 @@ from .mesh import FEMesh3D
 from .random_field import UQData3D
 
 
+# ==============================================================================
+# HDF5 + PARAVIEW XDMF 2.0 STREAMING WRITER
+# ==============================================================================
+
 class HDF5XDMFWriter3D:
     """Streams 3D topology optimization snapshots to compressed HDF5 and ParaView XDMF 2.0."""
 
@@ -22,6 +33,8 @@ class HDF5XDMFWriter3D:
         config: ProblemConfig3D,
         uq_data: Optional[UQData3D] = None,
     ) -> None:
+        """Create the ``.h5`` archive and write static mesh, config metadata, and UQ data."""
+        # --- Sub-step: Initialize output file paths and top-level HDF5 attributes ---
         prefix = Path(prefix)
         prefix.parent.mkdir(parents=True, exist_ok=True)
         self.h5_path = prefix.with_suffix(".h5")
@@ -35,6 +48,7 @@ class HDF5XDMFWriter3D:
         self._f.attrs["dimension"] = 3
         self._f.attrs["config_json"] = config.to_json()
 
+        # --- Sub-step: Write static 3D H8 mesh topology, coordinates, and BCs ---
         mg = self._f.create_group("mesh")
         mg.create_dataset("nodes", data=np.ascontiguousarray(mesh.coords, dtype=np.float64))
         mg.create_dataset("connectivity", data=np.ascontiguousarray(mesh.conn, dtype=np.int32))
@@ -49,6 +63,7 @@ class HDF5XDMFWriter3D:
         mg.attrs["nnodes"] = int(mesh.nnodes)
         mg.attrs["nele"] = int(mesh.nele)
 
+        # --- Sub-step: Write UQ random-field metadata & KL eigenmodes (if active) ---
         if uq_data is not None:
             ug = self._f.create_group("uq")
             ug.attrs["m1"] = int(uq_data.m1)
@@ -82,15 +97,19 @@ class HDF5XDMFWriter3D:
         ele_P: np.ndarray,
         sensitivity: np.ndarray,
     ) -> None:
+        """Archive one optimization iteration's 3D cell/nodal fields and refresh ``.xmf``."""
+        # --- Sub-step: Create/overwrite iteration subgroup under /steps/iter_XXXX ---
         gname = f"iter_{iteration:04d}"
         if gname in self._steps_grp:
             del self._steps_grp[gname]
         sg = self._steps_grp.create_group(gname)
         sg.attrs["iteration"] = int(iteration)
 
+        # Reshape nodal displacements to (nnodes, 3) and compute element RMS Frobenius PK1 stress
         disp3 = np.ascontiguousarray(u.reshape(self.mesh.nnodes, 3), dtype=np.float64)
         pk1_norm = np.sqrt(np.mean(np.sum(ele_P ** 2, axis=2), axis=1))
 
+        # --- Sub-step: Store gzip-compressed cell and node datasets ---
         sg.create_dataset("density", data=x_phys.astype(np.float64), compression="gzip", compression_opts=4)
         sg.create_dataset("x_design", data=x_design.astype(np.float64), compression="gzip", compression_opts=4)
         sg.create_dataset("x_filtered", data=x_filtered.astype(np.float64), compression="gzip", compression_opts=4)
@@ -105,6 +124,7 @@ class HDF5XDMFWriter3D:
         self._write_xdmf()
 
     def write_history(self, history: Dict[str, np.ndarray]) -> None:
+        """Write all scalar convergence history arrays into ``/history/<key>``."""
         if "history" in self._f:
             del self._f["history"]
         hg = self._f.create_group("history")
@@ -113,6 +133,7 @@ class HDF5XDMFWriter3D:
         self._f.flush()
 
     def _write_xdmf(self) -> None:
+        """Regenerate the ParaView XDMF 2.0 XML descriptor pointing to all saved snapshots."""
         nn = self.mesh.nnodes
         ne = self.mesh.nele
         h5 = self.h5_relname
@@ -123,6 +144,7 @@ class HDF5XDMFWriter3D:
             "  <Domain>",
             '    <Grid Name="TopologyOptimization3D" GridType="Collection" CollectionType="Temporal">',
         ]
+        # Emit one uniform Hexahedron grid entry per archived optimization iteration
         for it in self.snapshot_iters:
             gname = f"iter_{it:04d}"
             lines.extend([
@@ -179,6 +201,7 @@ class HDF5XDMFWriter3D:
         self.xmf_path.write_text("\n".join(lines), encoding="utf-8")
 
     def close(self) -> None:
+        """Flush final XDMF index and close the underlying HDF5 file handle."""
         if self._f is not None:
             self._write_xdmf()
             self._f.close()

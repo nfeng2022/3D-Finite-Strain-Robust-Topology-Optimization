@@ -1,3 +1,24 @@
+// ============================================================================
+//  optimizer.hpp — 3D Finite-Strain Robust Topology Optimization Driver
+// ============================================================================
+// Top-level orchestrator mirroring the original MATLAB OPTIMIZATION_*.m loop.
+// Combines finite-element precomputation, linear solver setup (Direct SparseLDLT
+// or Matrix-Free GMG), 3D density filtering, Heaviside projection continuation,
+// geometric symmetry reduction, KL random-field UQ initialization, MMA design
+// updates, and live checkpointing / logging.
+//
+// Major sections in this header:
+//   1. Optimization Result Container
+//   2. Continuation & Heaviside Projection Schedule Builders (SIMP pE/pL, beta)
+//   3. TopologyOptimizer3D Constructor (Mesh/Element/Solver/Filter/Symm/UQ setup)
+//   4. Main Optimization Loop:
+//        - Iteration 1 initial uniform evaluation & objective scaling
+//        - Chain-rule sensitivity projection & density-filter transpose
+//        - Symmetry reduction & active-DOF MMA update
+//        - Continuation / projection stepping & nonlinear FEA + UQ/Adjoint solve
+//        - Live atomic checkpointing, convergence checks & final export
+// ============================================================================
+
 #pragma once
 
 #include <algorithm>
@@ -26,19 +47,24 @@
 
 namespace rto3d {
 
+// === SECTION 1: OPTIMIZATION RESULT CONTAINER ===
 struct OptimizationResult3D {
-    std::vector<double> xPhys;
-    std::vector<double> u;
-    std::vector<double> eleEnergy;
-    std::vector<HistoryRecord3D> history;
-    std::vector<Snapshot3D> snapshots;
-    double final_objective = 0.0;
-    double final_mean = 0.0;
-    double final_std = 0.0;
-    double final_vol = 0.0;
-    double total_time = 0.0;
+    std::vector<double> xPhys;           // Final physical (filtered & projected) element densities
+    std::vector<double> u;               // Final converged nodal displacement vector (ndof)
+    std::vector<double> eleEnergy;       // Final per-element strain energy (nele)
+    std::vector<HistoryRecord3D> history;// Per-iteration objective, volume, continuation & timing log
+    std::vector<Snapshot3D> snapshots;   // Periodic topology/displacement snapshots for animation
+    double final_objective = 0.0;        // Final objective value (f0 or E[f0] + alpha*Std[f0])
+    double final_mean = 0.0;             // Final mean compliance E[f0]
+    double final_std = 0.0;              // Final compliance standard deviation Std[f0]
+    double final_vol = 0.0;              // Final physical material volume fraction
+    double total_time = 0.0;             // Total optimization wall-clock duration [s]
 };
 
+// === SECTION 2: CONTINUATION & HEAVISIDE PROJECTION SCHEDULES ===
+
+// Builds a piecewise-constant staircase schedule stepping from v_ini to v_final
+// by increment dv every lp_step iterations (clamped at v_final).
 inline std::vector<double> build_continuation_schedule_3d(
     double v_ini, double v_final, double dv, int lp_step, int max_loop) {
     std::vector<double> sched(max_loop, v_final);
@@ -53,19 +79,24 @@ inline std::vector<double> build_continuation_schedule_3d(
     return sched;
 }
 
+// Returns total number of iterations required for a continuation schedule to
+// reach v_final (used to delay Heaviside projection when projection_after_continuation=true).
 inline int continuation_duration_3d(double v_ini, double v_final, double dv, int lp_step) {
     if (lp_step <= 0 || dv <= 0.0 || v_final <= v_ini) return 0;
     const int n_steps = static_cast<int>(std::floor((v_final - v_ini) / dv + 1e-9)) + 1;
     return n_steps * lp_step;
 }
 
+// Per-iteration Heaviside projection activation mask and sharpness beta schedule.
 struct ProjectionSchedule3D {
-    std::vector<char> active;
-    std::vector<double> beta;
-    int start_iter = 0;  // 1-based iteration where projection activates (0 if disabled)
-    bool overridden_by_geo_uq = false;
+    std::vector<char> active;          // 1 if projection is active on iteration i, 0 otherwise
+    std::vector<double> beta;          // Heaviside sharpness parameter beta at iteration i
+    int start_iter = 0;                // 1-based iteration where projection activates (0 if disabled)
+    bool overridden_by_geo_uq = false; // True if delayed projection was forced OFF due to geo UQ
 };
 
+// Constructs the projection schedule, automatically overriding delayed projection
+// to false whenever geometric UQ is active (since eta models geometric uncertainty from iter 1).
 inline ProjectionSchedule3D build_projection_schedule_3d(
     const OptimizationConfig3D& opt,
     const MaterialConfig3D& mat,
@@ -101,15 +132,19 @@ inline ProjectionSchedule3D build_projection_schedule_3d(
     return out;
 }
 
+// === SECTION 3: TOPOLOGY OPTIMIZER CLASS (SETUP & MAIN MMA LOOP) ===
 class TopologyOptimizer3D {
 public:
+    // --- Sub-step: Constructor — precompute H8 elements, solid masks, solver, filter, symmetry, UQ ---
     TopologyOptimizer3D(FEMesh3D mesh, ProblemConfig3D cfg)
         : mesh_(std::move(mesh)), cfg_(std::move(cfg)) {
+        // Precompute Gauss-point B-matrices, volumes, and unit-E linear stiffnesses for H8 elements
         elem_bank_ = build_element_bank_3d(
             mesh_.coords, mesh_.conn, mesh_.nele, cfg_.material.nu, mesh_.is_uniform
         );
         elem_ = elem_bank_.items[0];
 
+        // Identify passive solid elements (e.g., pinned-column top/bottom load-transfer end caps)
         if (cfg_.opt.solid_end_caps && cfg_.opt.solid_elements.empty()) {
             cfg_.opt.solid_elements = get_end_cap_solid_elements(
                 mesh_, cfg_.opt.solid_half_width, cfg_.opt.solid_height);
@@ -119,6 +154,7 @@ public:
             if (e >= 0 && e < mesh_.nele) solid_mask_[e] = 1;
         }
 
+        // Apply nominal mean load if loading UQ is enabled (later refined in prepare_uq_data_3d)
         if (cfg_.uq.enabled && cfg_.uq.loading.enabled && !mesh_.nodal_loads.empty()) {
             const double nload = static_cast<double>(mesh_.nodal_loads.size());
             mesh_.set_uniform_nodal_load(
@@ -128,6 +164,7 @@ public:
             );
         }
 
+        // Initialize linear solver backend: GMG hierarchy vs. Direct SparseLDLT symbolic analysis
         use_gmg_ = (cfg_.solver.solver_type == "gmg");
         if (use_gmg_) {
             gmg_.setup(mesh_);
@@ -136,6 +173,7 @@ public:
             solver_.analyze(mesh_.nfree, mesh_.csc_col_starts, mesh_.csc_row_indices);
         }
 
+        // Build O(N) spatial-hashed 3D conical density filter matrix H
         if (cfg_.opt.filter_enabled && cfg_.opt.filter_radius > 0.0) {
             filter_ = build_density_filter_3d(
                 mesh_.centroids, cfg_.opt.filter_radius, solid_mask_, cfg_.opt.filter_include_solid
@@ -143,6 +181,7 @@ public:
             use_filter_ = true;
         }
 
+        // Build geometric symmetry reduction operator (maps full grid <-> reduced MMA variables)
         if (cfg_.opt.symmetry_enabled && cfg_.opt.symmetry_type != 0) {
             symm_ = SymmetryOperator3D::create(mesh_.nelx, mesh_.nely, mesh_.nelz, cfg_.opt.symmetry_type);
             use_symm_ = true;
@@ -151,12 +190,14 @@ public:
             use_symm_ = false;
         }
 
+        // Compute separable 3D Karhunen-Loeve expansions for material / geometric / loading UQ
         if (cfg_.uq.any_active()) {
             uq_data_ = prepare_uq_data_3d(mesh_, cfg_.material, cfg_.uq);
             has_uq_ = true;
         }
     }
 
+    // === SECTION 4: MAIN TOPOLOGY OPTIMIZATION LOOP ===
     OptimizationResult3D run(bool echo_console = false) {
         const auto t_start = std::chrono::steady_clock::now();
         const int nele = mesh_.nele;
@@ -164,11 +205,12 @@ public:
         const auto& mat = cfg_.material;
         const int max_loop = opt.max_loop;
 
+        // --- Sub-step 4.1: Open log file and build SIMP / Heaviside continuation schedules ---
         std::string log_path = cfg_.output_prefix.empty() ? "" : (cfg_.output_prefix + ".log");
         OptimizationLogger3D logger(log_path, echo_console);
         logger.write_header(cfg_, mesh_, has_uq_ ? &uq_data_ : nullptr, get_num_threads());
 
-        // Exact schedules matching Python/MATLAB
+        // Exact continuation schedules matching Python/MATLAB implementations
         std::vector<double> pE_sched = opt.continuation_enabled
             ? build_continuation_schedule_3d(opt.pE_ini, mat.p_simp, opt.del_pE, opt.lp_conti, max_loop)
             : std::vector<double>(max_loop, mat.p_simp);
@@ -194,7 +236,7 @@ public:
         }
         const double eta_eff = geo_uq_active ? 0.5 * (uq_data_.geo_lb + uq_data_.geo_ub) : opt.eta;
 
-        // Initialize full design field x, bounds xmin/xmax, asymptotes low/upp
+        // --- Sub-step 4.2: Initialize uniform design field x, passive solid bounds & MMA history ---
         std::vector<double> x(nele, opt.volfrac);
         std::vector<double> xmin(nele, 0.0), xmax(nele, 1.0);
         for (int e = 0; e < nele; ++e) {
@@ -206,6 +248,7 @@ public:
         std::vector<double> xold1 = x, xold2 = x;
         std::vector<double> low = xmin, upp = xmax;
 
+        // Helper mapping raw design x -> density-filtered x_filt -> Heaviside-projected x_phys
         auto apply_filter_proj = [&](const std::vector<double>& x_in, bool proj_on, double beta_v,
                                      std::vector<double>& x_filt, std::vector<double>& x_phys,
                                      std::vector<double>& dx_proj) {
@@ -228,7 +271,7 @@ public:
         OptimizationResult3D result;
         std::vector<double> x_filt, x_phys, dx_proj;
 
-        // --- Iteration 1: evaluate initial uniform density before first MMA update ---
+        // --- Sub-step 4.3 (Iteration 1): Evaluate initial uniform density & set objective scale ---
         const auto t_it1 = std::chrono::steady_clock::now();
         double pE = pE_sched[0], pEL = pL_sched[0];
         bool proj_active = (proj_sched.active[0] != 0);
@@ -337,7 +380,7 @@ public:
         double change_x = 1.0, change_f = 1.0;
         const double inv_vol_target = 1.0 / (elem_bank_.total_vol * opt.volfrac);
 
-        // --- Iterations 2 .. max_loop ---
+        // --- Sub-step 4.4 (Iterations 2..max_loop): MMA Design Update + FEA/UQ/Adjoint Loop ---
         for (int loop = 2; loop <= max_loop; ++loop) {
             if (change_f <= opt.tol_f && change_x <= opt.tol_x) {
                 logger.write_line("Converged: tol_f and tol_x satisfied.");
@@ -345,6 +388,7 @@ public:
             }
             const auto t_it = std::chrono::steady_clock::now();
 
+            // Chain rule through Heaviside projection and density filter transpose (H^T)
             double f0_scaled = f0_scale * f0;
             double fval = vol_cur / opt.volfrac - 1.0;
 
@@ -365,7 +409,7 @@ public:
                 if (solid_mask_[e]) { df0_full[e] = 0.0; dfi_full[e] = 0.0; }
             }
 
-            // Reduce by symmetry (or identity) and filter active (non-solid) DOFs for MMA
+            // Reduce design & gradients by symmetry and extract active (non-solid) MMA variables
             std::vector<double> x_s = use_symm_ ? symm_.forward_vars(x) : x;
             std::vector<double> xmin_s = use_symm_ ? symm_.forward_vars(xmin) : xmin;
             std::vector<double> xmax_s = use_symm_ ? symm_.forward_vars(xmax) : xmax;
@@ -402,6 +446,7 @@ public:
                 }
             }
 
+            // Expand updated reduced variables back to full 3D mesh and shift MMA history
             std::vector<double> xmma = use_symm_ ? symm_.backward_vars(x_s) : x_s;
             low = use_symm_ ? symm_.backward_vars(low_s) : low_s;
             upp = use_symm_ ? symm_.backward_vars(upp_s) : upp_s;
@@ -411,6 +456,7 @@ public:
             xold1.swap(x);
             x.swap(xmma);
 
+            // Advance continuation (pE, pEL) and Heaviside projection (beta) schedules
             pE = pE_sched[loop - 1];
             pEL = pL_sched[loop - 1];
             proj_active = (proj_sched.active[loop - 1] != 0);
@@ -426,6 +472,8 @@ public:
             }
             apply_filter_proj(x, proj_active, beta_cur, x_filt, x_phys, dx_proj);
 
+            // Evaluate nonlinear FEA + deterministic or robust UQ/adjoint sensitivities
+            // Relax previous LEI cutoff c slightly (c_prev - 0.10) to avoid getting stuck high
             bool log_fea = (opt.log_fea_every > 0) && (loop == max_loop || loop % opt.log_fea_every == 0);
             double c_try = mat.interp_flag ? std::max(mat.c0, c_prev_used - 0.10) : mat.c0;
             logger.write_iteration_header(loop, pE, pEL, beta_cur, c_try);
@@ -459,6 +507,7 @@ public:
             record_iter(loop, ev, vol_cur, change_x, change_f, pE, pEL, beta_cur, dt_it);
         }
 
+        // --- Sub-step 4.5: Finalize summary, write final binary archive (.rto3d.bin) & CSV ---
         const double total_time = std::chrono::duration<double>(std::chrono::steady_clock::now() - t_start).count();
         result.xPhys = x_phys;
         result.u = ev.fea.u;

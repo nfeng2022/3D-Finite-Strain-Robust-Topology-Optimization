@@ -28,17 +28,26 @@ sys.path.insert(0, str(REPO_ROOT / "python"))
 
 from rto3d.visualization import _raymarch_curved_arch_isosurface
 
-# Exact 3D Shallow Arch geometry (m)
-R_IN = 100.0
-R_OUT = 104.0
-ALPHA_DEG = 30.0
-WIDTH = 4.0
+# ==============================================================================
+# CURVED SHALLOW ARCH GEOMETRY & COLOR PALETTE CONSTANTS
+# ==============================================================================
 
+# Exact 3D Shallow Arch geometry (must match generate_arch_meshes.py)
+R_IN = 100.0               # Inner (intrados) arch radius [m]
+R_OUT = 104.0              # Outer (extrados) arch radius [m] (radial thickness H = 4.0 m)
+ALPHA_DEG = 30.0           # Total included arch span angle [deg]
+WIDTH = 4.0                # Out-of-plane arch extrusion width along Y [m]
+
+# Studio-shading base RGB colors (0..1) for deterministic (blue) and robust (crimson) designs
 DET_RGB = (0.18, 0.44, 0.82)
 ROB_RGB = (0.82, 0.18, 0.20)
-PALE_DET_RGB = (0.64, 0.76, 0.92)
+PALE_DET_RGB = (0.64, 0.76, 0.92)   # Translucent tint used on uniform-density iteration 1
 PALE_ROB_RGB = (0.90, 0.65, 0.66)
 
+
+# ==============================================================================
+# DENSITY SMOOTHING & RAYMARCHING HELPERS
+# ==============================================================================
 
 def _prep_rho(rho_3d: np.ndarray, sigma: float = 0.42) -> np.ndarray:
     """Apply subtle sub-voxel Gaussian smoothing for silk-smooth CAD-like 3D iso-surfaces."""
@@ -85,11 +94,16 @@ def _render_arch(
 
 
 def _clean_ax(ax: plt.Axes) -> None:
+    """Hide ticks and spines for borderless raymarched image panels."""
     ax.set_xticks([])
     ax.set_yticks([])
     for sp in ax.spines.values():
         sp.set_visible(False)
 
+
+# ==============================================================================
+# PUBLICATION SUMMARY PNG RENDERER (DET VS ROBUST)
+# ==============================================================================
 
 def render_shallow_arch_summary_png(
     det_h5: Path,
@@ -98,6 +112,7 @@ def render_shallow_arch_summary_png(
     threshold: float = 0.5,
 ) -> Path:
     """Render publication-grade side-by-side smooth 3D iso-surface comparison PNG."""
+    # --- Sub-step 1: Read final density volumes and convergence metrics from HDF5 ---
     out_png.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
 
@@ -119,6 +134,7 @@ def render_shallow_arch_summary_png(
         r_std = float(fr["history/std_compliance"][-1]) if "std_compliance" in fr["history"] else 0.0
         r_vol = float(fr["history/volume_fraction"][-1])
 
+    # --- Sub-step 2: Smooth density fields and raymarch 4 orthographic camera views ---
     d_sm = _prep_rho(d_rho, sigma=0.42)
     r_sm = _prep_rho(r_rho, sigma=0.42)
 
@@ -139,6 +155,7 @@ def render_shallow_arch_summary_png(
     d_yz = d_rho[:, :, dnx // 4]
     r_yz = r_rho[:, :, rnx // 4]
 
+    # --- Sub-step 3: Assemble 4x2 publication figure layout and save high-DPI PNG ---
     fig = plt.figure(figsize=(15.6, 10.2), dpi=220, facecolor="white")
     gs = fig.add_gridspec(
         4, 2,
@@ -210,6 +227,10 @@ def render_shallow_arch_summary_png(
     return out_png
 
 
+# ==============================================================================
+# SINGLE-RUN & SIDE-BY-SIDE ANIMATED GIF RENDERERS
+# ==============================================================================
+
 def generate_shallow_arch_single_gif(
     h5_path: Path,
     gif_path: Path,
@@ -221,6 +242,7 @@ def generate_shallow_arch_single_gif(
     dpi: int = 94,
 ) -> Path:
     """Generate smooth 3D iso-surface evolution GIF for one 3D shallow arch run."""
+    # --- Sub-step: Loop over HDF5 snapshots, raymarch 3 views + convergence plots, quantize ---
     gif_path.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
 
@@ -326,6 +348,7 @@ def generate_shallow_arch_comparison_gif(
     dpi: int = 92,
 ) -> Path:
     """Generate side-by-side smooth 3D iso-surface evolution GIF (Det vs Robust)."""
+    # --- Sub-step: Synchronize Det & Robust snapshot streams and render paired frames ---
     gif_path.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
 
@@ -419,7 +442,12 @@ def generate_shallow_arch_comparison_gif(
     return gif_path
 
 
+# ==============================================================================
+# MAIN SCRIPT ENTRY POINT
+# ==============================================================================
+
 def main() -> None:
+    """Locate 240x16x24 HDF5 archives and generate all 4 shallow-arch visual assets."""
     res_dir = REPO_ROOT / "examples" / "shallow_arch_3d" / "results"
     anim_dir = REPO_ROOT / "docs" / "animations"
     anim_dir.mkdir(parents=True, exist_ok=True)

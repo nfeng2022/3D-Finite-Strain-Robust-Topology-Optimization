@@ -1,3 +1,26 @@
+// ============================================================================
+//  gmg_engine.hpp — Memory-Lean 3D GMG Assembly, Nonlinear FEA, UQ & Adjoints
+// ============================================================================
+// Mirrors `nonlinear_solver.hpp` and `uq_sensitivity.hpp` for ultra-large 3D
+// structured H8 grids (40x40x120 up to 60x60x180 = 2.02M DOFs) solved via the
+// Matrix-Free / Element-Galerkin Geometric Multigrid (GMG) engine.
+//
+// Key memory-saving optimizations relative to the direct CSC path:
+//   - Skips global CSC matrix and full element connectivity storage (~4.5 GB saved)
+//   - Recomputes 9x9 Gauss-point tangent A4 on the fly instead of storing `eleA`
+//   - Uses 8-color red-black element scatter directly into global RHS arrays
+//   - Reuses warm-start Krylov caches (`GMGWarmCache3D`) across MMA iterations
+//   - Scales a single `base_mu` adjoint vector instead of storing `mukl` (ndof x n_pairs)
+//
+// Major sections in this header:
+//   1. Warm-Start Cache & Lightweight Structured Pinned-Column Mesh Builder
+//   2. 8-Color Matrix-Free Element Assembly directly into GMG Level-0 Ke_f64
+//   3. GMG Incremental Nonlinear FEA Solver (Warm-Start + Adaptive Stepping + LEI)
+//   4. On-the-Fly Deterministic Adjoint Sensitivity & Evaluation
+//   5. Memory-Lean Robust UQ + Coupled Adjoint Evaluation (Batched GMG-PCG)
+//   6. Streaming Binary Archive Writer for Structured GMG Meshes
+// ============================================================================
+
 #pragma once
 
 #include <algorithm>
@@ -30,15 +53,21 @@
 
 namespace rto3d {
 
+// === SECTION 1: GMG WARM-START CACHE & STRUCTURED MESH UTILITIES ===
+
+// Persistent Krylov initial-guess cache reused between consecutive MMA iterations
+// to dramatically cut GMG-PCG iterations for both nonlinear FEA and UQ/adjoints.
 struct GMGWarmCache3D {
-    std::vector<double> u;
-    std::vector<double> du_dxi;
-    std::vector<double> d2u_dxi2;
-    std::vector<double> base_mu;
-    std::vector<double> lambdak;
-    std::vector<double> lambda0;
+    std::vector<double> u;          // Previous nominal displacement field (ndof)
+    std::vector<double> du_dxi;     // Previous 1st-order UQ states (ndof x m)
+    std::vector<double> d2u_dxi2;   // Previous 2nd-order UQ states (ndof x n_pairs)
+    std::vector<double> base_mu;    // Previous unit-load adjoint K_T^{-1}(-F_ext) (ndof)
+    std::vector<double> lambdak;    // Previous 1st-order adjoint states (ndof x m)
+    std::vector<double> lambda0;    // Previous nominal adjoint state (ndof)
 };
 
+// Compute the 24 global DOF indices for structured H8 element `e` on the fly
+// (avoids storing an explicit nele x 8 connectivity table).
 inline void structured_elem_dofs(int e, int nelx, int nely, int dofs[24]) {
     const int nx = nelx + 1, ny = nely + 1;
     const int nxy = nx * ny;
@@ -133,7 +162,11 @@ inline FEMesh3D build_pinned_column_mesh_3d_gmg(
     return m;
 }
 
-// Memory-lean 8-color parallel assembly directly into GMG fine-level Ke_f64 & global F_int (NO eleA, NO K_ele)
+// === SECTION 2: 8-COLOR PARALLEL MATRIX-FREE ASSEMBLY INTO GMG LEVEL 0 ===
+// Evaluates finite-strain Neo-Hookean + LEI internal forces and 24x24 symmetric
+// element tangent stiffnesses, writes lower-tri Ke directly into GMG level 0,
+// scatters F_int lock-free by color, and rebuilds the Galerkin MG hierarchy.
+// Skips global CSC & eleA storage to keep peak RAM minimal on 2M-DOF meshes.
 inline bool assemble_gmg_3d(
     const std::vector<double>& u,
     const FEMesh3D& mesh,
@@ -263,6 +296,10 @@ inline bool assemble_gmg_3d(
     return gmg.build_hierarchy();
 }
 
+// === SECTION 3: GMG INCREMENTAL NONLINEAR FEA SOLVER (WARM-START + ADAPTIVE + LEI) ===
+// Solves static finite-strain equilibrium F_int(u) = F_ext using GMG-PCG/BiCGSTAB
+// as the linear tangent solver. Attempts a single full-load warm-start step first,
+// then falls back to zero-start adaptive load-stepping with LEI c-updates.
 inline FEASolution3D solve_nonlinear_fea_gmg_3d(
     const FEMesh3D& mesh,
     const ElementBank3D& elem,
@@ -472,7 +509,9 @@ inline FEASolution3D solve_nonlinear_fea_gmg_3d(
     throw std::runtime_error("3D GMG nonlinear FEA failed.");
 }
 
-// Memory-lean deterministic sensitivity (recomputes At on the fly, no eleA needed)
+// === SECTION 4: DETERMINISTIC SENSITIVITY & EVALUATION (GMG PATH) ===
+// Memory-lean deterministic sensitivity: recomputes Gauss-point tangent At on the
+// fly from cached eleF so the large `eleA` array never needs to be allocated.
 inline std::vector<double> compute_det_sensitivity_gmg_3d(
     const std::vector<double>& u,
     const std::vector<double>& lam,
@@ -543,6 +582,8 @@ inline std::vector<double> compute_det_sensitivity_gmg_3d(
     return sens;
 }
 
+// Runs GMG nonlinear FEA, solves warm-started adjoint K_T * lambda0 = -F_ext,
+// and computes deterministic compliance f0 and elemental sensitivity df0/dxPhys.
 inline EvaluationResult3D evaluate_deterministic_gmg_3d(
     const std::vector<double>& xPhys,
     const FEMesh3D& mesh,
@@ -587,7 +628,16 @@ inline EvaluationResult3D evaluate_deterministic_gmg_3d(
     return res;
 }
 
+// === SECTION 5: ROBUST UQ & COUPLED ADJOINT EVALUATION (BATCHED GMG-PCG PATH) ===
 // Memory-lean 8-color 3D Robust UQ + Coupled Adjoint using batched GMG-PCG (runs 60x60x180 in <6 GB RAM!)
+// Stages:
+//   1. Nominal nonlinear FEA via GMG
+//   2. UQ1: 8-color scatter of -g_int1 + g_ext1 -> batched GMG solve for du/dxi (ndof x m)
+//   3. UQ2: 8-color scatter of -g_int2 (with A6 contractions) -> batched GMG solve for d2u/dxi2
+//   4. 2nd-order Taylor compliance statistics: E[f0], Std[f0], J = E[f0] + alpha*Std[f0]
+//   5. Adjoint Level 1: single GMG solve for base_mu; implicit scaling mukl[:,p] = mu_coef[p]*base_mu
+//   6. Adjoint Level 2: 8-color scatter of d(mukl.Rkl)/d(u0, du_k, xPhys) -> batched solve for lambdak
+//   7. Adjoint Level 3: 8-color scatter of d(lambdak.Rk)/d(u0, xPhys) -> solve lambda0 & total dJ/dxPhys
 inline EvaluationResult3D evaluate_robust_gmg_3d(
     const std::vector<double>& xPhys,
     const std::vector<double>& xopt,
@@ -1119,12 +1169,13 @@ inline EvaluationResult3D evaluate_robust_gmg_3d(
         });
     }
 
+    // --- Sub-step 5.6: Solve lambdak (ndof x m) via batched warm-started GMG-PCG ---
     const bool warm_lk = (cache.lambdak.size() == static_cast<std::size_t>(ndof) * m);
     gmg.solve_multi_batch(m, rhs_lamk, cache.lambdak, gmg_uq_tol, 350, warm_lk);
     const auto& lambdak = cache.lambdak;
     rhs_lamk.clear(); rhs_lamk.shrink_to_fit();
 
-    // Adjoint UQ2: 8-color direct scatter into rhs_lam0 & dRk_dxf
+    // --- Sub-step 5.7 (Adjoint UQ2): 8-color scatter of d(lambdak.Rk)/d(u0, xPhys) ---
     std::vector<double> dRk_dxf(nele, 0.0);
     for (int col_c = 0; col_c < 8; ++col_c) {
         const auto& elems = gmg.fine_level().color_elems[col_c];
@@ -1242,6 +1293,7 @@ inline EvaluationResult3D evaluate_robust_gmg_3d(
         });
     }
 
+    // --- Sub-step 5.8: Solve nominal adjoint lambda0 and assemble total gradient dJ/dxPhys ---
     const bool warm_l0 = (static_cast<int>(cache.lambda0.size()) == ndof);
     if (!warm_l0) cache.lambda0.assign(ndof, 0.0);
     gmg.solve(rhs_lam0, cache.lambda0, gmg_uq_tol, 200, warm_l0);
@@ -1261,7 +1313,9 @@ inline EvaluationResult3D evaluate_robust_gmg_3d(
     return res;
 }
 
-// Memory-lean binary writer for structured GMG meshes (generates connectivity on the fly without storing conn)
+// === SECTION 6: MEMORY-LEAN BINARY WRITER FOR STRUCTURED GMG MESHES ===
+// Streams the exact RTO3DB01 binary archive format while generating H8 element
+// connectivity on the fly (avoids holding a nele x 8 connectivity table in RAM).
 inline void save_binary_results_structured_3d(
     const std::string& bin_path,
     const FEMesh3D& mesh,

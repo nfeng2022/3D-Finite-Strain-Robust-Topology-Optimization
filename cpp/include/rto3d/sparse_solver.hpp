@@ -1,10 +1,25 @@
 #pragma once
 
+// ============================================================================
+// sparse_solver.hpp — Symmetric Sparse Direct Linear Solver Wrapper
+//                     (Apple Accelerate Supernodal Cholesky/LDLT & Eigen3)
+// ============================================================================
+// Solves symmetric sparse linear systems K_ff * x = b (and multi-RHS systems
+// K_ff * X = B for UQ perturbation modes and adjoints) where K_ff is supplied
+// in lower-triangular Compressed Sparse Column (CSC) format:
+//   - Separates one-time symbolic fill-reducing analysis (`analyze`) from
+//     repeated numeric factorizations (`factorize`) across Newton-Raphson
+//     iterations and MMA design steps.
+//   - Supports both positive-definite (Cholesky) and indefinite (pivoted LDL^T)
+//     tangent stiffness matrices encountered near finite-strain buckling.
+// ============================================================================
+
 #include <algorithm>
 #include <cstdlib>
 #include <stdexcept>
 #include <vector>
 
+// --- Platform-specific sparse direct solver backend selection ---
 #if defined(__APPLE__) && !defined(RTO3D_USE_EIGEN)
 #define RTO3D_USE_ACCELERATE 1
 #include <Accelerate/Accelerate.h>
@@ -16,6 +31,10 @@
 #endif
 
 namespace rto3d {
+
+// ============================================================================
+// 1. SYMMETRIC SPARSE DIRECT SOLVER CLASS
+// ============================================================================
 
 /**
  * High-performance symmetric sparse direct solver for 3D finite-strain FEM.
@@ -35,9 +54,13 @@ public:
     SymmetricSparseSolver() = default;
     ~SymmetricSparseSolver() { cleanup(); }
 
+    // Non-copyable because opaque Accelerate factorization handles own heap resources
     SymmetricSparseSolver(const SymmetricSparseSolver&) = delete;
     SymmetricSparseSolver& operator=(const SymmetricSparseSolver&) = delete;
 
+    // === PHASE 1: ONE-TIME SYMBOLIC ANALYSIS & FILL-REDUCING ORDERING ===
+    // Stores the lower-triangular CSC sparsity graph of K_ff (nfree x nfree) and
+    // precomputes the elimination tree / MeTiS nested-dissection permutation.
     void analyze(int n, const std::vector<long>& col_starts, const std::vector<int>& row_indices) {
         cleanup();
         n_ = n;
@@ -45,6 +68,7 @@ public:
         row_indices_ = row_indices;
 
 #ifdef RTO3D_USE_ACCELERATE
+        // --- Describe lower-triangular symmetric CSC matrix structure ---
         structure_.rowCount = n_;
         structure_.columnCount = n_;
         structure_.columnStarts = col_starts_.data();
@@ -54,6 +78,7 @@ public:
         structure_.attributes.transpose = false;
         structure_.blockSize = 1;
 
+        // --- Configure MeTiS nested-dissection symbolic Cholesky analysis ---
         sfopts_ = SparseSymbolicFactorOptions{};
         sfopts_.control = SparseDefaultControl;
         sfopts_.orderMethod = SparseOrderMetis;
@@ -74,12 +99,17 @@ public:
         has_symbolic_ = true;
         has_symbolic_ldlt_ = false;
 #elif defined(RTO3D_USE_EIGEN)
+        // Eigen performs symbolic pattern analysis on first call to factorize()
         has_symbolic_ = false;
 #endif
     }
 
+    // === PHASE 2: NUMERIC FACTORIZATION (CHOLESKY WITH LDL^T FALLBACK) ===
+    // Factorizes K_ff from the assembled CSC lower-triangular `values` array.
+    // Returns true on success; returns false if the matrix is numerically singular.
     bool factorize(const std::vector<double>& values) {
 #ifdef RTO3D_USE_ACCELERATE
+        // --- Release previous numeric factors and stage new CSC values ---
         if (has_numeric_) {
             SparseCleanup(numeric_);
             has_numeric_ = false;
@@ -87,6 +117,7 @@ public:
         values_buf_ = values;
         SparseMatrix_Double A{structure_, values_buf_.data()};
 
+        // --- Fast path: supernodal Cholesky (valid for SPD tangent stiffness) ---
         // Fast path: supernodal Cholesky (valid for SPD tangent stiffness)
         numeric_ = SparseFactor(symbolic_chol_, A);
         if (numeric_.status == SparseStatusOK) {
@@ -96,6 +127,7 @@ public:
         }
         SparseCleanup(numeric_);
 
+        // --- Indefinite fallback: lazily build AMD-ordered pivoted LDL^T ---
         // Fallback: pivoted symmetric indefinite LDL^T (built lazily with deterministic
         // SparseOrderAMD to avoid an Apple Accelerate ARM64 libSparse bug where
         // SparseFactorizationLDLT + SparseOrderMetis intermittently raises SIGBUS/SIGILL
@@ -120,6 +152,7 @@ public:
         is_ldlt_ = true;
         return true;
 #elif defined(RTO3D_USE_EIGEN)
+        // --- Eigen3 path: assemble SparseMatrix from lower-CSC and run SimplicialLDLT ---
         std::vector<Eigen::Triplet<double>> trips;
         trips.reserve(row_indices_.size());
         for (int col = 0; col < n_; ++col) {
@@ -139,6 +172,8 @@ public:
 #endif
     }
 
+    // === PHASE 3a: SINGLE RIGHT-HAND-SIDE TRIANGULAR BACK-SUBSTITUTION ===
+    // Solves K_ff * x = b using the active numeric factorization.
     void solve(const std::vector<double>& b, std::vector<double>& x) const {
         if (!has_numeric_) throw std::runtime_error("SymmetricSparseSolver::solve called before factorize.");
         x.resize(n_);
@@ -153,6 +188,9 @@ public:
 #endif
     }
 
+    // === PHASE 3b: MULTI-RHS SOLVE (K_ff * X = B, COLUMN-MAJOR) ===
+    // Solves `ncols` systems simultaneously (used for 1st/2nd-order UQ
+    // perturbation displacements u_1, u_2 and multi-mode adjoints).
     void solve_multi(int ncols, const std::vector<double>& B_colmajor,
                      std::vector<double>& X_colmajor) const {
         if (!has_numeric_) throw std::runtime_error("SymmetricSparseSolver::solve_multi called before factorize.");
@@ -187,6 +225,8 @@ public:
 #endif
     }
 
+    // === RESOURCE CLEANUP ===
+    // Releases all symbolic and numeric factorization memory held by the backend.
     void cleanup() {
 #ifdef RTO3D_USE_ACCELERATE
         if (has_numeric_) { SparseCleanup(numeric_); has_numeric_ = false; }
@@ -202,14 +242,16 @@ public:
     }
 
 private:
-    int n_ = 0;
-    std::vector<long> col_starts_;
-    std::vector<int> row_indices_;
-    bool has_symbolic_ = false;
-    bool has_symbolic_ldlt_ = false;
-    bool has_numeric_ = false;
-    bool is_ldlt_ = false;
+    // --- Cached CSC sparsity structure and solver lifecycle flags ---
+    int n_ = 0;                         // Matrix dimension (nfree)
+    std::vector<long> col_starts_;      // CSC column pointers, size (n_ + 1)
+    std::vector<int> row_indices_;      // CSC lower-triangular row indices
+    bool has_symbolic_ = false;         // True after Cholesky symbolic analysis completes
+    bool has_symbolic_ldlt_ = false;    // True after lazy LDL^T symbolic analysis completes
+    bool has_numeric_ = false;          // True when `numeric_` holds a valid factorization
+    bool is_ldlt_ = false;              // True if active numeric factorization is pivoted LDL^T
 
+    // --- Backend-specific handles ---
 #ifdef RTO3D_USE_ACCELERATE
     SparseMatrixStructure structure_{};
     SparseSymbolicFactorOptions sfopts_{};

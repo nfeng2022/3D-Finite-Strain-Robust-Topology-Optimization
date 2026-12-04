@@ -6,10 +6,10 @@ This repository extends the 2D finite-strain robust topology optimization method
 
 > **Nan Feng, Guodong Zhang, and Kapil Khandelwal**, *"Finite Strain Robust Topology Optimization Considering Multiple Uncertainties"*, *International Journal for Numerical Methods in Engineering*, 2025; 126:e70143. DOI: [10.1002/nme.70143](https://doi.org/10.1002/nme.70143)
 
-to full **3D continuum mechanics** using **3D regularized Neo-Hookean hyperelasticity**, **3D 8-node hexahedral brick (`H8`) elements**, **exact $O(1)$ directional contractions** of the 6th- and 8th-order elasticity tensors ($\mathbb{A}_6, \mathbb{A}_8$), **3D Kronecker Karhunen-Loève (KL) random fields**, and a **dual Python / C++17 architecture**:
+to full **3D continuum mechanics** using **3D regularized Neo-Hookean hyperelasticity**, **3D 8-node hexahedral brick (`H8`) elements**, exact $O(1)$ directional contractions of the 6th- and 8th-order elasticity tensors ($\mathbb{A}_6, \mathbb{A}_8$), **3D Kronecker Karhunen-Loève (KL) random fields**, and a **dual Python / C++17 architecture**:
 - **Python (`python/rto3d/`)**: Numba-parallelized implementation for rapid prototyping, coarse-mesh testing, finite-difference sensitivity verification, and Monte Carlo validation.
 - **C++17 (`cpp/`)**: Multi-threaded high-performance production engine featuring **two solvers**:
-  - **Direct (`solver_type = direct`)**: One-time **MeTiS Nested Dissection** symbolic ordering + supernodal BLAS3 **Cholesky** with automatic pivoted **$\mathbf{L}\mathbf{D}\mathbf{L}^\top$** fallback (Apple Accelerate on macOS; Eigen3 on Linux/Windows) — **~20–38× faster** than Python on coarse meshes with **11-digit bit-for-bit agreement**.
+  - **Direct (`solver_type = direct`)**: One-time **MeTiS Nested Dissection** symbolic ordering + supernodal BLAS3 **Cholesky** with deterministic `SparseOrderAMD` pivoted $\mathbf{L}\mathbf{D}\mathbf{L}^\top$ fallback (Apple Accelerate on macOS; Eigen3 on Linux/Windows) — **~20–38× faster** than Python on coarse meshes with **11-digit bit-for-bit agreement**, and solves the **`240 × 16 × 24` curved 3D shallow arch (92,160 H8 elements, 307,275 DOFs, $m = 16$ UQ modes)** in `~21 s/iter`.
   - **3D Geometric Multigrid (`solver_type = gmg`)**: Memory-lean, 8-color parallel **Element-Galerkin Geometric Multigrid** preconditioned **Batched Multi-RHS PCG** (with automatic BiCGSTAB fallback and exact coarse-level Accelerate LDLᵀ) — scaling smoothly to **`40 × 40 × 120` (192,000 H8 elements, 610,203 DOFs)** in `< 4 GB` RAM (and configurable for `60 × 60 × 180` = 2.02M DOFs on HPC workstations).
 
 All analysis data are archived in compressed **HDF5 (`.h5`)** format alongside **ParaView XDMF 2.0 (`.xmf`)** `Hexahedron` temporal metadata for interactive 3D iso-surface thresholding, cross-section clipping, deformed-mesh warping, and animation.
@@ -21,13 +21,16 @@ All analysis data are archived in compressed **HDF5 (`.h5`)** format alongside *
 1. [Functional Purpose & Methodology](#functional-purpose--methodology)
 2. [Visualized 3D Optimization Results](#visualized-3d-optimization-results)
    - [Example 1: 3D Pinned Column Benchmark](#example-1-3d-pinned-column-benchmark)
+     - [Stage 1: Coarse-Mesh Verification (`10 × 10 × 30`, 3,000 H8 Elements — Python & C++17)](#stage-1-coarse-mesh-verification-10--10--30-3000-h8-elements--python--c17)
+     - [Stage 2: Refined Fine-Mesh 3D Pinned Column (`40 × 40 × 120`, 192,000 H8 Elements — C++17 GMG)](#stage-2-refined-fine-mesh-3d-pinned-column-40--40--120-192000-h8-elements--c17-gmg)
    - [Example 2: 3D Curved Shallow Arch (`240 × 16 × 24`, 92,160 H8 Elements — C++17 Direct)](#example-2-3d-curved-shallow-arch-240--16--24-92160-h8-elements--c17-direct)
    - [Benchmark & Performance Summary](#benchmark--performance-summary)
 3. [Dependencies & Installation](#dependencies--installation)
 4. [Repository Structure](#repository-structure)
 5. [User Manual](#user-manual)
-   - [Running the Coarse 3D Example (Python CLI)](#running-the-coarse-3d-example-python-cli)
-   - [Running the Refined Fine 3D Example (C++17 CLI)](#running-the-refined-fine-3d-example-c17-cli)
+   - [Running the Coarse 3D Pinned Column (Python CLI)](#running-the-coarse-3d-pinned-column-python-cli)
+   - [Running the Refined 3D Pinned Column (C++17 GMG CLI)](#running-the-refined-3d-pinned-column-c17-gmg-cli)
+   - [Running the 3D Curved Shallow Arch (C++17 Direct CLI)](#running-the-3d-curved-shallow-arch-c17-direct-cli)
    - [Monitoring Live 3D FEM & Optimization Logs (`.log`)](#monitoring-live-3d-fem--optimization-logs-log)
    - [Python API Quick Start](#python-api-quick-start)
    - [3D Visualization in ParaView](#3d-visualization-in-paraview)
@@ -116,9 +119,9 @@ Deterministic finite-strain 3D topology optimization can produce slender solid c
 #### 3D Curved Shallow Arch Benchmark Setup
 
 - **Domain**: Curved 3D annular-sector shell extending the 2D shallow arch benchmark of Jansen, Lombaert & Schevenels (2015) into 3D: inner radius $R_{\mathrm{in}} = 100\text{ m}$, outer radius $R_{\mathrm{out}} = 104\text{ m}$ (radial depth $H = 4\text{ m}$), span angle $\alpha = 30^\circ$ ($\theta \in [-15^\circ, +15^\circ]$, inner chord $L_{\mathrm{in}} = 51.76\text{ m}$, outer span $L_{\mathrm{out}} = 53.83\text{ m}$, crown rise $z_{\max} = 7.41\text{ m}$), and 3D width $W = 4\text{ m}$.
-- **Discretization & Material**: `240 × 16 × 24` curved structured 3D H8 mesh (**92,160 curved H8 elements**, **102,425 nodes**, **307,275 DOFs**), 3D regularized Neo-Hookean hyperelasticity with $E_0 = 200\text{ GPa}$, $\nu = 0.3$, **matched volume fraction $V_f = 0.11$**, conic filter radius $r_{\min} = 0.55\text{ m}$, bilateral $X$-$Y$ symmetry (`symmetry_type = 12`), continuation $p_E: 1.0 \to 4.0$, $p_L: 4.0 \to 7.0$, and Heaviside projection $\beta: 1.0 \to 5.0$.
+- **Discretization & Material**: `240 × 16 × 24` curved structured 3D H8 mesh (**92,160 curved H8 elements**, **102,425 nodes**, **307,275 DOFs**), 3D regularized Neo-Hookean hyperelasticity with $E_0 = 200\text{ GPa}$, $\nu = 0.3$, **matched volume fraction** $V_f = 0.11$, conic filter radius $r_{\min} = 0.55\text{ m}$, bilateral $X$-$Y$ symmetry (`symmetry_type = 12`), continuation $p_E: 1.0 \to 4.0$, $p_L: 4.0 \to 7.0$, and Heaviside projection $\beta: 1.0 \to 5.0$.
 - **Boundary Conditions & Load**: Full-width pinned inner-radius hinge lines ($u_x = u_y = u_z = 0$) along $\theta = \pm 15^\circ, r = R_{\mathrm{in}}, y \in [0, 4]\text{ m}$, with total downward crown load $P_z = -100\text{ MN}$ distributed uniformly across 85 outer-crown nodes ($f_z = -1.1765\text{ MN/node}$).
-- **3D Multi-Source Uncertainties (Robust Mode, $m = 16$ modes, $\alpha = 2.0$)**:
+- **3D Multi-Source Uncertainties** (Robust Mode, $m = 16$ modes, $\alpha = 2.0$):
   - *3D Loading UQ (3 modes)*: $\boldsymbol{\mu}_F = (0, 0, -1.1765)\text{ MN}$, $\boldsymbol{\sigma}_F = (0.2941, 0.2941, 0.0588)\text{ MN}$ (25% horizontal/lateral imperfection, 5% vertical).
   - *3D Material UQ (8 KL modes)*: $E_0(\mathbf{x}) \sim \mathrm{Lognormal}(200\text{ GPa}, (70\text{ GPa})^2)$, $l_c = (17.45, 2.5, 1.5)\text{ m}$ ($85\%$ variance threshold).
   - *3D Geometric UQ (5 KL modes)*: $\bar{\eta}(\mathbf{x}) \sim \mathrm{Uniform}[0.3, 0.7]$, $l_c = (17.45, 4.0, 2.0)\text{ m}$ ($85\%$ variance threshold; `projection_after_continuation` automatically overridden to `false` so $\bar{\eta}$ remains active from iteration 1).
@@ -269,7 +272,7 @@ pip install -e ".[dev]"
 
 ## User Manual
 
-### Running the Coarse 3D Example (Python CLI)
+### Running the Coarse 3D Pinned Column (Python CLI)
 
 All coarse-mesh Python parameters are centralized in `examples/pinned_column_3d/model_property_cards/{det,robust}_property_card.py`:
 
@@ -282,9 +285,9 @@ python examples/pinned_column_3d/python_scripts/run_det_coarse.py
 python examples/pinned_column_3d/python_scripts/run_robust_coarse.py
 ```
 
-### Running the Refined Fine 3D Example (C++17 CLI)
+### Running the Refined 3D Pinned Column (C++17 GMG CLI)
 
-All C++17 model, UQ, solver, and optimization settings are stored in plain-text property cards under `examples/pinned_column_3d/cpp_configs/`:
+All C++17 pinned-column settings are stored in plain-text property cards under `examples/pinned_column_3d/cpp_configs/`:
 
 ```bash
 # Build the C++17 engine
@@ -296,24 +299,43 @@ make -C cpp all
 
 # Convert C++ binary snapshots (.rto3d.bin) to compressed ParaView .h5 + .xmf & render smooth 3D visuals
 python scripts/render_all_visuals.py
-
-# Run the 3D Curved Shallow Arch (240x16x24 = 92,160 curved H8 elements, 307,275 DOFs)
-python examples/shallow_arch_3d/mesh/generate_arch_meshes.py
-./cpp/build/rto3d_cli examples/shallow_arch_3d/cpp_configs/det_arch_240x16x24_open.cfg --threads 10
-./cpp/build/rto3d_cli examples/shallow_arch_3d/cpp_configs/robust_arch_240x16x24_open.cfg --threads 10
-python scripts/bin_to_h5.py examples/shallow_arch_3d/results/open_det_240x16x24/shallow_arch_3d_open_det.rto3d.bin
-python scripts/bin_to_h5.py examples/shallow_arch_3d/results/open_robust_240x16x24/shallow_arch_3d_open_robust.rto3d.bin
-python scripts/render_shallow_arch_visuals.py
 ```
 
 *(Property cards for `10x10x30`, `20x20x60`, `40x40x120`, and HPC-scale `60x60x180` are all included in `examples/pinned_column_3d/cpp_configs/`.)*
+
+### Running the 3D Curved Shallow Arch (C++17 Direct CLI)
+
+All C++17 shallow-arch settings are stored in `examples/shallow_arch_3d/cpp_configs/{det,robust}_arch_240x16x24_open.cfg`:
+
+```bash
+# 1. Generate the 240x16x24 curved H8 FEAP mesh (92,160 elements, 307,275 DOFs)
+python examples/shallow_arch_3d/mesh/generate_arch_meshes.py
+
+# 2. Run deterministic (150 iters) & robust (320 iters, m=16 UQ) 3D shallow arch optimizations
+./cpp/build/rto3d_cli examples/shallow_arch_3d/cpp_configs/det_arch_240x16x24_open.cfg --threads 10
+./cpp/build/rto3d_cli examples/shallow_arch_3d/cpp_configs/robust_arch_240x16x24_open.cfg --threads 10
+
+# (Optional) Monitor live topology snapshots in a separate terminal during the run:
+# python examples/shallow_arch_3d/render_live_arch.py
+
+# 3. Convert C++ binary archives (.rto3d.bin) to compressed ParaView .h5 + .xmf
+python scripts/bin_to_h5.py examples/shallow_arch_3d/results/open_det_240x16x24/shallow_arch_3d_open_det.rto3d.bin
+python scripts/bin_to_h5.py examples/shallow_arch_3d/results/open_robust_240x16x24/shallow_arch_3d_open_robust.rto3d.bin
+
+# 4. Render smooth curved 3D iso-surface summary PNG & optimization GIFs
+python scripts/render_shallow_arch_visuals.py
+```
 
 ### Monitoring Live 3D FEM & Optimization Logs (`.log`)
 
 Both Python and C++17 flush real-time logs after every load step and optimization iteration so you can monitor quadratic Newton-Raphson convergence and optimization progress live:
 
 ```bash
+# 3D Pinned Column (40x40x120 GMG)
 tail -f examples/pinned_column_3d/results/fine_cpp_robust/pinned_column_3d_robust_fine.log
+
+# 3D Curved Shallow Arch (240x16x24 Direct)
+tail -f examples/shallow_arch_3d/results/open_robust_240x16x24/shallow_arch_3d_open_robust.log
 ```
 
 Sample excerpt from the refined `40 × 40 × 120` (610,203 DOFs) C++17 GMG robust log:
@@ -363,7 +385,7 @@ result = TopologyOptimizer3D(mesh, cfg).run(output_prefix="results/custom_3d_rob
 
 Every run (or converted C++ `.rto3d.bin` archive) exports paired `.h5` and `.xmf` files with native 3D `Hexahedron` topology:
 
-1. Launch **ParaView** ($\ge 5.10$) and open `examples/pinned_column_3d/results/<case>/<case_name>.xmf`.
+1. Launch **ParaView** ($\ge 5.10$) and open `examples/pinned_column_3d/results/<case>/<case_name>.xmf` or `examples/shallow_arch_3d/results/open_{det,robust}_240x16x24/shallow_arch_3d_open_{det,robust}.xmf`.
 2. Choose **XDMF Reader** (XDMF 2.0) and click **Apply**.
 3. **Extract 3D solid structure**: Add **Filters → Alphabetical → Threshold** on `Density` / `density` with range `[0.5, 1.0]` (or apply **Cell Data to Point Data → Contour** at `0.5` for a smooth marching-cubes iso-surface!).
 4. **Inspect hollow interior**: Add **Filters → Alphabetical → Clip** along the `Y` mid-plane or `Z` mid-plane.
@@ -401,6 +423,10 @@ If you use this 3D framework in your research, please cite:
   doi       = {10.1002/nme.70143}
 }
 ```
+
+The curved 3D shallow arch geometry in Example 2 extends the 2D benchmark of:
+
+> **M. Jansen, G. Lombaert, and M. Schevenels**, *"Robust topology optimization of structures with imperfect geometry based on geometric nonlinear analysis"*, *Computer Methods in Applied Mechanics and Engineering*, 2015; 285:452–469. DOI: [10.1016/j.cma.2014.11.028](https://doi.org/10.1016/j.cma.2014.11.028)
 
 ---
 

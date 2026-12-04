@@ -256,6 +256,319 @@ def _raymarch_isosurface(
     return out
 
 
+@njit(cache=True)
+def _trilinear_sample_clamped(rho: np.ndarray, x: float, y: float, z: float,
+                              nx: int, ny: int, nz: int) -> float:
+    """Clamped trilinear sample of rho[nz, ny, nx] inside [0, nx] x [0, ny] x [0, nz]."""
+    fx = x - 0.5
+    fy = y - 0.5
+    fz = z - 0.5
+    ix = int(np.floor(fx))
+    iy = int(np.floor(fy))
+    iz = int(np.floor(fz))
+    tx = fx - ix
+    ty = fy - iy
+    tz = fz - iz
+
+    ix0 = 0 if ix < 0 else (nx - 1 if ix >= nx else ix)
+    ix1 = 0 if ix + 1 < 0 else (nx - 1 if ix + 1 >= nx else ix + 1)
+    iy0 = 0 if iy < 0 else (ny - 1 if iy >= ny else iy)
+    iy1 = 0 if iy + 1 < 0 else (ny - 1 if iy + 1 >= ny else iy + 1)
+    iz0 = 0 if iz < 0 else (nz - 1 if iz >= nz else iz)
+    iz1 = 0 if iz + 1 < 0 else (nz - 1 if iz + 1 >= nz else iz + 1)
+
+    c000 = rho[iz0, iy0, ix0]
+    c100 = rho[iz0, iy0, ix1]
+    c010 = rho[iz0, iy1, ix0]
+    c110 = rho[iz0, iy1, ix1]
+    c001 = rho[iz1, iy0, ix0]
+    c101 = rho[iz1, iy0, ix1]
+    c011 = rho[iz1, iy1, ix0]
+    c111 = rho[iz1, iy1, ix1]
+
+    c00 = c000 * (1.0 - tx) + c100 * tx
+    c10 = c010 * (1.0 - tx) + c110 * tx
+    c01 = c001 * (1.0 - tx) + c101 * tx
+    c11 = c011 * (1.0 - tx) + c111 * tx
+    c0 = c00 * (1.0 - ty) + c10 * ty
+    c1 = c01 * (1.0 - ty) + c11 * ty
+    return c0 * (1.0 - tz) + c1 * tz
+
+
+@njit(cache=True)
+def _sample_curved_arch(
+    rho: np.ndarray,
+    wx: float, wy: float, wz: float,
+    R_in: float, R_out: float, alpha_rad: float, width: float, z_off: float,
+    nx: int, ny: int, nz: int,
+) -> float:
+    """Exact inverse cylindrical map (x, y, z) -> curved annular-sector density."""
+    if wy < 0.0 or wy > width:
+        return 0.0
+    zc = wz + z_off
+    r = np.sqrt(wx * wx + zc * zc)
+    if r < R_in or r > R_out:
+        return 0.0
+    th = np.arctan2(wx, zc)
+    half_a = 0.5 * alpha_rad
+    if th < -half_a or th > half_a:
+        return 0.0
+    gx = (th + half_a) / alpha_rad * nx
+    gy = (wy / width) * ny
+    gz = (r - R_in) / (R_out - R_in) * nz
+    return _trilinear_sample_clamped(rho, gx, gy, gz, nx, ny, nz)
+
+
+@njit(parallel=True, cache=True)
+def _raymarch_curved_arch_isosurface(
+    rho: np.ndarray,
+    R_in: float, R_out: float, alpha_deg: float, width: float,
+    img_w: int, img_h: int,
+    elev_deg: float, azim_deg: float,
+    threshold: float,
+    r_base: float, g_base: float, b_base: float,
+    zoom: float = 1.0,
+    x_clip_half: float = 1e9,
+    supersample: int = 2,
+) -> np.ndarray:
+    """Render smooth studio-lit 3D iso-surface on a curved annular-sector arch via raymarching."""
+    nz, ny, nx = rho.shape
+    alpha_rad = np.deg2rad(alpha_deg)
+    half_a = 0.5 * alpha_rad
+    z_off = R_in * np.cos(half_a)
+
+    # Exact AABB of the curved arch (or central x-clipped crop for close-up inspection)
+    x_max_full = R_out * np.sin(half_a)
+    x_lim = x_max_full if x_clip_half > x_max_full else x_clip_half
+    xmin, xmax = -x_lim, x_lim
+    ymin, ymax = 0.0, width
+    zmin = 0.0
+    if x_clip_half < x_max_full:
+        th_c = np.arcsin(min(0.999, x_lim / R_in))
+        zmin = max(0.0, R_in * np.cos(th_c) - z_off - 0.1)
+    zmax = R_out - z_off
+
+    cx = 0.0
+    cy = 0.5 * (ymin + ymax)
+    cz = 0.5 * (zmin + zmax)
+
+    el = np.deg2rad(elev_deg)
+    az = np.deg2rad(azim_deg)
+    # Camera forward direction (from camera toward target)
+    vx = -np.cos(el) * np.cos(az)
+    vy = -np.cos(el) * np.sin(az)
+    vz = -np.sin(el)
+    # Camera right & up orthonormal basis
+    rx = -np.sin(az)
+    ry = np.cos(az)
+    rz = 0.0
+    ux = -np.sin(el) * np.cos(az)
+    uy = -np.sin(el) * np.sin(az)
+    uz = np.cos(el)
+
+    # Tight projected bounding box across curved arch surface sample points
+    span_u = 1e-6
+    span_v = 1e-6
+    for i_t in range(25):
+        th_s = -half_a + alpha_rad * (i_t / 24.0)
+        for i_r in range(2):
+            rr = R_in if i_r == 0 else R_out
+            px_w = rr * np.sin(th_s)
+            if abs(px_w) > x_lim + 1e-9:
+                continue
+            pz_w = rr * np.cos(th_s) - z_off
+            for i_y in range(2):
+                py_w = ymin if i_y == 0 else ymax
+                dxp = px_w - cx
+                dyp = py_w - cy
+                dzp = pz_w - cz
+                pu = abs(dxp * rx + dyp * ry + dzp * rz)
+                pv = abs(dxp * ux + dyp * uy + dzp * uz)
+                if pu > span_u:
+                    span_u = pu
+                if pv > span_v:
+                    span_v = pv
+
+    aspect = float(img_w) / float(img_h)
+    pad = 1.05 / zoom
+    half_w = max(pad * span_u, pad * span_v * aspect)
+    half_h = half_w / aspect
+
+    # Two studio directional lights (key + cool rim/fill) locked to camera frame
+    l1x, l1y, l1z = 0.42, 0.52, 0.74
+    n1 = np.sqrt(l1x * l1x + l1y * l1y + l1z * l1z)
+    l1x /= n1; l1y /= n1; l1z /= n1
+    kx = l1x * rx + l1y * ux - l1z * vx
+    ky = l1x * ry + l1y * uy - l1z * vy
+    kz = l1x * rz + l1y * uz - l1z * vz
+    kn = np.sqrt(kx * kx + ky * ky + kz * kz)
+    kx /= kn; ky /= kn; kz /= kn
+
+    fx_l = -0.58 * rx + 0.32 * ux - 0.75 * vx
+    fy_l = -0.58 * ry + 0.32 * uy - 0.75 * vy
+    fz_l = -0.58 * rz + 0.32 * uz - 0.75 * vz
+    fn_l = np.sqrt(fx_l * fx_l + fy_l * fy_l + fz_l * fz_l)
+    fx_l /= fn_l; fy_l /= fn_l; fz_l /= fn_l
+
+    # World-space march step (~0.45 * min element size)
+    dr_el = (R_out - R_in) / nz
+    dy_el = width / ny
+    ds_el = (R_in * alpha_rad) / nx
+    min_el = min(dr_el, min(dy_el, ds_el))
+    step = 0.42 * min_el
+    eps_w = 0.72 * min_el
+    max_diag = np.sqrt((xmax - xmin) ** 2 + (ymax - ymin) ** 2 + (zmax - zmin) ** 2)
+
+    out = np.ones((img_h, img_w, 3), dtype=np.float64)
+    ss = 2 if supersample >= 2 else 1
+    inv_ss2 = 1.0 / float(ss * ss)
+
+    for py in prange(img_h):
+        for px in range(img_w):
+            cr_acc = 0.0
+            cg_acc = 0.0
+            cb_acc = 0.0
+            for sy in range(ss):
+                sv = 1.0 - 2.0 * (py + (0.5 + sy) / ss) / img_h
+                for sx in range(ss):
+                    su = 2.0 * (px + (0.5 + sx) / ss) / img_w - 1.0
+                    ox = cx + su * half_w * rx + sv * half_h * ux - max_diag * vx
+                    oy = cy + su * half_w * ry + sv * half_h * uy - max_diag * vy
+                    oz = cz + su * half_w * rz + sv * half_h * uz - max_diag * vz
+
+                    # Ray-AABB slab intersection
+                    tmin = -1e18
+                    tmax = 1e18
+                    if abs(vx) > 1e-12:
+                        t1 = (xmin - ox) / vx
+                        t2 = (xmax - ox) / vx
+                        if t1 > t2: t1, t2 = t2, t1
+                        if t1 > tmin: tmin = t1
+                        if t2 < tmax: tmax = t2
+                    elif ox < xmin or ox > xmax:
+                        tmax = -1.0
+
+                    if abs(vy) > 1e-12:
+                        t1 = (ymin - oy) / vy
+                        t2 = (ymax - oy) / vy
+                        if t1 > t2: t1, t2 = t2, t1
+                        if t1 > tmin: tmin = t1
+                        if t2 < tmax: tmax = t2
+                    elif oy < ymin or oy > ymax:
+                        tmax = -1.0
+
+                    if abs(vz) > 1e-12:
+                        t1 = (zmin - oz) / vz
+                        t2 = (zmax - oz) / vz
+                        if t1 > t2: t1, t2 = t2, t1
+                        if t1 > tmin: tmin = t1
+                        if t2 < tmax: tmax = t2
+                    elif oz < zmin or oz > zmax:
+                        tmax = -1.0
+
+                    hit = False
+                    hx = hy = hz = 0.0
+                    if tmax > tmin and tmax > 0.0:
+                        t_cur = max(tmin, 0.0)
+                        prev_val = _sample_curved_arch(
+                            rho, ox + t_cur * vx, oy + t_cur * vy, oz + t_cur * vz,
+                            R_in, R_out, alpha_rad, width, z_off, nx, ny, nz,
+                        )
+                        if prev_val >= threshold:
+                            hit = True
+                            hx = ox + t_cur * vx
+                            hy = oy + t_cur * vy
+                            hz = oz + t_cur * vz
+                        else:
+                            t_prev = t_cur
+                            t_cur += step
+                            while t_cur <= tmax:
+                                val = _sample_curved_arch(
+                                    rho, ox + t_cur * vx, oy + t_cur * vy, oz + t_cur * vz,
+                                    R_in, R_out, alpha_rad, width, z_off, nx, ny, nz,
+                                )
+                                if val >= threshold:
+                                    # 5-step binary refinement for razor-sharp smooth iso-surface
+                                    a = t_prev
+                                    b = t_cur
+                                    for _ in range(5):
+                                        mid = 0.5 * (a + b)
+                                        mv = _sample_curved_arch(
+                                            rho, ox + mid * vx, oy + mid * vy, oz + mid * vz,
+                                            R_in, R_out, alpha_rad, width, z_off, nx, ny, nz,
+                                        )
+                                        if mv >= threshold:
+                                            b = mid
+                                        else:
+                                            a = mid
+                                    th = 0.5 * (a + b)
+                                    hx = ox + th * vx
+                                    hy = oy + th * vy
+                                    hz = oz + th * vz
+                                    hit = True
+                                    break
+                                t_prev = t_cur
+                                t_cur += step
+
+                    if hit:
+                        # Smooth world-space outward normal via central difference
+                        dx_v = (
+                            _sample_curved_arch(rho, hx + eps_w, hy, hz, R_in, R_out, alpha_rad, width, z_off, nx, ny, nz)
+                            - _sample_curved_arch(rho, hx - eps_w, hy, hz, R_in, R_out, alpha_rad, width, z_off, nx, ny, nz)
+                        )
+                        dy_v = (
+                            _sample_curved_arch(rho, hx, hy + eps_w, hz, R_in, R_out, alpha_rad, width, z_off, nx, ny, nz)
+                            - _sample_curved_arch(rho, hx, hy - eps_w, hz, R_in, R_out, alpha_rad, width, z_off, nx, ny, nz)
+                        )
+                        dz_v = (
+                            _sample_curved_arch(rho, hx, hy, hz + eps_w, R_in, R_out, alpha_rad, width, z_off, nx, ny, nz)
+                            - _sample_curved_arch(rho, hx, hy, hz - eps_w, R_in, R_out, alpha_rad, width, z_off, nx, ny, nz)
+                        )
+                        nx_v = -dx_v
+                        ny_v = -dy_v
+                        nz_v = -dz_v
+                        nn = np.sqrt(nx_v * nx_v + ny_v * ny_v + nz_v * nz_v)
+                        if nn > 1e-12:
+                            nx_v /= nn; ny_v /= nn; nz_v /= nn
+                        else:
+                            nx_v = -vx; ny_v = -vy; nz_v = -vz
+
+                        # 3-tap world-space ambient occlusion along outward normal
+                        ao1 = _sample_curved_arch(
+                            rho, hx + 0.35 * nx_v, hy + 0.35 * ny_v, hz + 0.35 * nz_v,
+                            R_in, R_out, alpha_rad, width, z_off, nx, ny, nz,
+                        )
+                        ao2 = _sample_curved_arch(
+                            rho, hx + 0.85 * nx_v, hy + 0.85 * ny_v, hz + 0.85 * nz_v,
+                            R_in, R_out, alpha_rad, width, z_off, nx, ny, nz,
+                        )
+                        ao3 = _sample_curved_arch(
+                            rho, hx + 1.60 * nx_v, hy + 1.60 * ny_v, hz + 1.60 * nz_v,
+                            R_in, R_out, alpha_rad, width, z_off, nx, ny, nz,
+                        )
+                        ao = max(0.38, 1.0 - 0.30 * ao1 - 0.24 * ao2 - 0.16 * ao3)
+
+                        diff1 = max(0.0, nx_v * kx + ny_v * ky + nz_v * kz)
+                        diff2 = max(0.0, nx_v * fx_l + ny_v * fy_l + nz_v * fz_l)
+                        hx_l = kx - vx; hy_l = ky - vy; hz_l = kz - vz
+                        hn = np.sqrt(hx_l * hx_l + hy_l * hy_l + hz_l * hz_l)
+                        spec = max(0.0, (nx_v * hx_l + ny_v * hy_l + nz_v * hz_l) / max(hn, 1e-12)) ** 26
+
+                        shade = (0.25 + 0.70 * diff1 + 0.22 * diff2) * ao
+                        cr_acc += min(1.0, r_base * shade + 0.24 * spec)
+                        cg_acc += min(1.0, g_base * shade + 0.24 * spec)
+                        cb_acc += min(1.0, b_base * shade + 0.24 * spec)
+                    else:
+                        cr_acc += 1.0
+                        cg_acc += 1.0
+                        cb_acc += 1.0
+
+            out[py, px, 0] = inv_ss2 * cr_acc
+            out[py, px, 1] = inv_ss2 * cg_acc
+            out[py, px, 2] = inv_ss2 * cb_acc
+    return out
+
+
 def _extract_voxel_surface(occ: np.ndarray, dx: float, dy: float, dz: float):
     """Extract only exterior boundary quad faces of an occupancy grid (nz, ny, nx) -> (verts, face_z)."""
     nz, ny, nx = occ.shape

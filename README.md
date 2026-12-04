@@ -20,9 +20,8 @@ All analysis data are archived in compressed **HDF5 (`.h5`)** format alongside *
 
 1. [Functional Purpose & Methodology](#functional-purpose--methodology)
 2. [Visualized 3D Optimization Results](#visualized-3d-optimization-results)
-   - [3D Pinned Column Benchmark Setup](#3d-pinned-column-benchmark-setup)
-   - [Stage 1: Coarse-Mesh Verification (`10 × 10 × 30`, 3,000 H8 Elements — Python & C++17)](#stage-1-coarse-mesh-verification-10--10--30-3000-h8-elements--python--c17)
-   - [Stage 2: Refined Fine-Mesh 3D Pinned Column (`40 × 40 × 120`, 192,000 H8 Elements — C++17 GMG)](#stage-2-refined-fine-mesh-3d-pinned-column-40--40--120-192000-h8-elements--c17-gmg)
+   - [Example 1: 3D Pinned Column Benchmark](#example-1-3d-pinned-column-benchmark)
+   - [Example 2: 3D Curved Shallow Arch (`240 × 16 × 24`, 92,160 H8 Elements — C++17 Direct)](#example-2-3d-curved-shallow-arch-240--16--24-92160-h8-elements--c17-direct)
    - [Benchmark & Performance Summary](#benchmark--performance-summary)
 3. [Dependencies & Installation](#dependencies--installation)
 4. [Repository Structure](#repository-structure)
@@ -59,7 +58,9 @@ Deterministic finite-strain 3D topology optimization can produce slender solid c
 
 ## Visualized 3D Optimization Results
 
-### 3D Pinned Column Benchmark Setup
+### Example 1: 3D Pinned Column Benchmark
+
+#### 3D Pinned Column Benchmark Setup
 
 - **Domain**: $1200 \times 1200 \times 3600\text{ mm}$ ($X \times Y \times Z$, $Z$ vertical), $E = 3.0\text{ MPa}$, $\nu = 0.4$, $V_f = 0.15$, solid non-design end caps ($240 \times 240 \times 120\text{ mm}$) at bottom and top centers, full $D_{4h}$ 3D symmetry (`1234`).
 - **Boundary Conditions & Load**: Bottom center pin $(u_x = u_y = u_z = 0)$ with symmetric bottom anti-twist restraints at the end-cap edges ($600 \pm 120\text{ mm}$, zero bending moment resistance), top center roller $(u_x = u_y = 0)$, and total compressive vertical load $P_z = -8{,}500\text{ N}$ ($\approx 0.98\,P_{\mathrm{cr}}$ of the solid deterministic column) distributed uniformly over the top-center $240 \times 240\text{ mm}$ load pad.
@@ -110,16 +111,49 @@ Deterministic finite-strain 3D topology optimization can produce slender solid c
 
 ---
 
+### Example 2: 3D Curved Shallow Arch (`240 × 16 × 24`, 92,160 H8 Elements — C++17 Direct)
+
+#### 3D Curved Shallow Arch Benchmark Setup
+
+- **Domain**: Curved 3D annular-sector shell extending the 2D shallow arch benchmark of Jansen, Lombaert & Schevenels (2015) into 3D: inner radius $R_{\mathrm{in}} = 100\text{ m}$, outer radius $R_{\mathrm{out}} = 104\text{ m}$ (radial depth $H = 4\text{ m}$), span angle $\alpha = 30^\circ$ ($\theta \in [-15^\circ, +15^\circ]$, inner chord $L_{\mathrm{in}} = 51.76\text{ m}$, outer span $L_{\mathrm{out}} = 53.83\text{ m}$, crown rise $z_{\max} = 7.41\text{ m}$), and 3D width $W = 4\text{ m}$.
+- **Discretization & Material**: `240 × 16 × 24` curved structured 3D H8 mesh (**92,160 curved H8 elements**, **102,425 nodes**, **307,275 DOFs**), 3D regularized Neo-Hookean hyperelasticity with $E_0 = 200\text{ GPa}$, $\nu = 0.3$, **matched volume fraction $V_f = 0.11$**, conic filter radius $r_{\min} = 0.55\text{ m}$, bilateral $X$-$Y$ symmetry (`symmetry_type = 12`), continuation $p_E: 1.0 \to 4.0$, $p_L: 4.0 \to 7.0$, and Heaviside projection $\beta: 1.0 \to 5.0$.
+- **Boundary Conditions & Load**: Full-width pinned inner-radius hinge lines ($u_x = u_y = u_z = 0$) along $\theta = \pm 15^\circ, r = R_{\mathrm{in}}, y \in [0, 4]\text{ m}$, with total downward crown load $P_z = -100\text{ MN}$ distributed uniformly across 85 outer-crown nodes ($f_z = -1.1765\text{ MN/node}$).
+- **3D Multi-Source Uncertainties (Robust Mode, $m = 16$ modes, $\alpha = 2.0$)**:
+  - *3D Loading UQ (3 modes)*: $\boldsymbol{\mu}_F = (0, 0, -1.1765)\text{ MN}$, $\boldsymbol{\sigma}_F = (0.2941, 0.2941, 0.0588)\text{ MN}$ (25% horizontal/lateral imperfection, 5% vertical).
+  - *3D Material UQ (8 KL modes)*: $E_0(\mathbf{x}) \sim \mathrm{Lognormal}(200\text{ GPa}, (70\text{ GPa})^2)$, $l_c = (17.45, 2.5, 1.5)\text{ m}$ ($85\%$ variance threshold).
+  - *3D Geometric UQ (5 KL modes)*: $\bar{\eta}(\mathbf{x}) \sim \mathrm{Uniform}[0.3, 0.7]$, $l_c = (17.45, 4.0, 2.0)\text{ m}$ ($85\%$ variance threshold; `projection_after_continuation` automatically overridden to `false` so $\bar{\eta}$ remains active from iteration 1).
+- **Observation**: At the exact same $11.0\%$ volume fraction and with **zero LEI `c`-updates** across both runs, deterministic optimization (`f0 = 8.10 MN·m`, 150 iters) converges to **two slender unbraced outer ribs** joined only by a hollow V-truss box beneath the crown (`1.17 m` quarter-span depth, zero mid-span lateral bracing). Under simultaneous 3D loading, material, and geometric uncertainties, the robust optimizer (`Obj = 34.50 MN·m`, `E = 20.03 MN·m`, `Std = 7.23 MN·m`, 160 iters) reallocates the identical $11.0\%$ material budget into a **deep 3D open-web Warren truss space-frame arch** (`2.17 m` quarter-span depth) with a triangular 3-chord cross-section, open triangular web bays in the `X–Z` elevation, circular crown cutouts, and continuous multi-bay diagonal 3D X-bracing across the `X–Y` plan to resist asymmetric snap-through, lateral-torsional buckling, and geometric imperfections.
+
+#### 3D Shallow Arch Design Problem Setup
+
+![3D Shallow Arch Design Problem Setup](docs/figures/shallow_arch_3d_setup.png)
+
+#### Final 3D Shallow Arch Topologies (Deterministic vs. Robust — Smooth 3D Iso-Surface Rendering)
+
+![Fine 3D Shallow Arch Final Topologies](docs/animations/shallow_arch_3d_fine_summary.png)
+
+#### Side-by-Side 3D Shallow Arch Optimization Animation
+
+![Fine 3D Shallow Arch Comparison](docs/animations/shallow_arch_3d_fine_comparison.gif)
+
+| 3D Shallow Arch Deterministic Evolution (`240 × 16 × 24`, C++17) | 3D Shallow Arch Robust Evolution (`240 × 16 × 24`, C++17, Multi-Source UQ) |
+| :---: | :---: |
+| ![Fine 3D Arch Det](docs/animations/shallow_arch_3d_fine_det.gif) | ![Fine 3D Arch Robust](docs/animations/shallow_arch_3d_fine_robust.gif) |
+
+---
+
 ### Benchmark & Performance Summary
 
 | Case | Mesh (`nelx × nely × nelz`) | Elements / DOFs | Engine / Solver | Mode (UQ $m$) | Iters | Final $\mathcal{F}_0$ | Mean $\mathbb{E}[f_0]$ | Std $\mathrm{Std}[f_0]$ | Vol | Avg Time / Iter |
 | :--- | :---: | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Coarse Det** | `10 × 10 × 30` | `3,000` / `11,253` | Python (Numba+SuperLU) | Deterministic (`0`) | 280 | `691,194.04` | `691,194.04` | `0.00` | `0.1500` | `6.10 s` |
-| **Coarse Det** | `10 × 10 × 30` | `3,000` / `11,253` | **C++17 (Direct MeTiS+Chol)** | Deterministic (`0`) | 280 | `691,194.04` | `691,194.04` | `0.00` | `0.1500` | **`0.22 s` (27× faster)** |
-| **Coarse Robust** | `10 × 10 × 30` | `3,000` / `11,253` | Python (Numba+SuperLU) | Material UQ (`6`) | 280 | `1,348,982.50` | `1,143,693.61` | `205,288.89` | `0.1500` | `6.01 s` |
-| **Coarse Robust** | `10 × 10 × 30` | `3,000` / `11,253` | **C++17 (Direct + Warm-Start)** | Material UQ (`6`) | 260 | `1,348,982.65` | `1,143,693.72` | `205,288.93` | `0.1500` | **`0.16 s` (37× faster)** |
-| **Refined Fine Det** | `40 × 40 × 120` | `192,000` / `610,203` | **C++17 (3-Level GMG)** | Deterministic (`0`) | 200 | `1,292,910.01` | `1,292,910.01` | `0.00` | `0.1499` | `~30 s` *(8.5 s SPD)* |
-| **Refined Fine Robust** | `40 × 40 × 120` | `192,000` / `610,203` | **C++17 (3-Level Batched GMG)** | Material UQ (`6`) | 200 | `1,837,214.63` | `1,526,814.80` | `310,399.83` | `0.1500` | `72.7 s` *(0 c-updates)* |
+| **Column Coarse Det** | `10 × 10 × 30` | `3,000` / `11,253` | Python (Numba+SuperLU) | Deterministic (`0`) | 280 | `691,194.04` | `691,194.04` | `0.00` | `0.1500` | `6.10 s` |
+| **Column Coarse Det** | `10 × 10 × 30` | `3,000` / `11,253` | **C++17 (Direct MeTiS+Chol)** | Deterministic (`0`) | 280 | `691,194.04` | `691,194.04` | `0.00` | `0.1500` | **`0.22 s` (27× faster)** |
+| **Column Coarse Robust** | `10 × 10 × 30` | `3,000` / `11,253` | Python (Numba+SuperLU) | Material UQ (`6`) | 280 | `1,348,982.50` | `1,143,693.61` | `205,288.89` | `0.1500` | `6.01 s` |
+| **Column Coarse Robust** | `10 × 10 × 30` | `3,000` / `11,253` | **C++17 (Direct + Warm-Start)** | Material UQ (`6`) | 260 | `1,348,982.65` | `1,143,693.72` | `205,288.93` | `0.1500` | **`0.16 s` (37× faster)** |
+| **Column Fine Det** | `40 × 40 × 120` | `192,000` / `610,203` | **C++17 (3-Level GMG)** | Deterministic (`0`) | 200 | `1,292,910.01` | `1,292,910.01` | `0.00` | `0.1499` | `~30 s` *(8.5 s SPD)* |
+| **Column Fine Robust** | `40 × 40 × 120` | `192,000` / `610,203` | **C++17 (3-Level Batched GMG)** | Material UQ (`6`) | 200 | `1,837,214.63` | `1,526,814.80` | `310,399.83` | `0.1500` | `72.7 s` *(0 c-updates)* |
+| **Shallow Arch Det** | `240 × 16 × 24` | `92,160` / `307,275` | **C++17 (Direct MeTiS+Chol)** | Deterministic (`0`) | 150 | `8.10` | `8.10` | `0.00` | `0.1100` | `23.9 s` *(0 c-updates)* |
+| **Shallow Arch Robust** | `240 × 16 × 24` | `92,160` / `307,275` | **C++17 (Direct MeTiS+Chol)** | Load+Mat+Geo (`16`) | 160 | `34.50` | `20.03` | `7.23` | `0.1100` | `20.7 s` *(0 c-updates)* |
 
 > **Python vs. C++17 Cross-Verification**: On the identical `10 × 10 × 30` robust problem, both `solver_type = direct` and `solver_type = gmg` in C++17 reproduce Python's `f0`, `E[f0]`, and `Std[f0]` to **all 11 significant digits** while running up to **37× faster**.
 
@@ -180,7 +214,7 @@ pip install -e ".[dev]"
 │   │   ├── optimizer.py           # Main 3D TopologyOptimizer3D loop with continuation & snapshots
 │   │   └── visualization.py       # Smooth Numba iso-surface 3D raymarcher, cross-sections & animated GIFs
 │   └── tests/
-│       └── test_3d_framework.py   # 19 pytest verification tests (constitutive, H8, KL, FD adjoint, MC UQ, I/O)
+│       └── test_3d_framework.py   # 20 pytest verification tests (constitutive, H8, KL, FD adjoint, MC UQ, I/O)
 ├── cpp/
 │   ├── include/rto3d/
 │   │   ├── parallel.hpp           # Zero-dependency persistent std::thread pool / OpenMP parallel_for
@@ -204,20 +238,27 @@ pip install -e ".[dev]"
 │   ├── Makefile                   # Zero-dependency macOS Accelerate / Linux build
 │   └── CMakeLists.txt             # Portable CMake build (Accelerate on macOS, Eigen3 on Linux/Windows)
 ├── examples/
-│   └── pinned_column_3d/
-│       ├── mesh/                  # generate_meshes.py, pinned_column_3d_{10x10x30,20x20x60}.txt
-│       ├── model_property_cards/  # det_property_card.py, robust_property_card.py
-│       ├── python_scripts/        # run_det_coarse.py, run_robust_coarse.py
-│       ├── cpp_configs/           # {det,robust}_{coarse_10x10x30,fine_20x20x60,fine_40x40x120,fine_60x60x180}.cfg
-│       └── results/               # coarse_python_{det,robust}/ & fine_cpp_{det,robust}/ (.log, .xmf, .csv)
+│   ├── pinned_column_3d/
+│   │   ├── mesh/                  # generate_meshes.py, pinned_column_3d_{10x10x30,20x20x60}.txt
+│   │   ├── model_property_cards/  # det_property_card.py, robust_property_card.py
+│   │   ├── python_scripts/        # run_det_coarse.py, run_robust_coarse.py
+│   │   ├── cpp_configs/           # {det,robust}_{coarse_10x10x30,fine_20x20x60,fine_40x40x120,fine_60x60x180}.cfg
+│   │   └── results/               # coarse_python_{det,robust}/ & fine_cpp_{det,robust}/ (.log, .xmf, .csv)
+│   └── shallow_arch_3d/
+│       ├── mesh/                  # generate_arch_meshes.py (generates 120x12x16 & 240x16x24 curved H8 meshes)
+│       ├── cpp_configs/           # {det,robust}_arch_240x16x24_open.cfg
+│       ├── render_live_arch.py    # Live optimization topology snapshot monitor
+│       └── results/               # open_{det,robust}_240x16x24/ (.log, .xmf, .csv)
 ├── scripts/
 │   ├── bin_to_h5.py               # Convert C++ .rto3d.bin archive to compressed ParaView .h5 + .xmf
-│   ├── generate_setup_figure_3d.py # Reproducible 3D design problem setup schematic generator
-│   ├── render_all_visuals.py      # Batch convert C++ outputs and render all 3D PNGs & GIFs
+│   ├── generate_setup_figure_3d.py      # Reproducible 3D pinned column setup schematic generator
+│   ├── generate_shallow_arch_setup_3d.py # Reproducible 3D shallow arch setup schematic generator
+│   ├── render_all_visuals.py      # Batch convert & render 3D pinned column PNGs & GIFs
+│   ├── render_shallow_arch_visuals.py   # Render smooth curved 3D iso-surface shallow arch PNG & GIFs
 │   └── verify_paraview_3d.py      # ParaView pvpython XDMF 2.0 Hexahedron validation script
 ├── docs/
-│   ├── figures/                   # 3D design problem setup schematic
-│   └── animations/                # Pre-generated 3D summary figures and animated GIFs
+│   ├── figures/                   # 3D design problem setup schematics (column & shallow arch)
+│   └── animations/                # Pre-generated smooth 3D iso-surface summary figures & animated GIFs
 ├── pyproject.toml
 ├── requirements.txt
 ├── LICENSE
@@ -255,6 +296,14 @@ make -C cpp all
 
 # Convert C++ binary snapshots (.rto3d.bin) to compressed ParaView .h5 + .xmf & render smooth 3D visuals
 python scripts/render_all_visuals.py
+
+# Run the 3D Curved Shallow Arch (240x16x24 = 92,160 curved H8 elements, 307,275 DOFs)
+python examples/shallow_arch_3d/mesh/generate_arch_meshes.py
+./cpp/build/rto3d_cli examples/shallow_arch_3d/cpp_configs/det_arch_240x16x24_open.cfg --threads 10
+./cpp/build/rto3d_cli examples/shallow_arch_3d/cpp_configs/robust_arch_240x16x24_open.cfg --threads 10
+python scripts/bin_to_h5.py examples/shallow_arch_3d/results/open_det_240x16x24/shallow_arch_3d_open_det.rto3d.bin
+python scripts/bin_to_h5.py examples/shallow_arch_3d/results/open_robust_240x16x24/shallow_arch_3d_open_robust.rto3d.bin
+python scripts/render_shallow_arch_visuals.py
 ```
 
 *(Property cards for `10x10x30`, `20x20x60`, `40x40x120`, and HPC-scale `60x60x180` are all included in `examples/pinned_column_3d/cpp_configs/`.)*
@@ -324,10 +373,10 @@ Every run (or converted C++ `.rto3d.bin` archive) exports paired `.h5` and `.xmf
 ### Running the Verification Test Suites (Python & C++17)
 
 ```bash
-# 1. Python 3D verification suite (19 tests)
+# 1. Python 3D verification suite (20 tests)
 pytest python/tests -v
 
-# 2. C++17 3D verification suite (7 tests)
+# 2. C++17 3D verification suite (9 tests)
 make -C cpp test
 
 # 3. ParaView 3D Hexahedron XDMF archive verification

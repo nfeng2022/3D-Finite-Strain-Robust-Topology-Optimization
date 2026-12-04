@@ -1,0 +1,566 @@
+<?xml version="1.0" ?>
+<!DOCTYPE Xdmf SYSTEM "Xdmf.dtd" []>
+<Xdmf Version="2.0">
+  <Domain>
+    <Grid Name="TimeSeries" GridType="Collection" CollectionType="Temporal">
+      <Grid Name="Iteration_0001" GridType="Uniform">
+        <Time Value="1" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0001/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0001/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0001/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0005" GridType="Uniform">
+        <Time Value="5" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0005/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0005/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0005/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0010" GridType="Uniform">
+        <Time Value="10" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0010/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0010/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0010/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0015" GridType="Uniform">
+        <Time Value="15" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0015/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0015/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0015/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0020" GridType="Uniform">
+        <Time Value="20" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0020/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0020/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0020/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0025" GridType="Uniform">
+        <Time Value="25" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0025/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0025/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0025/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0030" GridType="Uniform">
+        <Time Value="30" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0030/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0030/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0030/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0035" GridType="Uniform">
+        <Time Value="35" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0035/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0035/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0035/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0040" GridType="Uniform">
+        <Time Value="40" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0040/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0040/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0040/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0045" GridType="Uniform">
+        <Time Value="45" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0045/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0045/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0045/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0050" GridType="Uniform">
+        <Time Value="50" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0050/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0050/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0050/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0055" GridType="Uniform">
+        <Time Value="55" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0055/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0055/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0055/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0060" GridType="Uniform">
+        <Time Value="60" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0060/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0060/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0060/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0065" GridType="Uniform">
+        <Time Value="65" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0065/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0065/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0065/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0070" GridType="Uniform">
+        <Time Value="70" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0070/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0070/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0070/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0075" GridType="Uniform">
+        <Time Value="75" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0075/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0075/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0075/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0080" GridType="Uniform">
+        <Time Value="80" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0080/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0080/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0080/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0085" GridType="Uniform">
+        <Time Value="85" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0085/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0085/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0085/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0090" GridType="Uniform">
+        <Time Value="90" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0090/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0090/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0090/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0095" GridType="Uniform">
+        <Time Value="95" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0095/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0095/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0095/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0100" GridType="Uniform">
+        <Time Value="100" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0100/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0100/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0100/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0105" GridType="Uniform">
+        <Time Value="105" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0105/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0105/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0105/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0110" GridType="Uniform">
+        <Time Value="110" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0110/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0110/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0110/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0115" GridType="Uniform">
+        <Time Value="115" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0115/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0115/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0115/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0120" GridType="Uniform">
+        <Time Value="120" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0120/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0120/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0120/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0125" GridType="Uniform">
+        <Time Value="125" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0125/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0125/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0125/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0130" GridType="Uniform">
+        <Time Value="130" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0130/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0130/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0130/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0135" GridType="Uniform">
+        <Time Value="135" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0135/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0135/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0135/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0140" GridType="Uniform">
+        <Time Value="140" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0140/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0140/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0140/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0145" GridType="Uniform">
+        <Time Value="145" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0145/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0145/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0145/displacement</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="Iteration_0150" GridType="Uniform">
+        <Time Value="150" />
+        <Topology TopologyType="Hexahedron" NumberOfElements="92160">
+          <DataItem Dimensions="92160 8" NumberType="Int" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/connectivity</DataItem>
+        </Topology>
+        <Geometry GeometryType="XYZ">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/mesh/nodes</DataItem>
+        </Geometry>
+        <Attribute Name="Density" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0150/density</DataItem>
+        </Attribute>
+        <Attribute Name="StrainEnergy" AttributeType="Scalar" Center="Cell">
+          <DataItem Dimensions="92160" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0150/strain_energy</DataItem>
+        </Attribute>
+        <Attribute Name="Displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="102425 3" NumberType="Float" Precision="8" Format="HDF">shallow_arch_3d_open_det.h5:/steps/iter_0150/displacement</DataItem>
+        </Attribute>
+      </Grid>
+    </Grid>
+  </Domain>
+</Xdmf>

@@ -95,6 +95,20 @@ public:
                << ", solid_elems=" << cfg.opt.solid_elements.size();
             write_line(ss.str());
         }
+        {
+            const bool geo_on = (cfg.uq.any_active() && uq_data != nullptr && uq_data->flg_geometric);
+            const double eta_used = geo_on ? 0.5 * (uq_data->geo_lb + uq_data->geo_ub) : cfg.opt.eta;
+            const bool eff_delay = cfg.opt.projection_after_continuation && cfg.opt.continuation_enabled && !geo_on;
+            std::ostringstream ss;
+            ss << "Projection  : enabled=" << (cfg.opt.projection_enabled ? "ON" : "OFF")
+               << ", eta=" << std::fixed << std::setprecision(3) << eta_used
+               << ", after_conti=" << (cfg.opt.projection_after_continuation ? "ON" : "OFF")
+               << " (effective=" << (eff_delay ? "ON" : "OFF") << ")"
+               << ", lp=" << cfg.opt.lp_proj
+               << ", beta=" << std::setprecision(2) << cfg.opt.beta_ini << "->" << cfg.opt.beta_final
+               << " (+" << cfg.opt.del_beta << ")";
+            write_line(ss.str());
+        }
         if (cfg.uq.any_active() && uq_data != nullptr) {
             std::ostringstream ss;
             ss << "Robust UQ   : ENABLED | alpha=" << cfg.uq.alpha

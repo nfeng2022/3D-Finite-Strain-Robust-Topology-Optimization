@@ -101,6 +101,10 @@ struct OptimizationConfig3D {
     double del_pL = 0.1;
 
     bool projection_enabled = true;
+    // If true, delay Heaviside projection until SIMP continuation completes (beta=0 during
+    // continuation, then steps beta_ini -> beta_final). Automatically overridden to false
+    // whenever geometric uncertainty (uq_geo_enabled) is active, since eta models geo UQ.
+    bool projection_after_continuation = false;
     double eta = 0.5;
     double beta_ini = 1.0;
     double del_beta = 0.1;
@@ -209,6 +213,7 @@ inline ProblemConfig3D load_config_file(const std::string& path) {
         else if (key == "uq_geo_lc") { std::istringstream ss(val); std::string a, b, c; ss >> a >> b >> c; cfg.uq.geometric.lc = {parse_double_or_inf(a), parse_double_or_inf(b), parse_double_or_inf(c)}; }
         else if (key == "uq_geo_lb") cfg.uq.geometric.lb = std::stod(val);
         else if (key == "uq_geo_ub") cfg.uq.geometric.ub = std::stod(val);
+        else if (key == "uq_geo_threshold") cfg.uq.geometric.kl_threshold = std::stod(val);
         else if (key == "scheme_type") cfg.solver.scheme_type = std::stoi(val);
         else if (key == "ini_incr") cfg.solver.ini_incr = std::stod(val);
         else if (key == "min_incr") cfg.solver.min_incr = std::stod(val);
@@ -226,6 +231,7 @@ inline ProblemConfig3D load_config_file(const std::string& path) {
         else if (key == "pL_ini") cfg.opt.pL_ini = std::stod(val);
         else if (key == "del_pL") cfg.opt.del_pL = std::stod(val);
         else if (key == "projection_enabled") cfg.opt.projection_enabled = to_bool(val);
+        else if (key == "projection_after_continuation") cfg.opt.projection_after_continuation = to_bool(val);
         else if (key == "eta") cfg.opt.eta = std::stod(val);
         else if (key == "beta_ini") cfg.opt.beta_ini = std::stod(val);
         else if (key == "del_beta") cfg.opt.del_beta = std::stod(val);

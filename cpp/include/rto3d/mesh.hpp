@@ -27,6 +27,7 @@ struct FEMesh3D {
 
     int nelx = 0, nely = 0, nelz = 0;
     int nnodes = 0, nele = 0, ndof = 0, nfree = 0;
+    bool is_uniform = true;
 
     std::vector<std::array<int, 24>> lm;           // element -> global DOF
     std::vector<int> free_dof;                     // free index -> global DOF
@@ -92,6 +93,34 @@ struct FEMesh3D {
 
         rebuild_load_vector();
         build_lower_csc_pattern();
+
+        // Detect whether all H8 elements are congruent translations of conn[0]
+        is_uniform = true;
+        if (nele > 1 && static_cast<int>(conn.size()) == nele) {
+            std::array<std::array<double, 3>, 7> ref_d{};
+            const auto& p00 = coords[conn[0][0]];
+            double scale = 0.0;
+            for (int a = 1; a < 8; ++a) {
+                const auto& pa = coords[conn[0][a]];
+                for (int d = 0; d < 3; ++d) {
+                    ref_d[a - 1][d] = pa[d] - p00[d];
+                    scale = std::max(scale, std::abs(ref_d[a - 1][d]));
+                }
+            }
+            const double tol = 1e-7 * std::max(1.0, scale);
+            for (int e = 1; e < nele && is_uniform; ++e) {
+                const auto& pe0 = coords[conn[e][0]];
+                for (int a = 1; a < 8 && is_uniform; ++a) {
+                    const auto& pea = coords[conn[e][a]];
+                    for (int d = 0; d < 3; ++d) {
+                        if (std::abs((pea[d] - pe0[d]) - ref_d[a - 1][d]) > tol) {
+                            is_uniform = false;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
     }
 
     void rebuild_load_vector() {
@@ -191,7 +220,19 @@ inline FEMesh3D parse_feap_mesh_3d(const std::string& filepath) {
             return s.substr(b, e - b + 1);
         };
         std::string s = trim(line);
-        if (s.empty() || s[0] == '!' || s[0] == '#') continue;
+        if (s.empty()) continue;
+        if (s[0] == '!' || s[0] == '#') {
+            // Optional structured grid metadata comment: "! GRID nelx nely nelz" or "# GRID nelx nely nelz"
+            std::istringstream gss(s.substr(1));
+            std::string tag;
+            int gx = 0, gy = 0, gz = 0;
+            if ((gss >> tag >> gx >> gy >> gz) && (tag == "GRID" || tag == "grid") && gx > 0 && gy > 0 && gz > 0) {
+                mesh.nelx = gx;
+                mesh.nely = gy;
+                mesh.nelz = gz;
+            }
+            continue;
+        }
 
         std::string low = s;
         for (char& ch : low) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
@@ -244,20 +285,22 @@ inline FEMesh3D parse_feap_mesh_3d(const std::string& filepath) {
     for (std::size_t i = 0; i < elem_recs.size(); ++i)
         mesh.conn[i] = elem_recs[i].nodes;
 
-    // Infer structured grid dimensions (nelx, nely, nelz)
-    auto count_unique = [&](int axis) {
-        std::vector<double> vals(mesh.coords.size());
-        for (std::size_t i = 0; i < mesh.coords.size(); ++i)
-            vals[i] = std::round(mesh.coords[i][axis] * 1e6) * 1e-6;
-        std::sort(vals.begin(), vals.end());
-        vals.erase(std::unique(vals.begin(), vals.end()), vals.end());
-        return static_cast<int>(vals.size());
-    };
-    int ux = count_unique(0), uy = count_unique(1), uz = count_unique(2);
-    if ((ux - 1) * (uy - 1) * (uz - 1) == static_cast<int>(mesh.conn.size())) {
-        mesh.nelx = ux - 1;
-        mesh.nely = uy - 1;
-        mesh.nelz = uz - 1;
+    // Infer structured grid dimensions (nelx, nely, nelz) if not already provided by ! GRID header
+    if (mesh.nelx * mesh.nely * mesh.nelz != static_cast<int>(mesh.conn.size())) {
+        auto count_unique = [&](int axis) {
+            std::vector<double> vals(mesh.coords.size());
+            for (std::size_t i = 0; i < mesh.coords.size(); ++i)
+                vals[i] = std::round(mesh.coords[i][axis] * 1e6) * 1e-6;
+            std::sort(vals.begin(), vals.end());
+            vals.erase(std::unique(vals.begin(), vals.end()), vals.end());
+            return static_cast<int>(vals.size());
+        };
+        int ux = count_unique(0), uy = count_unique(1), uz = count_unique(2);
+        if ((ux - 1) * (uy - 1) * (uz - 1) == static_cast<int>(mesh.conn.size())) {
+            mesh.nelx = ux - 1;
+            mesh.nely = uy - 1;
+            mesh.nelz = uz - 1;
+        }
     }
 
     mesh.finalize();

@@ -64,6 +64,17 @@ class OptimizationLogger3D:
             f"symm={cfg.opt.symmetry_type if cfg.opt.symmetry_enabled else 0}, "
             f"max_loop={cfg.opt.max_loop}, mma_move={cfg.opt.mma_move:.3g}"
         )
+        eta_used = 0.5 * (uq_data.geo_lb + uq_data.geo_ub) if uq_data.flg_geometric else cfg.opt.eta
+        eff_delay = bool(
+            cfg.opt.projection_after_continuation
+            and cfg.opt.continuation_enabled
+            and not uq_data.flg_geometric
+        )
+        self.write_line(
+            f"  Projection       : enabled={cfg.opt.projection_enabled}, eta={eta_used:.3f}, "
+            f"after_conti={cfg.opt.projection_after_continuation} (effective={eff_delay}), "
+            f"lp={cfg.opt.lp_proj}, beta:{cfg.opt.beta_ini:.2f}->{cfg.opt.beta_final:.2f} (+{cfg.opt.del_beta:.2f})"
+        )
         if cfg.uq.any_active:
             self.write_line(
                 f"  3D UQ Settings   : alpha={cfg.uq.alpha:.4g} | m={uq_data.m} "

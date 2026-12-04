@@ -141,10 +141,35 @@ inline void kl_expansion_3d_structured(
         throw std::runtime_error("3D C++ Kronecker KL requires a structured (nelx, nely, nelz) mesh.");
     }
 
-    std::vector<double> xs(nx), ys(ny), zs(nz);
-    for (int ix = 0; ix < nx; ++ix) xs[ix] = mesh.centroids[ix][0];
-    for (int iy = 0; iy < ny; ++iy) ys[iy] = mesh.centroids[iy * nx][1];
-    for (int iz = 0; iz < nz; ++iz) zs[iz] = mesh.centroids[iz * (nx * ny)][2];
+    std::vector<double> xs(nx, 0.0), ys(ny, 0.0), zs(nz, 0.0);
+    if (mesh.is_uniform) {
+        for (int ix = 0; ix < nx; ++ix) xs[ix] = mesh.centroids[ix][0];
+        for (int iy = 0; iy < ny; ++iy) ys[iy] = mesh.centroids[iy * nx][1];
+        for (int iz = 0; iz < nz; ++iz) zs[iz] = mesh.centroids[iz * (nx * ny)][2];
+    } else {
+        // Curvilinear structured mesh (e.g., curved 3D shallow arch):
+        // compute exact cumulative Euclidean arc-length along mid-fibers in (ix, iy, iz).
+        auto dist3 = [](const std::array<double, 3>& a, const std::array<double, 3>& b) {
+            double dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
+            return std::sqrt(dx * dx + dy * dy + dz * dz);
+        };
+        const int iym = ny / 2, izm = nz / 2, ixm = nx / 2;
+        for (int ix = 1; ix < nx; ++ix) {
+            int e0 = (izm * ny + iym) * nx + (ix - 1);
+            int e1 = (izm * ny + iym) * nx + ix;
+            xs[ix] = xs[ix - 1] + dist3(mesh.centroids[e0], mesh.centroids[e1]);
+        }
+        for (int iy = 1; iy < ny; ++iy) {
+            int e0 = (izm * ny + (iy - 1)) * nx + ixm;
+            int e1 = (izm * ny + iy) * nx + ixm;
+            ys[iy] = ys[iy - 1] + dist3(mesh.centroids[e0], mesh.centroids[e1]);
+        }
+        for (int iz = 1; iz < nz; ++iz) {
+            int e0 = ((iz - 1) * ny + iym) * nx + ixm;
+            int e1 = (iz * ny + iym) * nx + ixm;
+            zs[iz] = zs[iz - 1] + dist3(mesh.centroids[e0], mesh.centroids[e1]);
+        }
+    }
 
     std::vector<double> lx, Vx, ly, Vy, lz, Vz;
     eig_1d_kernel(xs, lc[0], lx, Vx);

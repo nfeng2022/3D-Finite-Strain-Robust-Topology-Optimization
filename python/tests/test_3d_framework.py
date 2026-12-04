@@ -305,3 +305,45 @@ def test_3d_end_to_end_mini_optimization_h5_xmf_log(tmp_path):
     assert 'GeometryType="XYZ"' in xmf_text
     log_text = res.log_path.read_text()
     assert "CONVERGED" in log_text and "3D OPTIMIZATION COMPLETED" in log_text
+
+
+def test_3d_projection_after_continuation_and_geo_override(tmp_path):
+    """Verify 3D delayed Heaviside projection waits for continuation unless geometric UQ is active."""
+    from rto3d.optimizer import _build_projection_schedule
+
+    mat = MaterialConfig3D(p_simp=3.0, p_simpL=6.0)
+    opt = OptimizationConfig3D(
+        continuation_enabled=True,
+        pE_ini=1.0, del_pE=1.0, pL_ini=4.0, del_pL=1.0, lp_conti=2,
+        projection_enabled=True,
+        projection_after_continuation=True,
+        eta=0.5, beta_ini=1.0, del_beta=0.5, lp_proj=2, beta_final=2.0,
+    )
+    act, beta, start_it, ov = _build_projection_schedule(opt, mat, geo_uq_active=False, max_loop=10)
+    assert not ov and start_it == 7
+    assert np.all(~act[:6]) and np.all(beta[:6] == 0.0)
+    assert np.all(act[6:]) and np.allclose(beta[6:], [1.0, 1.0, 1.5, 1.5])
+
+    act_g, beta_g, start_g, ov_g = _build_projection_schedule(opt, mat, geo_uq_active=True, max_loop=10)
+    assert ov_g and start_g == 1 and np.all(act_g)
+    assert np.allclose(beta_g[:6], [1.0, 1.0, 1.5, 1.5, 2.0, 2.0])
+
+    # End-to-end 3D mini run with delayed projection
+    mesh = _make_mini_3d_cantilever()
+    cfg = ProblemConfig3D(
+        name="mini_3d_delayed_proj",
+        material=MaterialConfig3D(E=10.0, nu=0.35, p_simp=2.0, p_simpL=5.0, interp_flag=True),
+        element=ElementConfig3D(intp=2),
+        uq=UQConfig3D(enabled=False),
+        solver=NonlinearSolverConfig3D(scheme_type=2, ini_incr=0.5, max_incr=0.5),
+        opt=OptimizationConfig3D(
+            volfrac=0.50, filter_radius=2.5,
+            continuation_enabled=True, pE_ini=1.0, del_pE=1.0, pL_ini=4.0, del_pL=1.0, lp_conti=2,
+            projection_enabled=True, projection_after_continuation=True,
+            eta=0.5, beta_ini=1.0, del_beta=0.5, lp_proj=2, beta_final=2.0,
+            symmetry_enabled=True, symmetry_type=23, max_loop=6, mma_move=0.2, save_interval=3,
+        ),
+    )
+    res = TopologyOptimizer3D(mesh, cfg).run(output_prefix=tmp_path / "dp3d", print_every=0)
+    assert np.allclose(res.history["beta"], [0.0, 0.0, 0.0, 0.0, 1.0, 1.0])
+    assert "after_conti=True (effective=True)" in res.log_path.read_text()

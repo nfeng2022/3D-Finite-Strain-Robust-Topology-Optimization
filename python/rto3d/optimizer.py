@@ -32,6 +32,54 @@ class OptimizationResult3D:
     log_path: Optional[Path] = None
 
 
+def _continuation_duration(ini: float, final: float, step: float, lp: int) -> int:
+    """Return number of iterations required to complete all continuation stages."""
+    if step <= 0.0 or final <= ini or lp <= 0:
+        return 0
+    n_steps = int(np.floor((final - ini) / step + 1e-9)) + 1
+    return n_steps * lp
+
+
+def _build_projection_schedule(opt, mat, geo_uq_active: bool, max_loop: int):
+    """Build per-iteration (proj_active_sched, beta_sched, start_iter_1based, overridden).
+
+    Delays Heaviside projection until SIMP continuation completes when
+    ``opt.projection_after_continuation`` is True and geometric uncertainty is OFF.
+    Automatically overrides to active from iteration 1 when geometric uncertainty is ON.
+    """
+    if not opt.projection_enabled:
+        return (
+            np.zeros(max_loop, dtype=bool),
+            np.zeros(max_loop, dtype=np.float64),
+            0,
+            False,
+        )
+
+    overridden = bool(opt.projection_after_continuation and geo_uq_active)
+    delay_proj = bool(
+        opt.projection_after_continuation
+        and opt.continuation_enabled
+        and not geo_uq_active
+    )
+
+    start_idx = 0
+    if delay_proj:
+        start_idx = max(
+            _continuation_duration(opt.pE_ini, mat.p_simp, opt.del_pE, opt.lp_conti),
+            _continuation_duration(opt.pL_ini, mat.p_simpL, opt.del_pL, opt.lp_conti),
+        )
+
+    proj_active = np.zeros(max_loop, dtype=bool)
+    beta_sched = np.zeros(max_loop, dtype=np.float64)
+    if start_idx < max_loop:
+        rem = max_loop - start_idx
+        proj_active[start_idx:] = True
+        beta_sched[start_idx:] = _build_continuation_schedule(
+            opt.beta_ini, opt.beta_final, opt.del_beta, opt.lp_proj, rem
+        )
+    return proj_active, beta_sched, start_idx + 1, overridden
+
+
 def _build_continuation_schedule(
     ini: float, final: float, step: float, lp: int, max_loop: int
 ) -> np.ndarray:
@@ -136,10 +184,20 @@ class TopologyOptimizer3D:
             pE_sched = np.full(max_loop, mat.p_simp, dtype=np.float64)
             pL_sched = np.full(max_loop, mat.p_simpL, dtype=np.float64)
 
-        if opt.projection_enabled:
-            beta_sched = _build_continuation_schedule(opt.beta_ini, opt.beta_final, opt.del_beta, opt.lp_proj, max_loop)
-        else:
-            beta_sched = np.zeros(max_loop, dtype=np.float64)
+        geo_uq_active = bool(self.uq_data.flg_geometric)
+        proj_active_sched, beta_sched, proj_start_iter, proj_overridden = (
+            _build_projection_schedule(opt, mat, geo_uq_active, max_loop)
+        )
+        if proj_overridden:
+            print(
+                f"[{cfg.name}] [Projection] projection_after_continuation=True overridden to False "
+                f"because geometric uncertainty uses the projection cutoff eta from iteration 1."
+            )
+        elif opt.projection_enabled and proj_start_iter > 1:
+            print(
+                f"[{cfg.name}] [Projection] Delayed until continuation completes "
+                f"(projection activates at iter {proj_start_iter}: beta {opt.beta_ini:.2f} -> {opt.beta_final:.2f})."
+            )
 
         x = np.full(nele, opt.volfrac, dtype=np.float64)
         if np.any(self.solid_mask):
@@ -216,7 +274,7 @@ class TopologyOptimizer3D:
         stop_reason = f"Reached max_loop ({max_loop})"
         try:
             t_it = time.perf_counter()
-            proj_active_init = bool(opt.projection_enabled)
+            proj_active_init = bool(proj_active_sched[0])
             beta_init = float(beta_sched[0]) if proj_active_init else 0.0
             x_filt, x_phys, drho_dfilt = self._apply_filter_and_projection(x, proj_active_init, beta_init)
             pE, pEL = float(pE_sched[0]), float(pL_sched[0])
@@ -335,8 +393,16 @@ class TopologyOptimizer3D:
 
                 pE = float(pE_sched[loop - 1])
                 pEL = float(pL_sched[loop - 1])
-                proj_active = bool(opt.projection_enabled)
+                proj_active = bool(proj_active_sched[loop - 1])
                 beta_cur = float(beta_sched[loop - 1]) if proj_active else 0.0
+                if proj_active and proj_start_iter > 1 and loop == proj_start_iter:
+                    pmsg = (
+                        f"  [Projection] Iter {loop}: SIMP continuation complete -> activating "
+                        f"Heaviside projection (eta={opt.eta:.3f}, beta={beta_cur:.2f}->{opt.beta_final:.2f})"
+                    )
+                    print(pmsg, flush=True)
+                    if logger is not None:
+                        logger.write_line(pmsg)
                 x_filt, x_phys, drho_dfilt = self._apply_filter_and_projection(x, proj_active, beta_cur)
 
                 log_fea = (logger is not None) and (log_fea_every > 0) and (loop == max_loop or loop % log_fea_every == 0)

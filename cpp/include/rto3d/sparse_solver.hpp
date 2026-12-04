@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstdlib>
 #include <stdexcept>
 #include <vector>
@@ -90,6 +91,7 @@ public:
         numeric_ = SparseFactor(symbolic_chol_, A);
         if (numeric_.status == SparseStatusOK) {
             has_numeric_ = true;
+            is_ldlt_ = false;
             return true;
         }
         SparseCleanup(numeric_);
@@ -106,9 +108,11 @@ public:
         if (numeric_.status != SparseStatusOK) {
             SparseCleanup(numeric_);
             has_numeric_ = false;
+            is_ldlt_ = false;
             return false;
         }
         has_numeric_ = true;
+        is_ldlt_ = true;
         return true;
 #elif defined(RTO3D_USE_EIGEN)
         std::vector<Eigen::Triplet<double>> trips;
@@ -150,11 +154,29 @@ public:
         if (ncols <= 0) { X_colmajor.clear(); return; }
         X_colmajor.resize(static_cast<std::size_t>(n_) * ncols);
 #ifdef RTO3D_USE_ACCELERATE
-        SparseAttributes_t mattr{};
-        mattr.kind = SparseOrdinary;
-        DenseMatrix_Double Bm{n_, ncols, n_, mattr, const_cast<double*>(B_colmajor.data())};
-        DenseMatrix_Double Xm{n_, ncols, n_, mattr, X_colmajor.data()};
-        SparseSolve(numeric_, Bm, Xm);
+        if (is_ldlt_) {
+            // Pivoted LDL^T: solve column-by-column via DenseVector_Double to avoid
+            // Apple Accelerate multi-RHS LDLT SIGBUS on large 3D systems (>200k DOFs).
+            for (int c = 0; c < ncols; ++c) {
+                const std::size_t off = static_cast<std::size_t>(c) * static_cast<std::size_t>(n_);
+                DenseVector_Double bv{n_, const_cast<double*>(B_colmajor.data() + off)};
+                DenseVector_Double xv{n_, X_colmajor.data() + off};
+                SparseSolve(numeric_, bv, xv);
+            }
+        } else {
+            // SPD Cholesky: chunk into blocks of <= 16 columns for BLAS3 throughput
+            // without triggering oversized internal multi-RHS workspace allocations.
+            constexpr int kMaxChunk = 16;
+            SparseAttributes_t mattr{};
+            mattr.kind = SparseOrdinary;
+            for (int c0 = 0; c0 < ncols; c0 += kMaxChunk) {
+                const int nc = std::min(kMaxChunk, ncols - c0);
+                const std::size_t off = static_cast<std::size_t>(c0) * static_cast<std::size_t>(n_);
+                DenseMatrix_Double Bm{n_, nc, n_, mattr, const_cast<double*>(B_colmajor.data() + off)};
+                DenseMatrix_Double Xm{n_, nc, n_, mattr, X_colmajor.data() + off};
+                SparseSolve(numeric_, Bm, Xm);
+            }
+        }
 #elif defined(RTO3D_USE_EIGEN)
         Eigen::Map<const Eigen::MatrixXd> Bm(B_colmajor.data(), n_, ncols);
         Eigen::Map<Eigen::MatrixXd> Xm(X_colmajor.data(), n_, ncols);
@@ -183,6 +205,7 @@ private:
     bool has_symbolic_ = false;
     bool has_symbolic_ldlt_ = false;
     bool has_numeric_ = false;
+    bool is_ldlt_ = false;
 
 #ifdef RTO3D_USE_ACCELERATE
     SparseMatrixStructure structure_{};

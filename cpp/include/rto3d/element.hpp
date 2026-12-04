@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <vector>
 
+#include "parallel.hpp"
+
 namespace rto3d {
 
 struct ElementData3D {
@@ -177,6 +179,66 @@ inline ElementData3D precompute_h8_element(
         xl[a][2] = coords[nid][2];
     }
     return build_element_data_3d(xl, nu);
+}
+
+// Per-element H8 geometry bank: stores 1 shared ElementData3D on uniform grids (zero overhead),
+// or exact per-element Jacobians/Bm/Ktl/volumes on curved/non-uniform 3D meshes.
+struct ElementBank3D {
+    bool uniform = true;
+    int nele = 0;
+    std::vector<ElementData3D> items;
+    std::vector<double> vols;
+    double total_vol = 0.0;
+
+    ElementBank3D() = default;
+    ElementBank3D(const ElementData3D& single)
+        : uniform(true), nele(1), items{single}, vols{single.vol_ele}, total_vol(single.vol_ele) {}
+
+    inline const ElementData3D& at(std::size_t e) const {
+        return uniform ? items[0] : items[e];
+    }
+
+    inline double vol(std::size_t e) const {
+        return uniform ? items[0].vol_ele : vols[e];
+    }
+};
+
+inline ElementBank3D build_element_bank_3d(
+    const std::vector<std::array<double, 3>>& coords,
+    const std::vector<std::array<int, 8>>& conn,
+    int nele,
+    double nu,
+    bool is_uniform) {
+    if (conn.empty()) throw std::runtime_error("Empty mesh connectivity.");
+    ElementBank3D bank;
+    bank.uniform = is_uniform;
+    bank.nele = nele;
+    if (is_uniform || static_cast<int>(conn.size()) < nele) {
+        bank.uniform = true;
+        bank.items.resize(1);
+        bank.items[0] = precompute_h8_element(coords, conn, nu);
+        bank.vols.assign(1, bank.items[0].vol_ele);
+        bank.total_vol = bank.items[0].vol_ele * static_cast<double>(nele);
+        return bank;
+    }
+
+    bank.items.resize(nele);
+    bank.vols.resize(nele);
+    parallel_for(nele, [&](std::size_t e) {
+        double xl[8][3];
+        for (int a = 0; a < 8; ++a) {
+            int nid = conn[e][a];
+            xl[a][0] = coords[nid][0];
+            xl[a][1] = coords[nid][1];
+            xl[a][2] = coords[nid][2];
+        }
+        bank.items[e] = build_element_data_3d(xl, nu);
+        bank.vols[e] = bank.items[e].vol_ele;
+    });
+    double tv = 0.0;
+    for (int e = 0; e < nele; ++e) tv += bank.vols[e];
+    bank.total_vol = tv;
+    return bank;
 }
 
 }  // namespace rto3d

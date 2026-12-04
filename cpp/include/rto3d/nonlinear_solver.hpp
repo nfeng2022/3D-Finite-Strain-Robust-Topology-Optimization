@@ -61,7 +61,7 @@ struct FEASolution3D {
 inline bool assemble_global_3d(
     const std::vector<double>& u,
     const FEMesh3D& mesh,
-    const ElementData3D& elem,
+    const ElementBank3D& elem_bank,
     const std::vector<double>& xPhys,
     const std::vector<double>& c_vec,
     const std::vector<double>& E0_vec,
@@ -93,6 +93,7 @@ inline bool assemble_global_3d(
 
     parallel_for(nele, [&](std::size_t e) {
         if (any_bad.load(std::memory_order_relaxed)) return;
+        const auto& elem = elem_bank.at(e);
 
         const double xf = xPhys[e];
         const double E0 = E0_vec[e];
@@ -239,7 +240,7 @@ inline void emit_step_nr_table(const std::function<void(const std::string&)>& lo
 
 inline FEASolution3D solve_nonlinear_fea_3d(
     const FEMesh3D& mesh,
-    const ElementData3D& elem,
+    const ElementBank3D& elem,
     SymmetricSparseSolver& solver,
     const std::vector<double>& xPhys,
     const std::vector<double>& E0_vec,

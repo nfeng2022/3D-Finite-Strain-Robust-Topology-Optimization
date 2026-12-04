@@ -148,7 +148,7 @@ inline std::vector<double> compute_det_sensitivity_3d(
     const std::vector<double>& u,
     const std::vector<double>& lam,
     const FEMesh3D& mesh,
-    const ElementData3D& elem,
+    const ElementBank3D& elem_bank,
     const std::vector<double>& xPhys,
     const std::vector<double>& c_vec,
     const std::vector<double>& E0_vec,
@@ -163,6 +163,7 @@ inline std::vector<double> compute_det_sensitivity_3d(
     std::vector<double> sens(nele, 0.0);
 
     parallel_for(nele, [&](std::size_t e) {
+        const auto& elem = elem_bank.at(e);
         const double xf = xPhys[e], E0 = E0_vec[e];
         const double E_simped = pow_d0(xf, pE) * (E0 - E_min) + E_min;
         const double dE_dxf = (E0 - E_min) * pow_d1(xf, pE);
@@ -215,7 +216,7 @@ inline std::vector<double> compute_det_sensitivity_3d(
 inline EvaluationResult3D evaluate_deterministic_3d(
     const std::vector<double>& xPhys,
     const FEMesh3D& mesh,
-    const ElementData3D& elem,
+    const ElementBank3D& elem,
     SymmetricSparseSolver& solver,
     const MaterialConfig3D& mat,
     const NonlinearSolverConfig3D& solver_cfg,
@@ -255,7 +256,7 @@ inline EvaluationResult3D evaluate_robust_3d(
     double beta_proj,
     bool proj_active,
     const FEMesh3D& mesh,
-    const ElementData3D& elem,
+    const ElementBank3D& elem_bank,
     SymmetricSparseSolver& solver,
     const MaterialConfig3D& mat,
     const UQConfig3D& uq_cfg,
@@ -271,7 +272,7 @@ inline EvaluationResult3D evaluate_robust_3d(
     const int n_pairs = (m * (m + 1)) / 2;
 
     EvaluationResult3D res;
-    res.fea = solve_nonlinear_fea_3d(mesh, elem, solver, xPhys, uq_data.E0, mat, solver_cfg, pE, pEL, c_start, log_fn, u_init);
+    res.fea = solve_nonlinear_fea_3d(mesh, elem_bank, solver, xPhys, uq_data.E0, mat, solver_cfg, pE, pEL, c_start, log_fn, u_init);
     res.fea_time = res.fea.solve_time;
 
     const auto tu0 = std::chrono::steady_clock::now();
@@ -294,6 +295,7 @@ inline EvaluationResult3D evaluate_robust_3d(
     // --- 1. UQ1: assemble g_int1 (ndof x m) ---
     std::vector<double> g_int1_ele(static_cast<std::size_t>(nele) * 24 * m, 0.0);
     parallel_for(nele, [&](std::size_t e) {
+        const auto& elem = elem_bank.at(e);
         const auto& d = sd[e];
         double ue[24], kl_u[24], p_vec[24] = {}, k1_u[24] = {};
         const auto& lme = mesh.lm[e];
@@ -370,6 +372,7 @@ inline EvaluationResult3D evaluate_robust_3d(
     // --- 2. UQ2: assemble g_int2 (ndof x n_pairs) ---
     std::vector<double> g_int2_ele(static_cast<std::size_t>(nele) * 24 * n_pairs, 0.0);
     parallel_for(nele, [&](std::size_t e) {
+        const auto& elem = elem_bank.at(e);
         const auto& d = sd[e];
         const auto& lme = mesh.lm[e];
         double ue[24];
@@ -556,6 +559,7 @@ inline EvaluationResult3D evaluate_robust_3d(
     std::vector<double> dRkl_dxf(nele, 0.0);
 
     parallel_for(nele, [&](std::size_t e) {
+        const auto& elem = elem_bank.at(e);
         const auto& d = sd[e];
         const auto& lme = mesh.lm[e];
         double ue[24];
@@ -812,6 +816,7 @@ inline EvaluationResult3D evaluate_robust_3d(
     std::vector<double> dRk_dxf(nele, 0.0);
 
     parallel_for(nele, [&](std::size_t e) {
+        const auto& elem = elem_bank.at(e);
         const auto& d = sd[e];
         const auto& lme = mesh.lm[e];
         double ue[24];
@@ -955,7 +960,7 @@ inline EvaluationResult3D evaluate_robust_3d(
     for (int i = 0; i < nfree; ++i) lambda0[mesh.free_dof[i]] = lam0_f[i];
 
     auto dR0_dxf = compute_det_sensitivity_3d(
-        u0, lambda0, mesh, elem, xPhys, c_vec, uq_data.E0, mat, pE, pEL, eleP, eleA
+        u0, lambda0, mesh, elem_bank, xPhys, c_vec, uq_data.E0, mat, pE, pEL, eleP, eleA
     );
 
     res.df0_dxPhys.resize(nele);

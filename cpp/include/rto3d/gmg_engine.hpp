@@ -137,7 +137,7 @@ inline FEMesh3D build_pinned_column_mesh_3d_gmg(
 inline bool assemble_gmg_3d(
     const std::vector<double>& u,
     const FEMesh3D& mesh,
-    const ElementData3D& elem,
+    const ElementBank3D& elem_bank,
     GeometricMultigridSolver3D& gmg,
     const std::vector<double>& xPhys,
     const std::vector<double>& c_vec,
@@ -171,6 +171,7 @@ inline bool assemble_gmg_3d(
         parallel_for(elems.size(), [&](std::size_t idx) {
             if (any_bad.load(std::memory_order_relaxed)) return;
             const std::size_t e = static_cast<std::size_t>(elems[idx]);
+            const auto& elem = elem_bank.at(e);
 
             const double xf = xPhys[e];
             const double E0 = E0_vec[e];
@@ -264,7 +265,7 @@ inline bool assemble_gmg_3d(
 
 inline FEASolution3D solve_nonlinear_fea_gmg_3d(
     const FEMesh3D& mesh,
-    const ElementData3D& elem,
+    const ElementBank3D& elem,
     GeometricMultigridSolver3D& gmg,
     const std::vector<double>& xPhys,
     const std::vector<double>& E0_vec,
@@ -476,7 +477,7 @@ inline std::vector<double> compute_det_sensitivity_gmg_3d(
     const std::vector<double>& u,
     const std::vector<double>& lam,
     const FEMesh3D& mesh,
-    const ElementData3D& elem,
+    const ElementBank3D& elem_bank,
     const std::vector<double>& xPhys,
     const std::vector<double>& c_vec,
     const std::vector<double>& E0_vec,
@@ -490,6 +491,7 @@ inline std::vector<double> compute_det_sensitivity_gmg_3d(
     std::vector<double> sens(nele, 0.0);
 
     parallel_for(nele, [&](std::size_t e) {
+        const auto& elem = elem_bank.at(e);
         const double xf = xPhys[e], E0 = E0_vec[e];
         const double E_simped = pow_d0(xf, pE) * (E0 - E_min) + E_min;
         const double dE_dxf = (E0 - E_min) * pow_d1(xf, pE);
@@ -544,7 +546,7 @@ inline std::vector<double> compute_det_sensitivity_gmg_3d(
 inline EvaluationResult3D evaluate_deterministic_gmg_3d(
     const std::vector<double>& xPhys,
     const FEMesh3D& mesh,
-    const ElementData3D& elem,
+    const ElementBank3D& elem,
     GeometricMultigridSolver3D& gmg,
     const MaterialConfig3D& mat,
     const NonlinearSolverConfig3D& solver_cfg,
@@ -592,7 +594,7 @@ inline EvaluationResult3D evaluate_robust_gmg_3d(
     double beta_proj,
     bool proj_active,
     const FEMesh3D& mesh,
-    const ElementData3D& elem,
+    const ElementBank3D& elem_bank,
     GeometricMultigridSolver3D& gmg,
     const MaterialConfig3D& mat,
     const UQConfig3D& uq_cfg,
@@ -611,7 +613,7 @@ inline EvaluationResult3D evaluate_robust_gmg_3d(
     EvaluationResult3D res;
     const auto* u_warm = cache.u.empty() ? nullptr : &cache.u;
     res.fea = solve_nonlinear_fea_gmg_3d(
-        mesh, elem, gmg, xPhys, uq_data.E0, mat, solver_cfg, pE, pEL, c_start, gmg_nr_tol, log_fn, u_warm
+        mesh, elem_bank, gmg, xPhys, uq_data.E0, mat, solver_cfg, pE, pEL, c_start, gmg_nr_tol, log_fn, u_warm
     );
     cache.u = res.fea.u;
     res.fea_time = res.fea.solve_time;
@@ -635,6 +637,7 @@ inline EvaluationResult3D evaluate_robust_gmg_3d(
         const auto& elems = gmg.fine_level().color_elems[col_c];
         parallel_for(elems.size(), [&](std::size_t idx) {
             const int e = elems[idx];
+            const auto& elem = elem_bank.at(e);
             auto d = compute_elem_scalar_derivs(e, xPhys[e], xopt[e], c_vec[e], uq_data.E0[e],
                                                 mat, pE, pEL, uq_data, proj_active, beta_proj);
             int dofs[24];
@@ -697,6 +700,7 @@ inline EvaluationResult3D evaluate_robust_gmg_3d(
         const auto& elems = gmg.fine_level().color_elems[col_c];
         parallel_for(elems.size(), [&](std::size_t idx) {
             const int e = elems[idx];
+            const auto& elem = elem_bank.at(e);
             auto d = compute_elem_scalar_derivs(e, xPhys[e], xopt[e], c_vec[e], uq_data.E0[e],
                                                 mat, pE, pEL, uq_data, proj_active, beta_proj);
             int dofs[24];
@@ -893,6 +897,7 @@ inline EvaluationResult3D evaluate_robust_gmg_3d(
         const auto& elems = gmg.fine_level().color_elems[col_c];
         parallel_for(elems.size(), [&](std::size_t idx) {
             const int e = elems[idx];
+            const auto& elem = elem_bank.at(e);
             auto d = compute_elem_scalar_derivs(e, xPhys[e], xopt[e], c_vec[e], uq_data.E0[e],
                                                 mat, pE, pEL, uq_data, proj_active, beta_proj);
             int dofs[24];
@@ -1125,6 +1130,7 @@ inline EvaluationResult3D evaluate_robust_gmg_3d(
         const auto& elems = gmg.fine_level().color_elems[col_c];
         parallel_for(elems.size(), [&](std::size_t idx) {
             const int e = elems[idx];
+            const auto& elem = elem_bank.at(e);
             auto d = compute_elem_scalar_derivs(e, xPhys[e], xopt[e], c_vec[e], uq_data.E0[e],
                                                 mat, pE, pEL, uq_data, proj_active, beta_proj);
             int dofs[24];
@@ -1241,7 +1247,7 @@ inline EvaluationResult3D evaluate_robust_gmg_3d(
     gmg.solve(rhs_lam0, cache.lambda0, gmg_uq_tol, 200, warm_l0);
 
     auto dR0_dxf = compute_det_sensitivity_gmg_3d(
-        u0, cache.lambda0, mesh, elem, xPhys, c_vec, uq_data.E0, mat, pE, pEL, eleF, eleP
+        u0, cache.lambda0, mesh, elem_bank, xPhys, c_vec, uq_data.E0, mat, pE, pEL, eleF, eleP
     );
     res.df0_dxPhys.resize(nele);
     for (int e = 0; e < nele; ++e) {

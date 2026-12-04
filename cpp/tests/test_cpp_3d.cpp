@@ -13,6 +13,7 @@
 #include "rto3d/mesh.hpp"
 #include "rto3d/mma.hpp"
 #include "rto3d/nonlinear_solver.hpp"
+#include "rto3d/optimizer.hpp"
 #include "rto3d/random_field.hpp"
 #include "rto3d/sparse_solver.hpp"
 #include "rto3d/uq_sensitivity.hpp"
@@ -224,11 +225,44 @@ static void test_symmetry_adjointness() {
     check(max_err < 1e-13, "Symmetry adjointness max err = " + std::to_string(max_err));
 }
 
+static void test_projection_after_continuation() {
+    std::cout << "4. Testing Heaviside projection_after_continuation & geometric UQ override...\n";
+    MaterialConfig3D mat;
+    mat.p_simp = 3.0;
+    mat.p_simpL = 6.0;
+
+    OptimizationConfig3D opt;
+    opt.continuation_enabled = true;
+    opt.pE_ini = 1.0; opt.del_pE = 1.0;
+    opt.pL_ini = 4.0; opt.del_pL = 1.0;
+    opt.lp_conti = 2;
+    opt.projection_enabled = true;
+    opt.projection_after_continuation = true;
+    opt.eta = 0.5;
+    opt.beta_ini = 1.0; opt.del_beta = 0.5; opt.lp_proj = 2; opt.beta_final = 2.0;
+
+    // Geo UQ OFF: continuation takes 3 levels * 2 = 6 iters; projection starts at iter 7 (idx 6)
+    auto s_off = build_projection_schedule_3d(opt, mat, /*geo_uq_active=*/false, 10);
+    bool ok_off = (!s_off.overridden_by_geo_uq) && (s_off.start_iter == 7);
+    for (int i = 0; i < 6; ++i) ok_off = ok_off && (s_off.active[i] == 0) && (s_off.beta[i] == 0.0);
+    ok_off = ok_off && (s_off.active[6] == 1) && (std::abs(s_off.beta[6] - 1.0) < 1e-12)
+                    && (std::abs(s_off.beta[8] - 1.5) < 1e-12);
+    check(ok_off, "Delayed projection activates at iter 7 with beta 1.0 -> 1.5 when geo UQ is OFF");
+
+    // Geo UQ ON: overridden so projection is active from iter 1
+    auto s_on = build_projection_schedule_3d(opt, mat, /*geo_uq_active=*/true, 10);
+    bool ok_on = s_on.overridden_by_geo_uq && (s_on.start_iter == 1)
+                 && (s_on.active[0] == 1) && (std::abs(s_on.beta[0] - 1.0) < 1e-12)
+                 && (std::abs(s_on.beta[4] - 2.0) < 1e-12);
+    check(ok_on, "Delayed projection automatically overridden to iter 1 when geo UQ is ON");
+}
+
 int main() {
     std::cout << "=== 3D C++17 Verification Suite (Threads=" << get_num_threads() << ") ===\n";
     test_constitutive_fd();
     test_det_and_robust_sensitivities_vs_fd();
     test_symmetry_adjointness();
+    test_projection_after_continuation();
     std::cout << "\nSummary: " << g_passed << " passed, " << g_failed << " failed.\n";
     return g_failed == 0 ? 0 : 1;
 }

@@ -78,6 +78,9 @@ OPT = OptimizationConfig3D(
     pL_ini=4.8,
     del_pL=0.1,
     projection_enabled=True,
+    # Choice option: set True to delay Heaviside projection until SIMP continuation completes
+    # (automatically forced False when geometric uncertainty is enabled, since eta models geo UQ).
+    projection_after_continuation=False and not (UQ.enabled and UQ.geometric.enabled),
     eta=0.5,
     beta_ini=1.0,
     del_beta=0.1,

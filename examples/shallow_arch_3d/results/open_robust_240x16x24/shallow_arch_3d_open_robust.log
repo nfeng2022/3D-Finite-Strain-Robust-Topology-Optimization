@@ -1,14 +1,14 @@
 ====================================================================================
 3D FINITE-STRAIN ROBUST TOPOLOGY OPTIMIZATION LOG (C++17)
 ====================================================================================
-Timestamp   : 2026-12-04 12:08:14
+Timestamp   : 2026-12-04 15:47:21
 Problem     : shallow_arch_3d_open_robust_240x16x24
 Log file    : examples/shallow_arch_3d/results/open_robust_240x16x24/shallow_arch_3d_open_robust.log
-Backend     : C++17 + Apple Accelerate SparseLDLT (12 threads)
+Backend     : C++17 + Apple Accelerate SparseLDLT (10 threads)
 ------------------------------------------------------------------------------------
 Mesh        : 3D H8 (240 x 16 x 24) | 92160 elems, 102425 nodes, 307275 DOFs (307173 free), CSC lower nnz=11756076
 Material    : E=200000, nu=0.3, E_min_ratio=1.0e-06, p_simp=4.00, p_simpL=7.00, LEI=ON (c0=0.06, dc=0.05, beta0=120.0)
-Optimization: volfrac=0.11, filter_r=0.55, symm=12, max_loop=160, mma_move=0.08, mma_c=1000, solid_elems=0
+Optimization: volfrac=0.11, filter_r=0.55, symm=12, max_loop=320, mma_move=0.08, mma_c=1000, solid_elems=0
 Projection  : enabled=ON, eta=0.500, after_conti=OFF (effective=OFF), lp=7, beta=1.00->5.00 (+0.25)
 Robust UQ   : ENABLED | alpha=2 | total_modes m=16 (load=3, mat=8, geo=5)
   Material  : mean=200000, var=4.9e+09, lc=(17.45, 2.5, 1.5), kl_thr=0.85
@@ -21,743 +21,1463 @@ OPT ITERATION    1 | pE=1.00 | pL=4.00 | beta=1.00 | c_start=0.060
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          6.745808e-03          2.983459e-01          7.419524e+00
           2          1.952430e-08          1.859446e-05          5.756472e-02
-          3          1.326848e-19          7.281900e-11          1.509881e-05
-    --> CONVERGED in 3 NR iters (Final Tol = 1.3268e-19)
+          3          1.330441e-19          7.270186e-11          1.509881e-05
+    --> CONVERGED in 3 NR iters (Final Tol = 1.3304e-19)
   [FEM Step   2 | Load Ratio = 0.62500 | dLambda = 0.37500 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          2.320969e-02          6.907889e-01          1.130244e+01
           2          2.494682e-07          1.018489e-04          1.353914e-01
-          3          2.297973e-17          8.650532e-11          8.418883e-05
-    --> CONVERGED in 3 NR iters (Final Tol = 2.2980e-17)
+          3          2.295446e-17          8.651283e-11          8.418883e-05
+    --> CONVERGED in 3 NR iters (Final Tol = 2.2954e-17)
   [FEM Step   3 | Load Ratio = 1.00000 | dLambda = 0.37500 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          2.452733e-02          7.222387e-01          1.157499e+01
           2          2.925155e-07          1.133129e-04          1.436224e-01
-          3          3.302289e-17          9.518815e-11          9.562472e-05
-    --> CONVERGED in 3 NR iters (Final Tol = 3.3023e-17)
-  [OPT Summary It    1] f0=33.6060 (E=20.6387, Std=6.4836) | vol=0.09820 | pE=1.00, pL=4.00, beta=1.00 | dx=1.000e+00 | df=1.000e+00 | c=0.060 (upd=0) | steps=3, NR=9 | max|u|=0.161 | t=35.23s (FEA=18.14s, UQ/Adj=16.61s)
+          3          3.303097e-17          9.513822e-11          9.562472e-05
+    --> CONVERGED in 3 NR iters (Final Tol = 3.3031e-17)
+  [OPT Summary It    1] f0=33.6060 (E=20.6387, Std=6.4836) | vol=0.09820 | pE=1.00, pL=4.00, beta=1.00 | dx=1.000e+00 | df=1.000e+00 | c=0.060 (upd=0) | steps=3, NR=9 | max|u|=0.161 | t=34.50s (FEA=17.84s, UQ/Adj=16.12s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION    2 | pE=1.00 | pL=4.00 | beta=1.00 | c_start=0.060
-  [OPT Summary It    2] f0=36.2470 (E=20.5633, Std=7.8418) | vol=0.10283 | pE=1.00, pL=4.00, beta=1.00 | dx=8.000e-02 | df=7.859e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.146 | t=23.28s (FEA=6.64s, UQ/Adj=16.01s)
+  [OPT Summary It    2] f0=36.2470 (E=20.5633, Std=7.8418) | vol=0.10283 | pE=1.00, pL=4.00, beta=1.00 | dx=8.000e-02 | df=7.859e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.146 | t=22.90s (FEA=6.53s, UQ/Adj=15.66s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION    3 | pE=1.00 | pL=4.00 | beta=1.00 | c_start=0.060
-  [OPT Summary It    3] f0=22.3027 (E=13.4125, Std=4.4451) | vol=0.10324 | pE=1.00, pL=4.00, beta=1.00 | dx=8.000e-02 | df=4.149e-01 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.103 | t=22.13s (FEA=6.83s, UQ/Adj=14.85s)
+  [OPT Summary It    3] f0=22.3027 (E=13.4125, Std=4.4451) | vol=0.10324 | pE=1.00, pL=4.00, beta=1.00 | dx=8.000e-02 | df=4.149e-01 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.103 | t=22.48s (FEA=6.73s, UQ/Adj=15.35s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION    4 | pE=1.00 | pL=4.00 | beta=1.00 | c_start=0.060
-  [OPT Summary It    4] f0=21.1170 (E=12.7070, Std=4.2050) | vol=0.10391 | pE=1.00, pL=4.00, beta=1.00 | dx=7.999e-02 | df=3.528e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.097 | t=23.47s (FEA=7.64s, UQ/Adj=15.40s)
+  [OPT Summary It    4] f0=21.1170 (E=12.7070, Std=4.2050) | vol=0.10391 | pE=1.00, pL=4.00, beta=1.00 | dx=7.999e-02 | df=3.528e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.097 | t=23.63s (FEA=7.63s, UQ/Adj=15.63s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION    5 | pE=1.00 | pL=4.00 | beta=1.00 | c_start=0.060
-  [OPT Summary It    5] f0=17.3022 (E=10.5410, Std=3.3806) | vol=0.10504 | pE=1.00, pL=4.00, beta=1.00 | dx=7.999e-02 | df=1.135e-01 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.082 | t=23.03s (FEA=7.55s, UQ/Adj=15.11s)
+  [OPT Summary It    5] f0=17.3022 (E=10.5410, Std=3.3806) | vol=0.10504 | pE=1.00, pL=4.00, beta=1.00 | dx=7.999e-02 | df=1.135e-01 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.082 | t=23.21s (FEA=7.51s, UQ/Adj=15.35s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION    6 | pE=1.15 | pL=4.15 | beta=1.00 | c_start=0.060
-  [OPT Summary It    6] f0=19.9330 (E=12.2200, Std=3.8565) | vol=0.10779 | pE=1.15, pL=4.15, beta=1.00 | dx=7.998e-02 | df=7.828e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.095 | t=22.72s (FEA=7.23s, UQ/Adj=15.08s)
+  [OPT Summary It    6] f0=19.9330 (E=12.2200, Std=3.8565) | vol=0.10779 | pE=1.15, pL=4.15, beta=1.00 | dx=7.998e-02 | df=7.828e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.095 | t=22.63s (FEA=7.24s, UQ/Adj=15.03s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION    7 | pE=1.15 | pL=4.15 | beta=1.00 | c_start=0.060
-  [OPT Summary It    7] f0=18.7381 (E=11.4707, Std=3.6337) | vol=0.10865 | pE=1.15, pL=4.15, beta=1.00 | dx=7.998e-02 | df=3.556e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.090 | t=21.40s (FEA=5.54s, UQ/Adj=15.35s)
+  [OPT Summary It    7] f0=18.7381 (E=11.4707, Std=3.6337) | vol=0.10865 | pE=1.15, pL=4.15, beta=1.00 | dx=7.998e-02 | df=3.556e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.090 | t=21.42s (FEA=5.77s, UQ/Adj=15.23s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION    8 | pE=1.15 | pL=4.15 | beta=1.25 | c_start=0.060
-  [OPT Summary It    8] f0=19.2104 (E=11.8070, Std=3.7017) | vol=0.10517 | pE=1.15, pL=4.15, beta=1.25 | dx=7.998e-02 | df=1.406e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.092 | t=21.50s (FEA=5.70s, UQ/Adj=15.50s)
+  [OPT Summary It    8] f0=19.2104 (E=11.8070, Std=3.7017) | vol=0.10517 | pE=1.15, pL=4.15, beta=1.25 | dx=7.998e-02 | df=1.406e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.092 | t=21.56s (FEA=5.69s, UQ/Adj=15.48s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION    9 | pE=1.15 | pL=4.15 | beta=1.25 | c_start=0.060
-  [OPT Summary It    9] f0=17.7767 (E=10.9222, Std=3.4273) | vol=0.10925 | pE=1.15, pL=4.15, beta=1.25 | dx=7.997e-02 | df=4.266e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.086 | t=22.20s (FEA=5.90s, UQ/Adj=15.87s)
+  [OPT Summary It    9] f0=17.7767 (E=10.9222, Std=3.4273) | vol=0.10925 | pE=1.15, pL=4.15, beta=1.25 | dx=7.997e-02 | df=4.266e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.086 | t=21.15s (FEA=5.88s, UQ/Adj=15.03s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   10 | pE=1.15 | pL=4.15 | beta=1.25 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          7.551808e-06          1.638119e-02          2.996935e-01
-          2          3.840039e-14          2.429981e-08          2.316295e-04
-    --> CONVERGED in 2 NR iters (Final Tol = 3.8400e-14)
-  [OPT Summary It   10] f0=17.3130 (E=10.6909, Std=3.3111) | vol=0.10958 | pE=1.15, pL=4.15, beta=1.25 | dx=7.996e-02 | df=1.380e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.084 | t=22.05s (FEA=5.96s, UQ/Adj=15.66s)
+          2          3.840102e-14          2.430056e-08          2.316295e-04
+    --> CONVERGED in 2 NR iters (Final Tol = 3.8401e-14)
+  [OPT Summary It   10] f0=17.3130 (E=10.6909, Std=3.3111) | vol=0.10958 | pE=1.15, pL=4.15, beta=1.25 | dx=7.996e-02 | df=1.380e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.084 | t=20.35s (FEA=5.59s, UQ/Adj=14.44s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   11 | pE=1.30 | pL=4.30 | beta=1.25 | c_start=0.060
-  [OPT Summary It   11] f0=20.9054 (E=12.9284, Std=3.9885) | vol=0.10968 | pE=1.30, pL=4.30, beta=1.25 | dx=7.995e-02 | df=1.069e-01 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.102 | t=22.08s (FEA=7.51s, UQ/Adj=14.33s)
+  [OPT Summary It   11] f0=20.9054 (E=12.9284, Std=3.9885) | vol=0.10968 | pE=1.30, pL=4.30, beta=1.25 | dx=7.995e-02 | df=1.069e-01 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.102 | t=23.26s (FEA=7.12s, UQ/Adj=15.70s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   12 | pE=1.30 | pL=4.30 | beta=1.25 | c_start=0.060
-  [OPT Summary It   12] f0=20.4049 (E=12.6634, Std=3.8707) | vol=0.10962 | pE=1.30, pL=4.30, beta=1.25 | dx=7.996e-02 | df=1.489e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.101 | t=19.68s (FEA=5.12s, UQ/Adj=14.46s)
+  [OPT Summary It   12] f0=20.4049 (E=12.6634, Std=3.8707) | vol=0.10962 | pE=1.30, pL=4.30, beta=1.25 | dx=7.996e-02 | df=1.489e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.101 | t=21.25s (FEA=5.92s, UQ/Adj=15.11s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   13 | pE=1.30 | pL=4.30 | beta=1.25 | c_start=0.060
-  [OPT Summary It   13] f0=20.0730 (E=12.4810, Std=3.7960) | vol=0.10972 | pE=1.30, pL=4.30, beta=1.25 | dx=7.954e-02 | df=9.875e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.099 | t=20.54s (FEA=5.20s, UQ/Adj=15.06s)
+  [OPT Summary It   13] f0=20.0730 (E=12.4810, Std=3.7960) | vol=0.10972 | pE=1.30, pL=4.30, beta=1.25 | dx=7.954e-02 | df=9.875e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.099 | t=21.36s (FEA=5.65s, UQ/Adj=15.42s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   14 | pE=1.30 | pL=4.30 | beta=1.25 | c_start=0.060
-  [OPT Summary It   14] f0=19.8530 (E=12.3605, Std=3.7463) | vol=0.10978 | pE=1.30, pL=4.30, beta=1.25 | dx=7.963e-02 | df=6.547e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.098 | t=20.66s (FEA=5.65s, UQ/Adj=14.79s)
+  [OPT Summary It   14] f0=19.8530 (E=12.3605, Std=3.7463) | vol=0.10978 | pE=1.30, pL=4.30, beta=1.25 | dx=7.963e-02 | df=6.547e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.098 | t=20.34s (FEA=5.52s, UQ/Adj=14.56s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   15 | pE=1.30 | pL=4.30 | beta=1.50 | c_start=0.060
-  [OPT Summary It   15] f0=21.5327 (E=13.2241, Std=4.1543) | vol=0.10556 | pE=1.30, pL=4.30, beta=1.50 | dx=7.944e-02 | df=4.998e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.103 | t=19.91s (FEA=5.49s, UQ/Adj=14.13s)
+  [OPT Summary It   15] f0=21.5327 (E=13.2241, Std=4.1543) | vol=0.10556 | pE=1.30, pL=4.30, beta=1.50 | dx=7.944e-02 | df=4.998e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.103 | t=20.63s (FEA=5.50s, UQ/Adj=14.70s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   16 | pE=1.45 | pL=4.45 | beta=1.50 | c_start=0.060
-  [OPT Summary It   16] f0=24.5215 (E=14.9992, Std=4.7611) | vol=0.10950 | pE=1.45, pL=4.45, beta=1.50 | dx=7.980e-02 | df=8.893e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.117 | t=21.72s (FEA=7.13s, UQ/Adj=14.18s)
+  [OPT Summary It   16] f0=24.5215 (E=14.9992, Std=4.7611) | vol=0.10950 | pE=1.45, pL=4.45, beta=1.50 | dx=7.980e-02 | df=8.893e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.117 | t=22.11s (FEA=6.85s, UQ/Adj=14.98s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   17 | pE=1.45 | pL=4.45 | beta=1.50 | c_start=0.060
-  [OPT Summary It   17] f0=24.0341 (E=14.7520, Std=4.6411) | vol=0.10965 | pE=1.45, pL=4.45, beta=1.50 | dx=7.963e-02 | df=1.450e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.115 | t=21.40s (FEA=5.64s, UQ/Adj=15.41s)
+  [OPT Summary It   17] f0=24.0341 (E=14.7520, Std=4.6411) | vol=0.10965 | pE=1.45, pL=4.45, beta=1.50 | dx=7.963e-02 | df=1.450e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.115 | t=21.08s (FEA=5.31s, UQ/Adj=15.33s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   18 | pE=1.45 | pL=4.45 | beta=1.50 | c_start=0.060
-  [OPT Summary It   18] f0=23.6836 (E=14.5505, Std=4.5665) | vol=0.10974 | pE=1.45, pL=4.45, beta=1.50 | dx=7.974e-02 | df=1.043e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.114 | t=22.69s (FEA=7.58s, UQ/Adj=14.78s)
+  [OPT Summary It   18] f0=23.6836 (E=14.5505, Std=4.5665) | vol=0.10974 | pE=1.45, pL=4.45, beta=1.50 | dx=7.974e-02 | df=1.043e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.114 | t=23.52s (FEA=7.67s, UQ/Adj=15.65s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   19 | pE=1.45 | pL=4.45 | beta=1.50 | c_start=0.060
-  [OPT Summary It   19] f0=23.3808 (E=14.3940, Std=4.4934) | vol=0.10978 | pE=1.45, pL=4.45, beta=1.50 | dx=7.949e-02 | df=9.012e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.113 | t=21.20s (FEA=6.19s, UQ/Adj=14.67s)
+  [OPT Summary It   19] f0=23.3808 (E=14.3940, Std=4.4934) | vol=0.10978 | pE=1.45, pL=4.45, beta=1.50 | dx=7.949e-02 | df=9.012e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.113 | t=22.21s (FEA=6.21s, UQ/Adj=15.70s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   20 | pE=1.45 | pL=4.45 | beta=1.50 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          4.692938e-07          5.919560e-03          2.489316e-01
-          2          5.432991e-16          4.410544e-09          7.657073e-05
-    --> CONVERGED in 2 NR iters (Final Tol = 5.4330e-16)
-  [OPT Summary It   20] f0=23.1058 (E=14.2356, Std=4.4351) | vol=0.10980 | pE=1.45, pL=4.45, beta=1.50 | dx=7.932e-02 | df=8.182e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.112 | t=20.26s (FEA=5.85s, UQ/Adj=14.19s)
+          2          5.434797e-16          4.410812e-09          7.657073e-05
+    --> CONVERGED in 2 NR iters (Final Tol = 5.4348e-16)
+  [OPT Summary It   20] f0=23.1058 (E=14.2356, Std=4.4351) | vol=0.10980 | pE=1.45, pL=4.45, beta=1.50 | dx=7.932e-02 | df=8.182e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.112 | t=21.50s (FEA=5.85s, UQ/Adj=15.33s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   21 | pE=1.60 | pL=4.60 | beta=1.50 | c_start=0.060
-  [OPT Summary It   21] f0=27.2352 (E=16.6697, Std=5.2827) | vol=0.10981 | pE=1.60, pL=4.60, beta=1.50 | dx=7.904e-02 | df=1.229e-01 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.130 | t=22.78s (FEA=7.37s, UQ/Adj=15.03s)
+  [OPT Summary It   21] f0=27.2352 (E=16.6697, Std=5.2827) | vol=0.10981 | pE=1.60, pL=4.60, beta=1.50 | dx=7.904e-02 | df=1.229e-01 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.130 | t=22.41s (FEA=7.22s, UQ/Adj=14.82s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   22 | pE=1.60 | pL=4.60 | beta=1.75 | c_start=0.060
-  [OPT Summary It   22] f0=29.5798 (E=17.7182, Std=5.9308) | vol=0.10556 | pE=1.60, pL=4.60, beta=1.75 | dx=7.948e-02 | df=6.977e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=21.26s (FEA=6.09s, UQ/Adj=14.87s)
+  [OPT Summary It   22] f0=29.5798 (E=17.7182, Std=5.9308) | vol=0.10556 | pE=1.60, pL=4.60, beta=1.75 | dx=7.948e-02 | df=6.977e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=21.95s (FEA=6.18s, UQ/Adj=15.51s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   23 | pE=1.60 | pL=4.60 | beta=1.75 | c_start=0.060
-  [OPT Summary It   23] f0=26.9417 (E=16.2292, Std=5.3563) | vol=0.10939 | pE=1.60, pL=4.60, beta=1.75 | dx=7.979e-02 | df=7.850e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.124 | t=23.08s (FEA=7.34s, UQ/Adj=15.41s)
+  [OPT Summary It   23] f0=26.9417 (E=16.2292, Std=5.3563) | vol=0.10939 | pE=1.60, pL=4.60, beta=1.75 | dx=7.979e-02 | df=7.850e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.124 | t=23.25s (FEA=7.20s, UQ/Adj=15.66s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   24 | pE=1.60 | pL=4.60 | beta=1.75 | c_start=0.060
-  [OPT Summary It   24] f0=26.0392 (E=15.7536, Std=5.1428) | vol=0.10953 | pE=1.60, pL=4.60, beta=1.75 | dx=7.972e-02 | df=2.686e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.121 | t=21.64s (FEA=5.47s, UQ/Adj=15.91s)
+  [OPT Summary It   24] f0=26.0392 (E=15.7536, Std=5.1428) | vol=0.10953 | pE=1.60, pL=4.60, beta=1.75 | dx=7.972e-02 | df=2.686e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.121 | t=23.23s (FEA=6.05s, UQ/Adj=16.71s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   25 | pE=1.60 | pL=4.60 | beta=1.75 | c_start=0.060
-  [OPT Summary It   25] f0=25.2287 (E=15.2586, Std=4.9851) | vol=0.10952 | pE=1.60, pL=4.60, beta=1.75 | dx=7.973e-02 | df=2.412e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.117 | t=22.35s (FEA=5.96s, UQ/Adj=15.96s)
+  [OPT Summary It   25] f0=25.2287 (E=15.2586, Std=4.9851) | vol=0.10952 | pE=1.60, pL=4.60, beta=1.75 | dx=7.973e-02 | df=2.412e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.117 | t=22.71s (FEA=5.90s, UQ/Adj=16.42s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   26 | pE=1.75 | pL=4.75 | beta=1.75 | c_start=0.060
-  [OPT Summary It   26] f0=28.0981 (E=16.8902, Std=5.6040) | vol=0.10955 | pE=1.75, pL=4.75, beta=1.75 | dx=7.970e-02 | df=8.538e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.128 | t=23.55s (FEA=7.84s, UQ/Adj=15.32s)
+  [OPT Summary It   26] f0=28.0981 (E=16.8902, Std=5.6040) | vol=0.10955 | pE=1.75, pL=4.75, beta=1.75 | dx=7.970e-02 | df=8.538e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.128 | t=23.81s (FEA=7.69s, UQ/Adj=15.79s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   27 | pE=1.75 | pL=4.75 | beta=1.75 | c_start=0.060
-  [OPT Summary It   27] f0=27.1246 (E=16.3324, Std=5.3961) | vol=0.10950 | pE=1.75, pL=4.75, beta=1.75 | dx=7.984e-02 | df=2.897e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.124 | t=21.42s (FEA=5.79s, UQ/Adj=15.31s)
+  [OPT Summary It   27] f0=27.1246 (E=16.3324, Std=5.3961) | vol=0.10950 | pE=1.75, pL=4.75, beta=1.75 | dx=7.984e-02 | df=2.897e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.124 | t=20.13s (FEA=5.43s, UQ/Adj=14.51s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   28 | pE=1.75 | pL=4.75 | beta=1.75 | c_start=0.060
-  [OPT Summary It   28] f0=26.2926 (E=15.8771, Std=5.2078) | vol=0.10954 | pE=1.75, pL=4.75, beta=1.75 | dx=7.979e-02 | df=2.475e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.121 | t=21.20s (FEA=6.00s, UQ/Adj=14.75s)
+  [OPT Summary It   28] f0=26.2926 (E=15.8771, Std=5.2078) | vol=0.10954 | pE=1.75, pL=4.75, beta=1.75 | dx=7.979e-02 | df=2.475e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.121 | t=20.82s (FEA=5.27s, UQ/Adj=15.40s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   29 | pE=1.75 | pL=4.75 | beta=2.00 | c_start=0.060
-  [OPT Summary It   29] f0=27.1920 (E=16.1768, Std=5.5076) | vol=0.10660 | pE=1.75, pL=4.75, beta=2.00 | dx=7.971e-02 | df=2.676e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.120 | t=21.47s (FEA=5.70s, UQ/Adj=15.40s)
+  [OPT Summary It   29] f0=27.1920 (E=16.1768, Std=5.5076) | vol=0.10660 | pE=1.75, pL=4.75, beta=2.00 | dx=7.971e-02 | df=2.676e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.120 | t=21.08s (FEA=5.62s, UQ/Adj=15.08s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   30 | pE=1.75 | pL=4.75 | beta=2.00 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          6.221989e-05          8.300154e-02          1.241901e+00
-          2          6.226325e-12          4.948791e-07          2.841075e-03
-          3          8.578619e-24          1.259328e-10          9.533647e-08
-    --> CONVERGED in 3 NR iters (Final Tol = 8.5786e-24)
-  [OPT Summary It   30] f0=25.3723 (E=15.2326, Std=5.0698) | vol=0.10950 | pE=1.75, pL=4.75, beta=2.00 | dx=7.971e-02 | df=5.415e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.114 | t=22.94s (FEA=7.46s, UQ/Adj=15.01s)
+          2          6.226327e-12          4.948816e-07          2.841075e-03
+          3          3.477767e-23          1.266078e-10          9.533646e-08
+    --> CONVERGED in 3 NR iters (Final Tol = 3.4778e-23)
+  [OPT Summary It   30] f0=25.3723 (E=15.2326, Std=5.0698) | vol=0.10950 | pE=1.75, pL=4.75, beta=2.00 | dx=7.971e-02 | df=5.415e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.114 | t=22.36s (FEA=7.04s, UQ/Adj=15.06s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   31 | pE=1.90 | pL=4.90 | beta=2.00 | c_start=0.060
-  [OPT Summary It   31] f0=27.7369 (E=16.4249, Std=5.6560) | vol=0.10964 | pE=1.90, pL=4.90, beta=2.00 | dx=7.955e-02 | df=7.036e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.121 | t=24.20s (FEA=7.54s, UQ/Adj=16.13s)
+  [OPT Summary It   31] f0=27.7369 (E=16.4249, Std=5.6560) | vol=0.10964 | pE=1.90, pL=4.90, beta=2.00 | dx=7.955e-02 | df=7.036e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.121 | t=22.47s (FEA=7.16s, UQ/Adj=15.07s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   32 | pE=1.90 | pL=4.90 | beta=2.00 | c_start=0.060
-  [OPT Summary It   32] f0=27.1519 (E=16.2440, Std=5.4540) | vol=0.10966 | pE=1.90, pL=4.90, beta=2.00 | dx=7.950e-02 | df=1.741e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.121 | t=22.40s (FEA=7.61s, UQ/Adj=14.45s)
+  [OPT Summary It   32] f0=27.1519 (E=16.2440, Std=5.4540) | vol=0.10966 | pE=1.90, pL=4.90, beta=2.00 | dx=7.950e-02 | df=1.741e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.121 | t=21.97s (FEA=7.10s, UQ/Adj=14.72s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   33 | pE=1.90 | pL=4.90 | beta=2.00 | c_start=0.060
-  [OPT Summary It   33] f0=26.6864 (E=15.9407, Std=5.3728) | vol=0.10974 | pE=1.90, pL=4.90, beta=2.00 | dx=7.955e-02 | df=1.385e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.118 | t=21.74s (FEA=5.62s, UQ/Adj=15.80s)
+  [OPT Summary It   33] f0=26.6864 (E=15.9407, Std=5.3728) | vol=0.10974 | pE=1.90, pL=4.90, beta=2.00 | dx=7.955e-02 | df=1.385e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.118 | t=19.86s (FEA=5.08s, UQ/Adj=14.64s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   34 | pE=1.90 | pL=4.90 | beta=2.00 | c_start=0.060
-  [OPT Summary It   34] f0=26.3249 (E=15.7954, Std=5.2648) | vol=0.10980 | pE=1.90, pL=4.90, beta=2.00 | dx=7.957e-02 | df=1.076e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.118 | t=20.83s (FEA=5.82s, UQ/Adj=14.64s)
+  [OPT Summary It   34] f0=26.3249 (E=15.7954, Std=5.2648) | vol=0.10980 | pE=1.90, pL=4.90, beta=2.00 | dx=7.957e-02 | df=1.076e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.118 | t=20.12s (FEA=5.27s, UQ/Adj=14.65s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   35 | pE=1.90 | pL=4.90 | beta=2.00 | c_start=0.060
-  [OPT Summary It   35] f0=26.0289 (E=15.6205, Std=5.2042) | vol=0.10983 | pE=1.90, pL=4.90, beta=2.00 | dx=7.947e-02 | df=8.809e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.117 | t=20.26s (FEA=5.49s, UQ/Adj=14.44s)
+  [OPT Summary It   35] f0=26.0289 (E=15.6205, Std=5.2042) | vol=0.10983 | pE=1.90, pL=4.90, beta=2.00 | dx=7.947e-02 | df=8.809e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.117 | t=20.84s (FEA=5.49s, UQ/Adj=15.09s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   36 | pE=2.05 | pL=5.05 | beta=2.25 | c_start=0.060
-  [OPT Summary It   36] f0=29.9446 (E=17.4959, Std=6.2243) | vol=0.10746 | pE=2.05, pL=5.05, beta=2.25 | dx=7.951e-02 | df=1.165e-01 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.125 | t=22.89s (FEA=7.37s, UQ/Adj=15.13s)
+  [OPT Summary It   36] f0=29.9446 (E=17.4959, Std=6.2243) | vol=0.10746 | pE=2.05, pL=5.05, beta=2.25 | dx=7.951e-02 | df=1.165e-01 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.125 | t=22.62s (FEA=7.35s, UQ/Adj=14.95s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   37 | pE=2.05 | pL=5.05 | beta=2.25 | c_start=0.060
-  [OPT Summary It   37] f0=28.3648 (E=16.8038, Std=5.7805) | vol=0.10976 | pE=2.05, pL=5.05, beta=2.25 | dx=7.980e-02 | df=4.701e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.123 | t=22.72s (FEA=7.19s, UQ/Adj=15.07s)
+  [OPT Summary It   37] f0=28.3648 (E=16.8038, Std=5.7805) | vol=0.10976 | pE=2.05, pL=5.05, beta=2.25 | dx=7.980e-02 | df=4.701e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.123 | t=23.05s (FEA=7.23s, UQ/Adj=15.50s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   38 | pE=2.05 | pL=5.05 | beta=2.25 | c_start=0.060
-  [OPT Summary It   38] f0=28.0256 (E=16.6018, Std=5.7119) | vol=0.10984 | pE=2.05, pL=5.05, beta=2.25 | dx=7.963e-02 | df=1.009e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.121 | t=20.17s (FEA=5.52s, UQ/Adj=14.14s)
+  [OPT Summary It   38] f0=28.0256 (E=16.6018, Std=5.7119) | vol=0.10984 | pE=2.05, pL=5.05, beta=2.25 | dx=7.963e-02 | df=1.009e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.121 | t=20.92s (FEA=5.67s, UQ/Adj=14.85s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   39 | pE=2.05 | pL=5.05 | beta=2.25 | c_start=0.060
-  [OPT Summary It   39] f0=27.7642 (E=16.4916, Std=5.6363) | vol=0.10987 | pE=2.05, pL=5.05, beta=2.25 | dx=7.960e-02 | df=7.777e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.121 | t=20.59s (FEA=5.28s, UQ/Adj=15.04s)
+  [OPT Summary It   39] f0=27.7642 (E=16.4916, Std=5.6363) | vol=0.10987 | pE=2.05, pL=5.05, beta=2.25 | dx=7.960e-02 | df=7.777e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.121 | t=20.44s (FEA=5.49s, UQ/Adj=14.71s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   40 | pE=2.05 | pL=5.05 | beta=2.25 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          3.384970e-07          3.474305e-03          1.167880e-01
-          2          3.725775e-16          2.233356e-09          2.963715e-05
-    --> CONVERGED in 2 NR iters (Final Tol = 3.7258e-16)
-  [OPT Summary It   40] f0=27.5363 (E=16.3766, Std=5.5799) | vol=0.10989 | pE=2.05, pL=5.05, beta=2.25 | dx=7.947e-02 | df=6.783e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.120 | t=21.20s (FEA=5.76s, UQ/Adj=15.10s)
+          2          3.728692e-16          2.237409e-09          2.963715e-05
+    --> CONVERGED in 2 NR iters (Final Tol = 3.7287e-16)
+  [OPT Summary It   40] f0=27.5363 (E=16.3766, Std=5.5799) | vol=0.10989 | pE=2.05, pL=5.05, beta=2.25 | dx=7.947e-02 | df=6.783e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.120 | t=20.91s (FEA=5.46s, UQ/Adj=15.12s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   41 | pE=2.20 | pL=5.20 | beta=2.25 | c_start=0.060
-  [OPT Summary It   41] f0=29.8949 (E=17.5745, Std=6.1602) | vol=0.10990 | pE=2.20, pL=5.20, beta=2.25 | dx=7.968e-02 | df=7.018e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.126 | t=22.92s (FEA=7.36s, UQ/Adj=15.16s)
+  [OPT Summary It   41] f0=29.8949 (E=17.5745, Std=6.1602) | vol=0.10990 | pE=2.20, pL=5.20, beta=2.25 | dx=7.968e-02 | df=7.018e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.126 | t=22.49s (FEA=7.22s, UQ/Adj=14.95s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   42 | pE=2.20 | pL=5.20 | beta=2.25 | c_start=0.060
-  [OPT Summary It   42] f0=29.5941 (E=17.5306, Std=6.0318) | vol=0.10988 | pE=2.20, pL=5.20, beta=2.25 | dx=7.961e-02 | df=8.950e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.127 | t=20.40s (FEA=5.64s, UQ/Adj=14.40s)
+  [OPT Summary It   42] f0=29.5941 (E=17.5306, Std=6.0318) | vol=0.10988 | pE=2.20, pL=5.20, beta=2.25 | dx=7.961e-02 | df=8.950e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.127 | t=20.43s (FEA=5.48s, UQ/Adj=14.83s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   43 | pE=2.20 | pL=5.20 | beta=2.50 | c_start=0.060
-  [OPT Summary It   43] f0=30.4071 (E=17.7798, Std=6.3136) | vol=0.10779 | pE=2.20, pL=5.20, beta=2.50 | dx=7.962e-02 | df=2.419e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.126 | t=21.92s (FEA=5.70s, UQ/Adj=15.84s)
+  [OPT Summary It   43] f0=30.4071 (E=17.7798, Std=6.3136) | vol=0.10779 | pE=2.20, pL=5.20, beta=2.50 | dx=7.962e-02 | df=2.419e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.126 | t=20.77s (FEA=5.14s, UQ/Adj=15.31s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   44 | pE=2.20 | pL=5.20 | beta=2.50 | c_start=0.060
-  [OPT Summary It   44] f0=29.0556 (E=17.1695, Std=5.9431) | vol=0.10984 | pE=2.20, pL=5.20, beta=2.50 | dx=7.977e-02 | df=4.021e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.124 | t=23.03s (FEA=7.56s, UQ/Adj=15.09s)
+  [OPT Summary It   44] f0=29.0556 (E=17.1695, Std=5.9431) | vol=0.10984 | pE=2.20, pL=5.20, beta=2.50 | dx=7.977e-02 | df=4.021e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.124 | t=21.50s (FEA=6.66s, UQ/Adj=14.67s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   45 | pE=2.20 | pL=5.20 | beta=2.50 | c_start=0.060
-  [OPT Summary It   45] f0=28.7903 (E=17.0021, Std=5.8941) | vol=0.10988 | pE=2.20, pL=5.20, beta=2.50 | dx=7.975e-02 | df=7.895e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.123 | t=22.41s (FEA=6.33s, UQ/Adj=15.61s)
+  [OPT Summary It   45] f0=28.7903 (E=17.0021, Std=5.8941) | vol=0.10988 | pE=2.20, pL=5.20, beta=2.50 | dx=7.975e-02 | df=7.895e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.123 | t=20.38s (FEA=5.09s, UQ/Adj=15.03s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   46 | pE=2.35 | pL=5.35 | beta=2.50 | c_start=0.060
-  [OPT Summary It   46] f0=30.9725 (E=18.1043, Std=6.4341) | vol=0.10991 | pE=2.35, pL=5.35, beta=2.50 | dx=7.960e-02 | df=6.493e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.128 | t=21.52s (FEA=5.73s, UQ/Adj=15.39s)
+  [OPT Summary It   46] f0=30.9725 (E=18.1043, Std=6.4341) | vol=0.10991 | pE=2.35, pL=5.35, beta=2.50 | dx=7.960e-02 | df=6.493e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.128 | t=19.59s (FEA=5.08s, UQ/Adj=14.38s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   47 | pE=2.35 | pL=5.35 | beta=2.50 | c_start=0.060
-  [OPT Summary It   47] f0=30.7183 (E=18.0470, Std=6.3357) | vol=0.10991 | pE=2.35, pL=5.35, beta=2.50 | dx=7.966e-02 | df=7.562e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.129 | t=21.22s (FEA=6.06s, UQ/Adj=14.82s)
+  [OPT Summary It   47] f0=30.7183 (E=18.0470, Std=6.3357) | vol=0.10991 | pE=2.35, pL=5.35, beta=2.50 | dx=7.966e-02 | df=7.562e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.129 | t=19.05s (FEA=5.06s, UQ/Adj=13.82s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   48 | pE=2.35 | pL=5.35 | beta=2.50 | c_start=0.060
-  [OPT Summary It   48] f0=30.5082 (E=17.9512, Std=6.2785) | vol=0.10992 | pE=2.35, pL=5.35, beta=2.50 | dx=7.969e-02 | df=6.251e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.128 | t=21.39s (FEA=5.83s, UQ/Adj=15.24s)
+  [OPT Summary It   48] f0=30.5082 (E=17.9512, Std=6.2785) | vol=0.10992 | pE=2.35, pL=5.35, beta=2.50 | dx=7.969e-02 | df=6.251e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.128 | t=19.61s (FEA=4.99s, UQ/Adj=14.41s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   49 | pE=2.35 | pL=5.35 | beta=2.50 | c_start=0.060
-  [OPT Summary It   49] f0=30.3112 (E=17.8637, Std=6.2238) | vol=0.10992 | pE=2.35, pL=5.35, beta=2.50 | dx=7.980e-02 | df=5.862e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.128 | t=22.20s (FEA=5.89s, UQ/Adj=15.96s)
+  [OPT Summary It   49] f0=30.3112 (E=17.8637, Std=6.2238) | vol=0.10992 | pE=2.35, pL=5.35, beta=2.50 | dx=7.980e-02 | df=5.862e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.128 | t=20.15s (FEA=5.13s, UQ/Adj=14.85s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   50 | pE=2.35 | pL=5.35 | beta=2.75 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          2.881740e-06          4.816969e-02          2.940563e-01
-          2          9.750311e-14          2.678125e-08          3.867300e-04
-    --> CONVERGED in 2 NR iters (Final Tol = 9.7503e-14)
-  [OPT Summary It   50] f0=31.0167 (E=18.0822, Std=6.4673) | vol=0.10812 | pE=2.35, pL=5.35, beta=2.75 | dx=7.963e-02 | df=2.099e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.127 | t=21.67s (FEA=5.92s, UQ/Adj=15.31s)
+          2          9.749992e-14          2.678068e-08          3.867300e-04
+    --> CONVERGED in 2 NR iters (Final Tol = 9.7500e-14)
+  [OPT Summary It   50] f0=31.0167 (E=18.0822, Std=6.4673) | vol=0.10812 | pE=2.35, pL=5.35, beta=2.75 | dx=7.963e-02 | df=2.099e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.127 | t=21.52s (FEA=5.14s, UQ/Adj=16.05s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   51 | pE=2.50 | pL=5.50 | beta=2.75 | c_start=0.060
-  [OPT Summary It   51] f0=32.1883 (E=18.7063, Std=6.7410) | vol=0.10992 | pE=2.50, pL=5.50, beta=2.75 | dx=7.969e-02 | df=3.486e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.68s (FEA=5.89s, UQ/Adj=14.47s)
+  [OPT Summary It   51] f0=32.1883 (E=18.7063, Std=6.7410) | vol=0.10992 | pE=2.50, pL=5.50, beta=2.75 | dx=7.969e-02 | df=3.486e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=22.76s (FEA=6.20s, UQ/Adj=16.27s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   52 | pE=2.50 | pL=5.50 | beta=2.75 | c_start=0.060
-  [OPT Summary It   52] f0=31.9853 (E=18.6396, Std=6.6729) | vol=0.10994 | pE=2.50, pL=5.50, beta=2.75 | dx=7.973e-02 | df=6.042e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=21.49s (FEA=5.81s, UQ/Adj=15.27s)
+  [OPT Summary It   52] f0=31.9853 (E=18.6396, Std=6.6729) | vol=0.10994 | pE=2.50, pL=5.50, beta=2.75 | dx=7.973e-02 | df=6.042e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=21.94s (FEA=6.07s, UQ/Adj=15.43s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   53 | pE=2.50 | pL=5.50 | beta=2.75 | c_start=0.060
-  [OPT Summary It   53] f0=31.8416 (E=18.5783, Std=6.6317) | vol=0.10995 | pE=2.50, pL=5.50, beta=2.75 | dx=7.970e-02 | df=4.275e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.54s (FEA=6.00s, UQ/Adj=14.97s)
+  [OPT Summary It   53] f0=31.8416 (E=18.5783, Std=6.6317) | vol=0.10995 | pE=2.50, pL=5.50, beta=2.75 | dx=7.970e-02 | df=4.275e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.82s (FEA=5.75s, UQ/Adj=15.61s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   54 | pE=2.50 | pL=5.50 | beta=2.75 | c_start=0.060
-  [OPT Summary It   54] f0=31.7288 (E=18.5333, Std=6.5977) | vol=0.10996 | pE=2.50, pL=5.50, beta=2.75 | dx=7.963e-02 | df=3.358e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.76s (FEA=5.83s, UQ/Adj=15.55s)
+  [OPT Summary It   54] f0=31.7288 (E=18.5333, Std=6.5977) | vol=0.10996 | pE=2.50, pL=5.50, beta=2.75 | dx=7.963e-02 | df=3.358e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.39s (FEA=5.79s, UQ/Adj=15.24s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   55 | pE=2.50 | pL=5.50 | beta=2.75 | c_start=0.060
-  [OPT Summary It   55] f0=31.6299 (E=18.4925, Std=6.5687) | vol=0.10996 | pE=2.50, pL=5.50, beta=2.75 | dx=7.952e-02 | df=2.941e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.57s (FEA=6.20s, UQ/Adj=14.98s)
+  [OPT Summary It   55] f0=31.6299 (E=18.4925, Std=6.5687) | vol=0.10996 | pE=2.50, pL=5.50, beta=2.75 | dx=7.952e-02 | df=2.941e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=22.64s (FEA=5.88s, UQ/Adj=16.19s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   56 | pE=2.65 | pL=5.65 | beta=2.75 | c_start=0.060
-  [OPT Summary It   56] f0=33.9140 (E=19.6282, Std=7.1429) | vol=0.10997 | pE=2.65, pL=5.65, beta=2.75 | dx=7.952e-02 | df=6.797e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.135 | t=22.91s (FEA=7.57s, UQ/Adj=14.99s)
+  [OPT Summary It   56] f0=33.9140 (E=19.6282, Std=7.1429) | vol=0.10997 | pE=2.65, pL=5.65, beta=2.75 | dx=7.952e-02 | df=6.797e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.135 | t=24.39s (FEA=7.58s, UQ/Adj=16.26s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   57 | pE=2.65 | pL=5.65 | beta=3.00 | c_start=0.060
-  [OPT Summary It   57] f0=34.5521 (E=19.8718, Std=7.3401) | vol=0.10830 | pE=2.65, pL=5.65, beta=3.00 | dx=7.965e-02 | df=1.899e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=20.41s (FEA=5.75s, UQ/Adj=14.22s)
+  [OPT Summary It   57] f0=34.5521 (E=19.8718, Std=7.3401) | vol=0.10830 | pE=2.65, pL=5.65, beta=3.00 | dx=7.965e-02 | df=1.899e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=22.90s (FEA=5.81s, UQ/Adj=16.69s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   58 | pE=2.65 | pL=5.65 | beta=3.00 | c_start=0.060
-  [OPT Summary It   58] f0=33.3112 (E=19.3032, Std=7.0040) | vol=0.10993 | pE=2.65, pL=5.65, beta=3.00 | dx=7.972e-02 | df=3.692e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=21.23s (FEA=5.51s, UQ/Adj=15.40s)
+  [OPT Summary It   58] f0=33.3112 (E=19.3032, Std=7.0040) | vol=0.10993 | pE=2.65, pL=5.65, beta=3.00 | dx=7.972e-02 | df=3.692e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=22.02s (FEA=6.03s, UQ/Adj=15.47s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   59 | pE=2.65 | pL=5.65 | beta=3.00 | c_start=0.060
-  [OPT Summary It   59] f0=33.1830 (E=19.2278, Std=6.9776) | vol=0.10996 | pE=2.65, pL=5.65, beta=3.00 | dx=7.958e-02 | df=3.814e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.132 | t=21.57s (FEA=5.76s, UQ/Adj=15.33s)
+  [OPT Summary It   59] f0=33.1830 (E=19.2278, Std=6.9776) | vol=0.10996 | pE=2.65, pL=5.65, beta=3.00 | dx=7.958e-02 | df=3.814e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.132 | t=21.60s (FEA=5.75s, UQ/Adj=15.47s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   60 | pE=2.65 | pL=5.65 | beta=3.00 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          1.077244e-07          5.732171e-03          1.765316e-01
-          2          7.330426e-16          1.588724e-09          1.099923e-04
-    --> CONVERGED in 2 NR iters (Final Tol = 7.3304e-16)
-  [OPT Summary It   60] f0=33.0683 (E=19.1906, Std=6.9388) | vol=0.10997 | pE=2.65, pL=5.65, beta=3.00 | dx=7.966e-02 | df=3.415e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=21.77s (FEA=5.71s, UQ/Adj=15.70s)
+          2          7.334484e-16          1.589698e-09          1.099924e-04
+    --> CONVERGED in 2 NR iters (Final Tol = 7.3345e-16)
+  [OPT Summary It   60] f0=33.0683 (E=19.1906, Std=6.9388) | vol=0.10997 | pE=2.65, pL=5.65, beta=3.00 | dx=7.966e-02 | df=3.415e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=21.95s (FEA=5.88s, UQ/Adj=15.74s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   61 | pE=2.80 | pL=5.80 | beta=3.00 | c_start=0.060
-  [OPT Summary It   61] f0=35.3211 (E=20.2986, Std=7.5113) | vol=0.10996 | pE=2.80, pL=5.80, beta=3.00 | dx=7.972e-02 | df=6.704e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=21.68s (FEA=6.00s, UQ/Adj=15.10s)
+  [OPT Summary It   61] f0=35.3211 (E=20.2986, Std=7.5113) | vol=0.10996 | pE=2.80, pL=5.80, beta=3.00 | dx=7.972e-02 | df=6.704e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=21.78s (FEA=5.98s, UQ/Adj=15.40s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   62 | pE=2.80 | pL=5.80 | beta=3.00 | c_start=0.060
-  [OPT Summary It   62] f0=35.1539 (E=20.2787, Std=7.4376) | vol=0.10995 | pE=2.80, pL=5.80, beta=3.00 | dx=7.971e-02 | df=4.977e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.138 | t=20.51s (FEA=5.70s, UQ/Adj=14.47s)
+  [OPT Summary It   62] f0=35.1539 (E=20.2787, Std=7.4376) | vol=0.10995 | pE=2.80, pL=5.80, beta=3.00 | dx=7.971e-02 | df=4.977e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.138 | t=21.45s (FEA=5.96s, UQ/Adj=15.09s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   63 | pE=2.80 | pL=5.80 | beta=3.00 | c_start=0.060
-  [OPT Summary It   63] f0=35.0274 (E=20.2333, Std=7.3970) | vol=0.10997 | pE=2.80, pL=5.80, beta=3.00 | dx=7.972e-02 | df=3.765e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.138 | t=20.86s (FEA=5.65s, UQ/Adj=14.82s)
+  [OPT Summary It   63] f0=35.0274 (E=20.2333, Std=7.3970) | vol=0.10997 | pE=2.80, pL=5.80, beta=3.00 | dx=7.972e-02 | df=3.765e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.138 | t=21.79s (FEA=5.81s, UQ/Adj=15.56s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   64 | pE=2.80 | pL=5.80 | beta=3.25 | c_start=0.060
-  [OPT Summary It   64] f0=35.4853 (E=20.3332, Std=7.5760) | vol=0.10847 | pE=2.80, pL=5.80, beta=3.25 | dx=7.972e-02 | df=1.363e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=22.35s (FEA=6.04s, UQ/Adj=15.83s)
+  [OPT Summary It   64] f0=35.4853 (E=20.3332, Std=7.5760) | vol=0.10847 | pE=2.80, pL=5.80, beta=3.25 | dx=7.972e-02 | df=1.363e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=22.31s (FEA=5.84s, UQ/Adj=16.08s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   65 | pE=2.80 | pL=5.80 | beta=3.25 | c_start=0.060
-  [OPT Summary It   65] f0=34.3382 (E=19.8190, Std=7.2596) | vol=0.10994 | pE=2.80, pL=5.80, beta=3.25 | dx=7.981e-02 | df=3.413e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=23.03s (FEA=6.15s, UQ/Adj=16.46s)
+  [OPT Summary It   65] f0=34.3382 (E=19.8190, Std=7.2596) | vol=0.10994 | pE=2.80, pL=5.80, beta=3.25 | dx=7.981e-02 | df=3.413e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=22.88s (FEA=6.04s, UQ/Adj=16.38s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   66 | pE=2.95 | pL=5.95 | beta=3.25 | c_start=0.060
-  [OPT Summary It   66] f0=36.4679 (E=20.8603, Std=7.8038) | vol=0.10997 | pE=2.95, pL=5.95, beta=3.25 | dx=7.973e-02 | df=6.337e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.139 | t=21.04s (FEA=5.71s, UQ/Adj=14.97s)
+  [OPT Summary It   66] f0=36.4679 (E=20.8603, Std=7.8038) | vol=0.10997 | pE=2.95, pL=5.95, beta=3.25 | dx=7.973e-02 | df=6.337e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.139 | t=21.13s (FEA=5.97s, UQ/Adj=14.79s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   67 | pE=2.95 | pL=5.95 | beta=3.25 | c_start=0.060
-  [OPT Summary It   67] f0=36.3153 (E=20.8383, Std=7.7385) | vol=0.10996 | pE=2.95, pL=5.95, beta=3.25 | dx=7.977e-02 | df=4.541e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.140 | t=20.83s (FEA=5.71s, UQ/Adj=14.80s)
+  [OPT Summary It   67] f0=36.3153 (E=20.8383, Std=7.7385) | vol=0.10996 | pE=2.95, pL=5.95, beta=3.25 | dx=7.977e-02 | df=4.541e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.140 | t=21.84s (FEA=6.22s, UQ/Adj=15.28s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   68 | pE=2.95 | pL=5.95 | beta=3.25 | c_start=0.060
-  [OPT Summary It   68] f0=36.2070 (E=20.8051, Std=7.7010) | vol=0.10998 | pE=2.95, pL=5.95, beta=3.25 | dx=7.971e-02 | df=3.224e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.140 | t=20.24s (FEA=5.58s, UQ/Adj=14.34s)
+  [OPT Summary It   68] f0=36.2070 (E=20.8051, Std=7.7010) | vol=0.10998 | pE=2.95, pL=5.95, beta=3.25 | dx=7.971e-02 | df=3.224e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.140 | t=21.55s (FEA=5.79s, UQ/Adj=15.46s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   69 | pE=2.95 | pL=5.95 | beta=3.25 | c_start=0.060
-  [OPT Summary It   69] f0=36.1162 (E=20.7777, Std=7.6692) | vol=0.10998 | pE=2.95, pL=5.95, beta=3.25 | dx=7.974e-02 | df=2.703e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.140 | t=19.79s (FEA=5.34s, UQ/Adj=14.15s)
+  [OPT Summary It   69] f0=36.1162 (E=20.7777, Std=7.6692) | vol=0.10998 | pE=2.95, pL=5.95, beta=3.25 | dx=7.974e-02 | df=2.703e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.140 | t=21.45s (FEA=6.04s, UQ/Adj=15.16s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   70 | pE=2.95 | pL=5.95 | beta=3.25 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          6.339315e-08          4.767995e-04          2.280692e-02
-          2          6.298823e-16          7.497337e-10          3.620770e-05
-    --> CONVERGED in 2 NR iters (Final Tol = 6.2988e-16)
-  [OPT Summary It   70] f0=36.0238 (E=20.7426, Std=7.6406) | vol=0.10998 | pE=2.95, pL=5.95, beta=3.25 | dx=7.975e-02 | df=2.749e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.140 | t=19.19s (FEA=5.16s, UQ/Adj=13.89s)
+          2          6.299037e-16          7.493546e-10          3.620770e-05
+    --> CONVERGED in 2 NR iters (Final Tol = 6.2990e-16)
+  [OPT Summary It   70] f0=36.0238 (E=20.7426, Std=7.6406) | vol=0.10998 | pE=2.95, pL=5.95, beta=3.25 | dx=7.975e-02 | df=2.749e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.140 | t=20.72s (FEA=5.93s, UQ/Adj=14.50s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   71 | pE=3.10 | pL=6.10 | beta=3.50 | c_start=0.060
-  [OPT Summary It   71] f0=38.6478 (E=21.8968, Std=8.3755) | vol=0.10862 | pE=3.10, pL=6.10, beta=3.50 | dx=7.983e-02 | df=7.808e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.142 | t=20.92s (FEA=7.03s, UQ/Adj=13.79s)
+  [OPT Summary It   71] f0=38.6478 (E=21.8968, Std=8.3755) | vol=0.10862 | pE=3.10, pL=6.10, beta=3.50 | dx=7.983e-02 | df=7.808e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.142 | t=24.36s (FEA=7.43s, UQ/Adj=16.55s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   72 | pE=3.10 | pL=6.10 | beta=3.50 | c_start=0.060
-  [OPT Summary It   72] f0=37.3007 (E=21.3156, Std=7.9925) | vol=0.10993 | pE=3.10, pL=6.10, beta=3.50 | dx=7.981e-02 | df=4.009e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.141 | t=21.02s (FEA=6.92s, UQ/Adj=13.98s)
+  [OPT Summary It   72] f0=37.3007 (E=21.3156, Std=7.9925) | vol=0.10993 | pE=3.10, pL=6.10, beta=3.50 | dx=7.981e-02 | df=4.009e-02 | c=0.060 (upd=0) | steps=1, NR=3 | max|u|=0.141 | t=22.91s (FEA=7.47s, UQ/Adj=15.19s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   73 | pE=3.10 | pL=6.10 | beta=3.50 | c_start=0.060
-  [OPT Summary It   73] f0=37.1570 (E=21.2533, Std=7.9518) | vol=0.10997 | pE=3.10, pL=6.10, beta=3.50 | dx=7.974e-02 | df=4.276e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.141 | t=19.36s (FEA=5.42s, UQ/Adj=13.80s)
+  [OPT Summary It   73] f0=37.1570 (E=21.2533, Std=7.9518) | vol=0.10997 | pE=3.10, pL=6.10, beta=3.50 | dx=7.974e-02 | df=4.276e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.141 | t=21.74s (FEA=5.99s, UQ/Adj=15.31s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   74 | pE=3.10 | pL=6.10 | beta=3.50 | c_start=0.060
-  [OPT Summary It   74] f0=37.0636 (E=21.2204, Std=7.9216) | vol=0.10998 | pE=3.10, pL=6.10, beta=3.50 | dx=7.976e-02 | df=2.779e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.141 | t=19.63s (FEA=5.14s, UQ/Adj=14.30s)
+  [OPT Summary It   74] f0=37.0636 (E=21.2204, Std=7.9216) | vol=0.10998 | pE=3.10, pL=6.10, beta=3.50 | dx=7.976e-02 | df=2.779e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.141 | t=22.54s (FEA=5.94s, UQ/Adj=16.21s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   75 | pE=3.10 | pL=6.10 | beta=3.50 | c_start=0.060
-  [OPT Summary It   75] f0=36.9826 (E=21.1862, Std=7.8982) | vol=0.10998 | pE=3.10, pL=6.10, beta=3.50 | dx=7.975e-02 | df=2.410e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.141 | t=19.27s (FEA=5.10s, UQ/Adj=14.03s)
+  [OPT Summary It   75] f0=36.9826 (E=21.1862, Std=7.8982) | vol=0.10998 | pE=3.10, pL=6.10, beta=3.50 | dx=7.975e-02 | df=2.410e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.141 | t=20.98s (FEA=5.61s, UQ/Adj=15.02s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   76 | pE=3.25 | pL=6.25 | beta=3.50 | c_start=0.060
-  [OPT Summary It   76] f0=39.0961 (E=22.2304, Std=8.4328) | vol=0.10998 | pE=3.25, pL=6.25, beta=3.50 | dx=7.976e-02 | df=6.289e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.145 | t=20.49s (FEA=5.27s, UQ/Adj=15.00s)
+  [OPT Summary It   76] f0=39.0961 (E=22.2304, Std=8.4328) | vol=0.10998 | pE=3.25, pL=6.25, beta=3.50 | dx=7.976e-02 | df=6.289e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.145 | t=21.78s (FEA=5.40s, UQ/Adj=16.00s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   77 | pE=3.25 | pL=6.25 | beta=3.50 | c_start=0.060
-  [OPT Summary It   77] f0=38.9516 (E=22.1968, Std=8.3774) | vol=0.10997 | pE=3.25, pL=6.25, beta=3.50 | dx=7.980e-02 | df=4.300e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=19.51s (FEA=5.23s, UQ/Adj=14.14s)
+  [OPT Summary It   77] f0=38.9516 (E=22.1968, Std=8.3774) | vol=0.10997 | pE=3.25, pL=6.25, beta=3.50 | dx=7.980e-02 | df=4.300e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=23.82s (FEA=5.80s, UQ/Adj=17.51s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   78 | pE=3.25 | pL=6.25 | beta=3.75 | c_start=0.060
-  [OPT Summary It   78] f0=38.9035 (E=22.0703, Std=8.4166) | vol=0.10879 | pE=3.25, pL=6.25, beta=3.75 | dx=7.979e-02 | df=1.431e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.143 | t=19.62s (FEA=5.02s, UQ/Adj=14.44s)
+  [OPT Summary It   78] f0=38.9035 (E=22.0703, Std=8.4166) | vol=0.10879 | pE=3.25, pL=6.25, beta=3.75 | dx=7.979e-02 | df=1.431e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.143 | t=22.42s (FEA=6.13s, UQ/Adj=15.83s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   79 | pE=3.25 | pL=6.25 | beta=3.75 | c_start=0.060
-  [OPT Summary It   79] f0=37.7929 (E=21.5617, Std=8.1156) | vol=0.10996 | pE=3.25, pL=6.25, beta=3.75 | dx=7.981e-02 | df=3.305e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.142 | t=20.37s (FEA=5.10s, UQ/Adj=14.98s)
+  [OPT Summary It   79] f0=37.7929 (E=21.5617, Std=8.1156) | vol=0.10996 | pE=3.25, pL=6.25, beta=3.75 | dx=7.981e-02 | df=3.305e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.142 | t=21.54s (FEA=5.67s, UQ/Adj=15.43s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   80 | pE=3.25 | pL=6.25 | beta=3.75 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          7.430056e-08          3.155414e-03          1.066162e-01
-          2          6.415548e-17          7.471854e-10          3.396615e-05
-    --> CONVERGED in 2 NR iters (Final Tol = 6.4155e-17)
-  [OPT Summary It   80] f0=37.6723 (E=21.4998, Std=8.0862) | vol=0.10998 | pE=3.25, pL=6.25, beta=3.75 | dx=7.980e-02 | df=3.590e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.142 | t=20.21s (FEA=5.14s, UQ/Adj=14.89s)
+          2          6.395986e-17          7.456672e-10          3.396615e-05
+    --> CONVERGED in 2 NR iters (Final Tol = 6.3960e-17)
+  [OPT Summary It   80] f0=37.6723 (E=21.4998, Std=8.0862) | vol=0.10998 | pE=3.25, pL=6.25, beta=3.75 | dx=7.980e-02 | df=3.590e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.142 | t=21.28s (FEA=5.59s, UQ/Adj=15.29s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   81 | pE=3.40 | pL=6.40 | beta=3.75 | c_start=0.060
-  [OPT Summary It   81] f0=39.5939 (E=22.4528, Std=8.5705) | vol=0.10998 | pE=3.40, pL=6.40, beta=3.75 | dx=7.980e-02 | df=5.718e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.145 | t=20.19s (FEA=5.16s, UQ/Adj=14.73s)
+  [OPT Summary It   81] f0=39.5939 (E=22.4528, Std=8.5705) | vol=0.10998 | pE=3.40, pL=6.40, beta=3.75 | dx=7.980e-02 | df=5.718e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.145 | t=22.33s (FEA=6.16s, UQ/Adj=15.83s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   82 | pE=3.40 | pL=6.40 | beta=3.75 | c_start=0.060
-  [OPT Summary It   82] f0=39.4423 (E=22.4123, Std=8.5150) | vol=0.10997 | pE=3.40, pL=6.40, beta=3.75 | dx=7.980e-02 | df=4.511e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=23.69s (FEA=5.40s, UQ/Adj=17.72s)
+  [OPT Summary It   82] f0=39.4423 (E=22.4123, Std=8.5150) | vol=0.10997 | pE=3.40, pL=6.40, beta=3.75 | dx=7.980e-02 | df=4.511e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=21.21s (FEA=5.85s, UQ/Adj=15.09s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   83 | pE=3.40 | pL=6.40 | beta=3.75 | c_start=0.060
-  [OPT Summary It   83] f0=39.3197 (E=22.3690, Std=8.4753) | vol=0.10998 | pE=3.40, pL=6.40, beta=3.75 | dx=7.982e-02 | df=3.650e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=21.61s (FEA=6.92s, UQ/Adj=14.30s)
+  [OPT Summary It   83] f0=39.3197 (E=22.3690, Std=8.4753) | vol=0.10998 | pE=3.40, pL=6.40, beta=3.75 | dx=7.982e-02 | df=3.650e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=22.34s (FEA=5.73s, UQ/Adj=16.14s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   84 | pE=3.40 | pL=6.40 | beta=3.75 | c_start=0.060
-  [OPT Summary It   84] f0=39.2116 (E=22.3286, Std=8.4415) | vol=0.10998 | pE=3.40, pL=6.40, beta=3.75 | dx=7.980e-02 | df=3.215e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=20.22s (FEA=5.72s, UQ/Adj=14.22s)
+  [OPT Summary It   84] f0=39.2116 (E=22.3286, Std=8.4415) | vol=0.10998 | pE=3.40, pL=6.40, beta=3.75 | dx=7.980e-02 | df=3.215e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=22.09s (FEA=6.23s, UQ/Adj=15.49s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   85 | pE=3.40 | pL=6.40 | beta=4.00 | c_start=0.060
-  [OPT Summary It   85] f0=38.9491 (E=22.1026, Std=8.4233) | vol=0.10894 | pE=3.40, pL=6.40, beta=4.00 | dx=7.980e-02 | df=7.811e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.143 | t=20.32s (FEA=5.57s, UQ/Adj=14.45s)
+  [OPT Summary It   85] f0=38.9491 (E=22.1026, Std=8.4233) | vol=0.10894 | pE=3.40, pL=6.40, beta=4.00 | dx=7.980e-02 | df=7.811e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.143 | t=21.70s (FEA=6.00s, UQ/Adj=15.28s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   86 | pE=3.55 | pL=6.55 | beta=4.00 | c_start=0.060
-  [OPT Summary It   86] f0=39.8066 (E=22.5580, Std=8.6243) | vol=0.10997 | pE=3.55, pL=6.55, beta=4.00 | dx=7.978e-02 | df=2.552e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.145 | t=20.12s (FEA=5.63s, UQ/Adj=14.17s)
+  [OPT Summary It   86] f0=39.8066 (E=22.5580, Std=8.6243) | vol=0.10997 | pE=3.55, pL=6.55, beta=4.00 | dx=7.978e-02 | df=2.552e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.145 | t=22.44s (FEA=5.90s, UQ/Adj=16.10s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   87 | pE=3.55 | pL=6.55 | beta=4.00 | c_start=0.060
-  [OPT Summary It   87] f0=39.6591 (E=22.5079, Std=8.5756) | vol=0.10998 | pE=3.55, pL=6.55, beta=4.00 | dx=7.981e-02 | df=4.388e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=19.55s (FEA=5.24s, UQ/Adj=14.07s)
+  [OPT Summary It   87] f0=39.6591 (E=22.5079, Std=8.5756) | vol=0.10998 | pE=3.55, pL=6.55, beta=4.00 | dx=7.981e-02 | df=4.388e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=21.62s (FEA=5.91s, UQ/Adj=15.26s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   88 | pE=3.55 | pL=6.55 | beta=4.00 | c_start=0.060
-  [OPT Summary It   88] f0=39.5441 (E=22.4643, Std=8.5399) | vol=0.10998 | pE=3.55, pL=6.55, beta=4.00 | dx=7.983e-02 | df=3.422e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=19.59s (FEA=5.14s, UQ/Adj=14.32s)
+  [OPT Summary It   88] f0=39.5441 (E=22.4643, Std=8.5399) | vol=0.10998 | pE=3.55, pL=6.55, beta=4.00 | dx=7.983e-02 | df=3.422e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=23.86s (FEA=6.52s, UQ/Adj=16.86s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   89 | pE=3.55 | pL=6.55 | beta=4.00 | c_start=0.060
-  [OPT Summary It   89] f0=39.4381 (E=22.4203, Std=8.5089) | vol=0.10998 | pE=3.55, pL=6.55, beta=4.00 | dx=7.984e-02 | df=3.154e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=19.17s (FEA=5.08s, UQ/Adj=13.97s)
+  [OPT Summary It   89] f0=39.4381 (E=22.4203, Std=8.5089) | vol=0.10998 | pE=3.55, pL=6.55, beta=4.00 | dx=7.984e-02 | df=3.154e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=22.38s (FEA=6.00s, UQ/Adj=15.95s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   90 | pE=3.55 | pL=6.55 | beta=4.00 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          2.121723e-08          1.272983e-03          2.684967e-02
-          2          4.038909e-18          1.456000e-10          4.098712e-06
-    --> CONVERGED in 2 NR iters (Final Tol = 4.0389e-18)
-  [OPT Summary It   90] f0=39.3371 (E=22.3773, Std=8.4799) | vol=0.10998 | pE=3.55, pL=6.55, beta=4.00 | dx=7.985e-02 | df=3.006e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=19.96s (FEA=5.38s, UQ/Adj=14.41s)
+          2          3.974807e-18          1.428336e-10          4.098712e-06
+    --> CONVERGED in 2 NR iters (Final Tol = 3.9748e-18)
+  [OPT Summary It   90] f0=39.3371 (E=22.3773, Std=8.4799) | vol=0.10998 | pE=3.55, pL=6.55, beta=4.00 | dx=7.985e-02 | df=3.006e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=21.73s (FEA=6.03s, UQ/Adj=15.15s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   91 | pE=3.70 | pL=6.70 | beta=4.00 | c_start=0.060
-  [OPT Summary It   91] f0=41.1054 (E=23.2607, Std=8.9224) | vol=0.10998 | pE=3.70, pL=6.70, beta=4.00 | dx=7.985e-02 | df=5.262e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.148 | t=19.84s (FEA=5.35s, UQ/Adj=14.31s)
+  [OPT Summary It   91] f0=41.1054 (E=23.2607, Std=8.9224) | vol=0.10998 | pE=3.70, pL=6.70, beta=4.00 | dx=7.985e-02 | df=5.262e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.148 | t=21.61s (FEA=5.57s, UQ/Adj=15.50s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   92 | pE=3.70 | pL=6.70 | beta=4.25 | c_start=0.060
-  [OPT Summary It   92] f0=40.5056 (E=22.9028, Std=8.8014) | vol=0.10906 | pE=3.70, pL=6.70, beta=4.25 | dx=7.987e-02 | df=1.785e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=19.33s (FEA=5.15s, UQ/Adj=14.09s)
+  [OPT Summary It   92] f0=40.5056 (E=22.9028, Std=8.8014) | vol=0.10906 | pE=3.70, pL=6.70, beta=4.25 | dx=7.987e-02 | df=1.785e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=21.76s (FEA=5.91s, UQ/Adj=15.49s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   93 | pE=3.70 | pL=6.70 | beta=4.25 | c_start=0.060
-  [OPT Summary It   93] f0=39.5317 (E=22.4618, Std=8.5350) | vol=0.10996 | pE=3.70, pL=6.70, beta=4.25 | dx=7.984e-02 | df=2.898e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=20.02s (FEA=5.32s, UQ/Adj=14.39s)
+  [OPT Summary It   93] f0=39.5317 (E=22.4618, Std=8.5350) | vol=0.10996 | pE=3.70, pL=6.70, beta=4.25 | dx=7.984e-02 | df=2.898e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=21.14s (FEA=5.73s, UQ/Adj=15.00s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   94 | pE=3.70 | pL=6.70 | beta=4.25 | c_start=0.060
-  [OPT Summary It   94] f0=39.3931 (E=22.3989, Std=8.4971) | vol=0.10998 | pE=3.70, pL=6.70, beta=4.25 | dx=7.982e-02 | df=4.125e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.145 | t=20.62s (FEA=5.92s, UQ/Adj=14.28s)
+  [OPT Summary It   94] f0=39.3931 (E=22.3989, Std=8.4971) | vol=0.10998 | pE=3.70, pL=6.70, beta=4.25 | dx=7.982e-02 | df=4.125e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.145 | t=20.51s (FEA=5.67s, UQ/Adj=14.53s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   95 | pE=3.70 | pL=6.70 | beta=4.25 | c_start=0.060
-  [OPT Summary It   95] f0=39.2681 (E=22.3540, Std=8.4570) | vol=0.10998 | pE=3.70, pL=6.70, beta=4.25 | dx=7.981e-02 | df=3.721e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.145 | t=19.91s (FEA=5.37s, UQ/Adj=14.31s)
+  [OPT Summary It   95] f0=39.2681 (E=22.3540, Std=8.4570) | vol=0.10998 | pE=3.70, pL=6.70, beta=4.25 | dx=7.981e-02 | df=3.721e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.145 | t=20.39s (FEA=5.36s, UQ/Adj=14.69s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   96 | pE=3.85 | pL=6.85 | beta=4.25 | c_start=0.060
-  [OPT Summary It   96] f0=40.8298 (E=23.1398, Std=8.8450) | vol=0.10998 | pE=3.85, pL=6.85, beta=4.25 | dx=7.978e-02 | df=4.647e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.148 | t=19.97s (FEA=5.51s, UQ/Adj=14.20s)
+  [OPT Summary It   96] f0=40.8298 (E=23.1398, Std=8.8450) | vol=0.10998 | pE=3.85, pL=6.85, beta=4.25 | dx=7.978e-02 | df=4.647e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.148 | t=20.24s (FEA=5.42s, UQ/Adj=14.51s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   97 | pE=3.85 | pL=6.85 | beta=4.25 | c_start=0.060
-  [OPT Summary It   97] f0=40.6809 (E=23.1021, Std=8.7894) | vol=0.10997 | pE=3.85, pL=6.85, beta=4.25 | dx=7.982e-02 | df=4.430e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.148 | t=19.57s (FEA=5.33s, UQ/Adj=13.96s)
+  [OPT Summary It   97] f0=40.6809 (E=23.1021, Std=8.7894) | vol=0.10997 | pE=3.85, pL=6.85, beta=4.25 | dx=7.982e-02 | df=4.430e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.148 | t=20.36s (FEA=5.16s, UQ/Adj=14.85s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   98 | pE=3.85 | pL=6.85 | beta=4.25 | c_start=0.060
-  [OPT Summary It   98] f0=40.5532 (E=23.0553, Std=8.7489) | vol=0.10998 | pE=3.85, pL=6.85, beta=4.25 | dx=7.979e-02 | df=3.802e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.148 | t=18.79s (FEA=5.03s, UQ/Adj=13.64s)
+  [OPT Summary It   98] f0=40.5532 (E=23.0553, Std=8.7489) | vol=0.10998 | pE=3.85, pL=6.85, beta=4.25 | dx=7.979e-02 | df=3.802e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.148 | t=20.98s (FEA=5.50s, UQ/Adj=15.13s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION   99 | pE=3.85 | pL=6.85 | beta=4.50 | c_start=0.060
-  [OPT Summary It   99] f0=39.8504 (E=22.6477, Std=8.6014) | vol=0.10919 | pE=3.85, pL=6.85, beta=4.50 | dx=7.979e-02 | df=2.091e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.145 | t=18.95s (FEA=5.06s, UQ/Adj=13.77s)
+  [OPT Summary It   99] f0=39.8504 (E=22.6477, Std=8.6014) | vol=0.10919 | pE=3.85, pL=6.85, beta=4.50 | dx=7.979e-02 | df=2.091e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.145 | t=22.33s (FEA=6.04s, UQ/Adj=15.99s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  100 | pE=3.85 | pL=6.85 | beta=4.50 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          6.106562e-07          1.466436e-02          2.995991e-01
-          2          1.960205e-14          1.369260e-08          3.407407e-04
+          2          1.960184e-14          1.369251e-08          3.407407e-04
     --> CONVERGED in 2 NR iters (Final Tol = 1.9602e-14)
-  [OPT Summary It  100] f0=39.0658 (E=22.2807, Std=8.3926) | vol=0.10997 | pE=3.85, pL=6.85, beta=4.50 | dx=7.975e-02 | df=2.334e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.144 | t=21.26s (FEA=6.08s, UQ/Adj=15.03s)
+  [OPT Summary It  100] f0=39.0658 (E=22.2807, Std=8.3926) | vol=0.10997 | pE=3.85, pL=6.85, beta=4.50 | dx=7.975e-02 | df=2.334e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.144 | t=22.00s (FEA=5.99s, UQ/Adj=15.69s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  101 | pE=4.00 | pL=7.00 | beta=4.50 | c_start=0.060
-  [OPT Summary It  101] f0=40.4583 (E=22.9758, Std=8.7413) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.50 | dx=7.976e-02 | df=4.144e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=20.29s (FEA=5.65s, UQ/Adj=14.48s)
+  [OPT Summary It  101] f0=40.4583 (E=22.9758, Std=8.7413) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.50 | dx=7.976e-02 | df=4.144e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.146 | t=21.95s (FEA=6.00s, UQ/Adj=15.64s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  102 | pE=4.00 | pL=7.00 | beta=4.50 | c_start=0.060
-  [OPT Summary It  102] f0=40.3196 (E=22.9426, Std=8.6885) | vol=0.10997 | pE=4.00, pL=7.00, beta=4.50 | dx=7.980e-02 | df=4.129e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.147 | t=19.25s (FEA=5.28s, UQ/Adj=13.85s)
+  [OPT Summary It  102] f0=40.3196 (E=22.9426, Std=8.6885) | vol=0.10997 | pE=4.00, pL=7.00, beta=4.50 | dx=7.980e-02 | df=4.129e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.147 | t=22.24s (FEA=6.28s, UQ/Adj=15.56s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  103 | pE=4.00 | pL=7.00 | beta=4.50 | c_start=0.060
-  [OPT Summary It  103] f0=40.1957 (E=22.9012, Std=8.6472) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.50 | dx=7.980e-02 | df=3.688e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.147 | t=18.90s (FEA=5.11s, UQ/Adj=13.69s)
+  [OPT Summary It  103] f0=40.1957 (E=22.9012, Std=8.6472) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.50 | dx=7.980e-02 | df=3.688e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.147 | t=21.64s (FEA=5.94s, UQ/Adj=15.25s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  104 | pE=4.00 | pL=7.00 | beta=4.50 | c_start=0.060
-  [OPT Summary It  104] f0=40.0825 (E=22.8617, Std=8.6104) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.50 | dx=7.979e-02 | df=3.366e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.147 | t=19.06s (FEA=5.04s, UQ/Adj=13.90s)
+  [OPT Summary It  104] f0=40.0825 (E=22.8617, Std=8.6104) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.50 | dx=7.979e-02 | df=3.366e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.147 | t=21.32s (FEA=5.68s, UQ/Adj=15.26s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  105 | pE=4.00 | pL=7.00 | beta=4.50 | c_start=0.060
-  [OPT Summary It  105] f0=39.9737 (E=22.8192, Std=8.5772) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.50 | dx=7.982e-02 | df=3.240e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.147 | t=18.79s (FEA=4.95s, UQ/Adj=13.77s)
+  [OPT Summary It  105] f0=39.9737 (E=22.8192, Std=8.5772) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.50 | dx=7.982e-02 | df=3.240e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.147 | t=21.13s (FEA=5.65s, UQ/Adj=15.10s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  106 | pE=4.00 | pL=7.00 | beta=4.75 | c_start=0.060
-  [OPT Summary It  106] f0=39.1700 (E=22.3661, Std=8.4019) | vol=0.10929 | pE=4.00, pL=7.00, beta=4.75 | dx=7.984e-02 | df=2.392e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.144 | t=19.38s (FEA=5.67s, UQ/Adj=13.57s)
+  [OPT Summary It  106] f0=39.1700 (E=22.3661, Std=8.4019) | vol=0.10929 | pE=4.00, pL=7.00, beta=4.75 | dx=7.984e-02 | df=2.392e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.144 | t=21.00s (FEA=5.71s, UQ/Adj=15.07s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  107 | pE=4.00 | pL=7.00 | beta=4.75 | c_start=0.060
-  [OPT Summary It  107] f0=38.4998 (E=22.0539, Std=8.2229) | vol=0.10997 | pE=4.00, pL=7.00, beta=4.75 | dx=7.983e-02 | df=1.994e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.143 | t=19.20s (FEA=5.04s, UQ/Adj=13.99s)
+  [OPT Summary It  107] f0=38.4998 (E=22.0539, Std=8.2229) | vol=0.10997 | pE=4.00, pL=7.00, beta=4.75 | dx=7.983e-02 | df=1.994e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.143 | t=21.96s (FEA=5.54s, UQ/Adj=16.01s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  108 | pE=4.00 | pL=7.00 | beta=4.75 | c_start=0.060
-  [OPT Summary It  108] f0=38.4012 (E=22.0007, Std=8.2003) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.75 | dx=7.984e-02 | df=2.931e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.143 | t=18.96s (FEA=5.13s, UQ/Adj=13.72s)
+  [OPT Summary It  108] f0=38.4012 (E=22.0007, Std=8.2003) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.75 | dx=7.984e-02 | df=2.931e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.143 | t=22.87s (FEA=6.27s, UQ/Adj=16.12s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  109 | pE=4.00 | pL=7.00 | beta=4.75 | c_start=0.060
-  [OPT Summary It  109] f0=38.3155 (E=21.9641, Std=8.1757) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.75 | dx=7.984e-02 | df=2.552e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.143 | t=19.49s (FEA=5.09s, UQ/Adj=14.21s)
+  [OPT Summary It  109] f0=38.3155 (E=21.9641, Std=8.1757) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.75 | dx=7.984e-02 | df=2.552e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.143 | t=20.88s (FEA=5.64s, UQ/Adj=14.89s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  110 | pE=4.00 | pL=7.00 | beta=4.75 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          5.149131e-09          5.709008e-04          3.180612e-02
-          2          4.662436e-19          1.398991e-10          7.224635e-06
-    --> CONVERGED in 2 NR iters (Final Tol = 4.6624e-19)
-  [OPT Summary It  110] f0=38.2341 (E=21.9253, Std=8.1544) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.75 | dx=7.984e-02 | df=2.423e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.143 | t=19.86s (FEA=5.29s, UQ/Adj=14.48s)
+          2          4.932930e-19          1.428201e-10          7.224636e-06
+    --> CONVERGED in 2 NR iters (Final Tol = 4.9329e-19)
+  [OPT Summary It  110] f0=38.2341 (E=21.9253, Std=8.1544) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.75 | dx=7.984e-02 | df=2.423e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.143 | t=21.63s (FEA=5.57s, UQ/Adj=15.75s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  111 | pE=4.00 | pL=7.00 | beta=4.75 | c_start=0.060
-  [OPT Summary It  111] f0=38.1545 (E=21.8882, Std=8.1332) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.75 | dx=7.976e-02 | df=2.366e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.142 | t=19.06s (FEA=5.12s, UQ/Adj=13.82s)
+  [OPT Summary It  111] f0=38.1545 (E=21.8882, Std=8.1332) | vol=0.10998 | pE=4.00, pL=7.00, beta=4.75 | dx=7.976e-02 | df=2.366e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.142 | t=20.85s (FEA=5.60s, UQ/Adj=14.88s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  112 | pE=4.00 | pL=7.00 | beta=4.75 | c_start=0.060
-  [OPT Summary It  112] f0=38.0783 (E=21.8516, Std=8.1134) | vol=0.10999 | pE=4.00, pL=7.00, beta=4.75 | dx=7.977e-02 | df=2.268e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.142 | t=18.78s (FEA=4.97s, UQ/Adj=13.48s)
+  [OPT Summary It  112] f0=38.0783 (E=21.8516, Std=8.1134) | vol=0.10999 | pE=4.00, pL=7.00, beta=4.75 | dx=7.977e-02 | df=2.268e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.142 | t=22.78s (FEA=6.16s, UQ/Adj=16.30s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  113 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  113] f0=37.3251 (E=21.4269, Std=7.9491) | vol=0.10937 | pE=4.00, pL=7.00, beta=5.00 | dx=7.978e-02 | df=2.241e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.139 | t=20.30s (FEA=5.45s, UQ/Adj=14.61s)
+  [OPT Summary It  113] f0=37.3251 (E=21.4269, Std=7.9491) | vol=0.10937 | pE=4.00, pL=7.00, beta=5.00 | dx=7.978e-02 | df=2.241e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.139 | t=22.33s (FEA=5.96s, UQ/Adj=15.96s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  114 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  114] f0=36.8009 (E=21.1782, Std=7.8113) | vol=0.10998 | pE=4.00, pL=7.00, beta=5.00 | dx=7.974e-02 | df=1.560e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.139 | t=22.65s (FEA=5.48s, UQ/Adj=16.81s)
+  [OPT Summary It  114] f0=36.8009 (E=21.1782, Std=7.8113) | vol=0.10998 | pE=4.00, pL=7.00, beta=5.00 | dx=7.974e-02 | df=1.560e-02 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.139 | t=21.19s (FEA=5.96s, UQ/Adj=14.93s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  115 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  115] f0=36.7292 (E=21.1262, Std=7.8015) | vol=0.10998 | pE=4.00, pL=7.00, beta=5.00 | dx=7.975e-02 | df=2.135e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.138 | t=20.61s (FEA=5.86s, UQ/Adj=14.49s)
+  [OPT Summary It  115] f0=36.7292 (E=21.1262, Std=7.8015) | vol=0.10998 | pE=4.00, pL=7.00, beta=5.00 | dx=7.975e-02 | df=2.135e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.138 | t=20.09s (FEA=5.56s, UQ/Adj=14.24s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  116 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  116] f0=36.6620 (E=21.0991, Std=7.7814) | vol=0.10998 | pE=4.00, pL=7.00, beta=5.00 | dx=7.970e-02 | df=1.999e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.138 | t=19.55s (FEA=5.65s, UQ/Adj=13.79s)
+  [OPT Summary It  116] f0=36.6620 (E=21.0991, Std=7.7814) | vol=0.10998 | pE=4.00, pL=7.00, beta=5.00 | dx=7.970e-02 | df=1.999e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.138 | t=20.38s (FEA=5.22s, UQ/Adj=14.86s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  117 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  117] f0=36.5955 (E=21.0596, Std=7.7679) | vol=0.10998 | pE=4.00, pL=7.00, beta=5.00 | dx=7.972e-02 | df=1.979e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=20.39s (FEA=6.40s, UQ/Adj=13.76s)
+  [OPT Summary It  117] f0=36.5955 (E=21.0596, Std=7.7679) | vol=0.10998 | pE=4.00, pL=7.00, beta=5.00 | dx=7.972e-02 | df=1.979e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=20.99s (FEA=5.53s, UQ/Adj=15.09s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  118 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  118] f0=36.5304 (E=21.0262, Std=7.7521) | vol=0.10998 | pE=4.00, pL=7.00, beta=5.00 | dx=7.973e-02 | df=1.935e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=19.46s (FEA=5.23s, UQ/Adj=14.00s)
+  [OPT Summary It  118] f0=36.5304 (E=21.0262, Std=7.7521) | vol=0.10998 | pE=4.00, pL=7.00, beta=5.00 | dx=7.973e-02 | df=1.935e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=21.41s (FEA=5.93s, UQ/Adj=15.25s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  119 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  119] f0=36.4667 (E=20.9926, Std=7.7370) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.973e-02 | df=1.896e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=20.64s (FEA=5.57s, UQ/Adj=14.78s)
+  [OPT Summary It  119] f0=36.4667 (E=20.9926, Std=7.7370) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.973e-02 | df=1.896e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=20.75s (FEA=5.95s, UQ/Adj=14.56s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  120 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          1.325292e-09          6.124699e-04          2.582079e-02
-          2          2.420551e-19          1.448803e-10          5.304363e-06
-    --> CONVERGED in 2 NR iters (Final Tol = 2.4206e-19)
-  [OPT Summary It  120] f0=36.4047 (E=20.9618, Std=7.7214) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.970e-02 | df=1.845e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=21.55s (FEA=5.71s, UQ/Adj=15.51s)
+          2          2.584444e-19          1.443854e-10          5.304363e-06
+    --> CONVERGED in 2 NR iters (Final Tol = 2.5844e-19)
+  [OPT Summary It  120] f0=36.4047 (E=20.9618, Std=7.7214) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.970e-02 | df=1.845e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=20.55s (FEA=5.18s, UQ/Adj=15.09s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  121 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  121] f0=36.3429 (E=20.9321, Std=7.7054) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.970e-02 | df=1.840e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=20.12s (FEA=5.66s, UQ/Adj=14.24s)
+  [OPT Summary It  121] f0=36.3429 (E=20.9321, Std=7.7054) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.970e-02 | df=1.840e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=21.19s (FEA=5.77s, UQ/Adj=15.16s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  122 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  122] f0=36.2803 (E=20.9017, Std=7.6893) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.970e-02 | df=1.862e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=20.26s (FEA=5.32s, UQ/Adj=14.69s)
+  [OPT Summary It  122] f0=36.2803 (E=20.9017, Std=7.6893) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.970e-02 | df=1.862e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=22.11s (FEA=5.69s, UQ/Adj=16.14s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  123 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  123] f0=36.2192 (E=20.8720, Std=7.6736) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.965e-02 | df=1.817e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=20.07s (FEA=5.73s, UQ/Adj=13.99s)
+  [OPT Summary It  123] f0=36.2192 (E=20.8720, Std=7.6736) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.965e-02 | df=1.817e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=21.62s (FEA=5.79s, UQ/Adj=15.49s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  124 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  124] f0=36.1581 (E=20.8416, Std=7.6583) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.967e-02 | df=1.820e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=19.81s (FEA=5.24s, UQ/Adj=14.18s)
+  [OPT Summary It  124] f0=36.1581 (E=20.8416, Std=7.6583) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.967e-02 | df=1.820e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=21.26s (FEA=5.53s, UQ/Adj=15.37s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  125 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  125] f0=36.0966 (E=20.8120, Std=7.6423) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.970e-02 | df=1.829e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=20.03s (FEA=5.51s, UQ/Adj=14.35s)
+  [OPT Summary It  125] f0=36.0966 (E=20.8120, Std=7.6423) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.970e-02 | df=1.829e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.137 | t=20.42s (FEA=5.53s, UQ/Adj=14.66s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  126 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  126] f0=36.0363 (E=20.7809, Std=7.6277) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.971e-02 | df=1.796e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=19.97s (FEA=5.32s, UQ/Adj=14.42s)
+  [OPT Summary It  126] f0=36.0363 (E=20.7809, Std=7.6277) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.971e-02 | df=1.796e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=19.55s (FEA=5.18s, UQ/Adj=14.20s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  127 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  127] f0=35.9791 (E=20.7520, Std=7.6136) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.972e-02 | df=1.701e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=19.61s (FEA=5.66s, UQ/Adj=13.80s)
+  [OPT Summary It  127] f0=35.9791 (E=20.7520, Std=7.6136) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.972e-02 | df=1.701e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=20.31s (FEA=5.55s, UQ/Adj=14.64s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  128 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  128] f0=35.9246 (E=20.7249, Std=7.5999) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.965e-02 | df=1.621e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=19.05s (FEA=5.15s, UQ/Adj=13.79s)
+  [OPT Summary It  128] f0=35.9246 (E=20.7249, Std=7.5999) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.965e-02 | df=1.621e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=20.37s (FEA=5.61s, UQ/Adj=14.42s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  129 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  129] f0=35.8705 (E=20.6965, Std=7.5870) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.968e-02 | df=1.611e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=18.82s (FEA=5.17s, UQ/Adj=13.53s)
+  [OPT Summary It  129] f0=35.8705 (E=20.6965, Std=7.5870) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.968e-02 | df=1.611e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=20.61s (FEA=5.64s, UQ/Adj=14.70s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  130 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          2.315696e-08          2.999216e-03          9.344994e-02
-          2          3.382768e-17          2.334927e-10          1.973706e-05
-    --> CONVERGED in 2 NR iters (Final Tol = 3.3828e-17)
-  [OPT Summary It  130] f0=35.8172 (E=20.6766, Std=7.5703) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.971e-02 | df=1.585e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=19.77s (FEA=5.16s, UQ/Adj=14.44s)
+          2          3.405295e-17          2.344251e-10          1.973706e-05
+    --> CONVERGED in 2 NR iters (Final Tol = 3.4053e-17)
+  [OPT Summary It  130] f0=35.8172 (E=20.6766, Std=7.5703) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.971e-02 | df=1.585e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=20.43s (FEA=5.32s, UQ/Adj=14.76s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  131 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  131] f0=35.7645 (E=20.6474, Std=7.5585) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.973e-02 | df=1.570e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=19.99s (FEA=5.34s, UQ/Adj=14.42s)
+  [OPT Summary It  131] f0=35.7645 (E=20.6474, Std=7.5585) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.973e-02 | df=1.570e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=20.86s (FEA=5.44s, UQ/Adj=15.11s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  132 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  132] f0=35.7131 (E=20.6330, Std=7.5400) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.974e-02 | df=1.527e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=18.89s (FEA=5.05s, UQ/Adj=13.72s)
+  [OPT Summary It  132] f0=35.7131 (E=20.6330, Std=7.5400) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.974e-02 | df=1.527e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=20.93s (FEA=5.66s, UQ/Adj=14.91s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  133 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  133] f0=35.6625 (E=20.6054, Std=7.5285) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.975e-02 | df=1.508e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=19.47s (FEA=5.18s, UQ/Adj=14.15s)
+  [OPT Summary It  133] f0=35.6625 (E=20.6054, Std=7.5285) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.975e-02 | df=1.508e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=21.53s (FEA=5.51s, UQ/Adj=15.51s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  134 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  134] f0=35.6158 (E=20.5880, Std=7.5139) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.966e-02 | df=1.390e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=19.59s (FEA=5.15s, UQ/Adj=14.29s)
+  [OPT Summary It  134] f0=35.6158 (E=20.5880, Std=7.5139) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.966e-02 | df=1.390e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=23.09s (FEA=6.28s, UQ/Adj=16.34s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  135 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  135] f0=35.5718 (E=20.5673, Std=7.5022) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.968e-02 | df=1.308e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=19.00s (FEA=5.03s, UQ/Adj=13.83s)
+  [OPT Summary It  135] f0=35.5718 (E=20.5673, Std=7.5022) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.968e-02 | df=1.308e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=22.85s (FEA=6.36s, UQ/Adj=16.03s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  136 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  136] f0=35.5287 (E=20.5488, Std=7.4900) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.971e-02 | df=1.282e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=19.94s (FEA=5.14s, UQ/Adj=14.60s)
+  [OPT Summary It  136] f0=35.5287 (E=20.5488, Std=7.4900) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.971e-02 | df=1.282e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=22.93s (FEA=5.94s, UQ/Adj=16.51s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  137 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  137] f0=35.4848 (E=20.5274, Std=7.4787) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.972e-02 | df=1.307e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=19.19s (FEA=5.57s, UQ/Adj=13.52s)
+  [OPT Summary It  137] f0=35.4848 (E=20.5274, Std=7.4787) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.972e-02 | df=1.307e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=23.53s (FEA=5.93s, UQ/Adj=16.98s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  138 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  138] f0=35.4403 (E=20.5085, Std=7.4659) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.968e-02 | df=1.322e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=19.27s (FEA=5.07s, UQ/Adj=14.02s)
+  [OPT Summary It  138] f0=35.4403 (E=20.5085, Std=7.4659) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.968e-02 | df=1.322e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=21.76s (FEA=6.47s, UQ/Adj=14.91s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  139 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  139] f0=35.3965 (E=20.4859, Std=7.4553) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.956e-02 | df=1.304e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=19.30s (FEA=5.76s, UQ/Adj=13.40s)
+  [OPT Summary It  139] f0=35.3965 (E=20.4859, Std=7.4553) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.956e-02 | df=1.304e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=20.71s (FEA=5.33s, UQ/Adj=15.14s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  140 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
-          1          2.029331e-09          3.525155e-04          2.894125e-02
-          2          2.298298e-19          1.499780e-10          3.422679e-06
-    --> CONVERGED in 2 NR iters (Final Tol = 2.2983e-19)
-  [OPT Summary It  140] f0=35.3511 (E=20.4662, Std=7.4424) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.961e-02 | df=1.351e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=19.54s (FEA=5.11s, UQ/Adj=14.22s)
+          1          2.029331e-09          3.525156e-04          2.894125e-02
+          2          2.195473e-19          1.479934e-10          3.422680e-06
+    --> CONVERGED in 2 NR iters (Final Tol = 2.1955e-19)
+  [OPT Summary It  140] f0=35.3511 (E=20.4662, Std=7.4424) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.961e-02 | df=1.351e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.136 | t=21.42s (FEA=5.97s, UQ/Adj=15.23s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  141 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  141] f0=35.3027 (E=20.4408, Std=7.4310) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.965e-02 | df=1.440e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=20.88s (FEA=5.49s, UQ/Adj=15.06s)
+  [OPT Summary It  141] f0=35.3027 (E=20.4408, Std=7.4310) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.965e-02 | df=1.440e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=20.86s (FEA=5.88s, UQ/Adj=14.67s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  142 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  142] f0=35.2517 (E=20.4187, Std=7.4165) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.967e-02 | df=1.519e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=19.16s (FEA=5.47s, UQ/Adj=13.51s)
+  [OPT Summary It  142] f0=35.2517 (E=20.4187, Std=7.4165) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.967e-02 | df=1.519e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=20.43s (FEA=5.56s, UQ/Adj=14.53s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  143 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  143] f0=35.1964 (E=20.3893, Std=7.4036) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.971e-02 | df=1.645e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=19.47s (FEA=5.00s, UQ/Adj=14.28s)
+  [OPT Summary It  143] f0=35.1964 (E=20.3893, Std=7.4036) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.971e-02 | df=1.645e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=20.13s (FEA=5.40s, UQ/Adj=14.52s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  144 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  144] f0=35.1398 (E=20.3625, Std=7.3887) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.970e-02 | df=1.684e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=18.96s (FEA=5.50s, UQ/Adj=13.28s)
+  [OPT Summary It  144] f0=35.1398 (E=20.3625, Std=7.3887) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.970e-02 | df=1.684e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=20.26s (FEA=5.28s, UQ/Adj=14.75s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  145 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  145] f0=35.0820 (E=20.3313, Std=7.3754) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.973e-02 | df=1.720e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=18.60s (FEA=4.86s, UQ/Adj=13.64s)
+  [OPT Summary It  145] f0=35.0820 (E=20.3313, Std=7.3754) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.973e-02 | df=1.720e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=20.51s (FEA=5.52s, UQ/Adj=14.70s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  146 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  146] f0=35.0253 (E=20.3050, Std=7.3602) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.976e-02 | df=1.689e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=19.93s (FEA=5.31s, UQ/Adj=14.43s)
+  [OPT Summary It  146] f0=35.0253 (E=20.3050, Std=7.3602) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.976e-02 | df=1.689e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=20.78s (FEA=5.27s, UQ/Adj=15.24s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  147 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  147] f0=34.9708 (E=20.2748, Std=7.3480) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.978e-02 | df=1.620e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=20.56s (FEA=5.38s, UQ/Adj=14.69s)
+  [OPT Summary It  147] f0=34.9708 (E=20.2748, Std=7.3480) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.978e-02 | df=1.620e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=20.41s (FEA=5.98s, UQ/Adj=14.27s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  148 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  148] f0=34.9199 (E=20.2501, Std=7.3349) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.978e-02 | df=1.517e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=20.61s (FEA=5.62s, UQ/Adj=14.67s)
+  [OPT Summary It  148] f0=34.9199 (E=20.2501, Std=7.3349) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.978e-02 | df=1.517e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.135 | t=20.12s (FEA=5.25s, UQ/Adj=14.57s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  149 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  149] f0=34.8727 (E=20.2247, Std=7.3240) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.977e-02 | df=1.402e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=20.31s (FEA=5.38s, UQ/Adj=14.62s)
+  [OPT Summary It  149] f0=34.8727 (E=20.2247, Std=7.3240) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.977e-02 | df=1.402e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=20.39s (FEA=5.38s, UQ/Adj=14.67s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  150 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
           1          2.427201e-09          3.502102e-04          2.188081e-02
-          2          3.579290e-19          1.527541e-10          4.855851e-06
-    --> CONVERGED in 2 NR iters (Final Tol = 3.5793e-19)
-  [OPT Summary It  150] f0=34.8306 (E=20.2040, Std=7.3133) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.976e-02 | df=1.254e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=21.06s (FEA=5.72s, UQ/Adj=15.02s)
+          2          3.736524e-19          1.501206e-10          4.855851e-06
+    --> CONVERGED in 2 NR iters (Final Tol = 3.7365e-19)
+  [OPT Summary It  150] f0=34.8306 (E=20.2040, Std=7.3133) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.976e-02 | df=1.254e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=20.69s (FEA=5.41s, UQ/Adj=14.98s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  151 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  151] f0=34.7898 (E=20.1829, Std=7.3035) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.974e-02 | df=1.214e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=20.72s (FEA=5.89s, UQ/Adj=14.49s)
+  [OPT Summary It  151] f0=34.7898 (E=20.1829, Std=7.3035) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.974e-02 | df=1.214e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=21.51s (FEA=5.67s, UQ/Adj=15.42s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  152 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  152] f0=34.7520 (E=20.1619, Std=7.2951) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.967e-02 | df=1.123e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=21.86s (FEA=5.62s, UQ/Adj=15.89s)
+  [OPT Summary It  152] f0=34.7520 (E=20.1619, Std=7.2951) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.967e-02 | df=1.123e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=20.97s (FEA=5.95s, UQ/Adj=14.63s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  153 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  153] f0=34.7185 (E=20.1461, Std=7.2862) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.967e-02 | df=9.982e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=20.38s (FEA=5.85s, UQ/Adj=14.30s)
+  [OPT Summary It  153] f0=34.7185 (E=20.1461, Std=7.2862) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.967e-02 | df=9.982e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=20.58s (FEA=5.51s, UQ/Adj=14.78s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  154 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  154] f0=34.6876 (E=20.1296, Std=7.2790) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.961e-02 | df=9.200e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=20.52s (FEA=5.54s, UQ/Adj=14.59s)
+  [OPT Summary It  154] f0=34.6876 (E=20.1296, Std=7.2790) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.961e-02 | df=9.200e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=21.43s (FEA=5.38s, UQ/Adj=15.80s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  155 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  155] f0=34.6577 (E=20.1155, Std=7.2711) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.963e-02 | df=8.902e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=18.54s (FEA=5.48s, UQ/Adj=12.98s)
+  [OPT Summary It  155] f0=34.6577 (E=20.1155, Std=7.2711) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.963e-02 | df=8.902e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=21.59s (FEA=5.90s, UQ/Adj=15.29s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  156 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  156] f0=34.6274 (E=20.0981, Std=7.2646) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.963e-02 | df=8.997e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=18.13s (FEA=4.94s, UQ/Adj=13.12s)
+  [OPT Summary It  156] f0=34.6274 (E=20.0981, Std=7.2646) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.963e-02 | df=8.997e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=21.52s (FEA=5.73s, UQ/Adj=15.40s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  157 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  157] f0=34.5970 (E=20.0847, Std=7.2561) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.961e-02 | df=9.043e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=17.90s (FEA=4.78s, UQ/Adj=13.03s)
+  [OPT Summary It  157] f0=34.5970 (E=20.0847, Std=7.2561) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.961e-02 | df=9.043e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.134 | t=21.48s (FEA=5.94s, UQ/Adj=15.20s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  158 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  158] f0=34.5654 (E=20.0664, Std=7.2495) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.959e-02 | df=9.411e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=18.39s (FEA=4.86s, UQ/Adj=13.44s)
+  [OPT Summary It  158] f0=34.5654 (E=20.0664, Std=7.2495) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.959e-02 | df=9.411e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=20.67s (FEA=5.59s, UQ/Adj=14.82s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  159 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
-  [OPT Summary It  159] f0=34.5333 (E=20.0519, Std=7.2407) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.957e-02 | df=9.547e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=18.38s (FEA=4.87s, UQ/Adj=13.35s)
+  [OPT Summary It  159] f0=34.5333 (E=20.0519, Std=7.2407) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.957e-02 | df=9.547e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=21.03s (FEA=5.77s, UQ/Adj=14.95s)
 
 ------------------------------------------------------------------------------------
 OPT ITERATION  160 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
   [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
     NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
-          1          4.604971e-10          1.465765e-04          1.320620e-02
-          2          4.586267e-20          1.505485e-10          1.481039e-06
-    --> CONVERGED in 2 NR iters (Final Tol = 4.5863e-20)
-  [OPT Summary It  160] f0=34.5010 (E=20.0337, Std=7.2336) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.965e-02 | df=9.625e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=19.12s (FEA=5.07s, UQ/Adj=13.92s)
+          1          4.605009e-10          1.465757e-04          1.320624e-02
+          2          3.362334e-20          1.479113e-10          1.481037e-06
+    --> CONVERGED in 2 NR iters (Final Tol = 3.3623e-20)
+  [OPT Summary It  160] f0=34.5010 (E=20.0337, Std=7.2336) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.965e-02 | df=9.625e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=20.56s (FEA=5.71s, UQ/Adj=14.52s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  161 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  161] f0=34.4669 (E=20.0173, Std=7.2248) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.970e-02 | df=1.013e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=20.54s (FEA=5.25s, UQ/Adj=14.99s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  162 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  162] f0=34.4308 (E=19.9975, Std=7.2166) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.972e-02 | df=1.074e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=20.64s (FEA=5.65s, UQ/Adj=14.60s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  163 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  163] f0=34.3931 (E=19.9806, Std=7.2063) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.973e-02 | df=1.122e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=20.48s (FEA=5.46s, UQ/Adj=14.78s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  164 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  164] f0=34.3542 (E=19.9599, Std=7.1972) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.973e-02 | df=1.157e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=20.66s (FEA=5.78s, UQ/Adj=14.73s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  165 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  165] f0=34.3165 (E=19.9420, Std=7.1872) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.971e-02 | df=1.123e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=21.67s (FEA=5.09s, UQ/Adj=16.22s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  166 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  166] f0=34.2792 (E=19.9217, Std=7.1788) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.971e-02 | df=1.109e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=21.92s (FEA=6.62s, UQ/Adj=15.08s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  167 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  167] f0=34.2419 (E=19.9039, Std=7.1690) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.970e-02 | df=1.110e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.133 | t=22.36s (FEA=5.27s, UQ/Adj=16.79s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  168 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  168] f0=34.2057 (E=19.8831, Std=7.1613) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.968e-02 | df=1.076e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.132 | t=22.83s (FEA=6.52s, UQ/Adj=15.89s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  169 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  169] f0=34.1686 (E=19.8653, Std=7.1516) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.968e-02 | df=1.106e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.132 | t=20.45s (FEA=5.69s, UQ/Adj=14.44s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  170 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          3.170139e-10          2.226772e-04          2.663333e-02
+          2          5.469873e-19          1.542272e-10          4.522367e-06
+    --> CONVERGED in 2 NR iters (Final Tol = 5.4699e-19)
+  [OPT Summary It  170] f0=34.1320 (E=19.8454, Std=7.1433) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.964e-02 | df=1.089e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.132 | t=22.75s (FEA=5.78s, UQ/Adj=16.51s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  171 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  171] f0=34.0962 (E=19.8274, Std=7.1344) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.962e-02 | df=1.066e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.132 | t=21.58s (FEA=6.31s, UQ/Adj=14.91s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  172 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  172] f0=34.0596 (E=19.8094, Std=7.1251) | vol=0.10999 | pE=4.00, pL=7.00, beta=5.00 | dx=7.963e-02 | df=1.087e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.132 | t=21.10s (FEA=6.00s, UQ/Adj=14.79s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  173 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  173] f0=34.0182 (E=19.7880, Std=7.1151) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.968e-02 | df=1.234e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.132 | t=21.76s (FEA=5.53s, UQ/Adj=15.70s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  174 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  174] f0=33.9733 (E=19.7663, Std=7.1035) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.975e-02 | df=1.334e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.132 | t=21.02s (FEA=5.83s, UQ/Adj=14.81s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  175 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  175] f0=33.9292 (E=19.7418, Std=7.0937) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.979e-02 | df=1.312e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=20.55s (FEA=5.65s, UQ/Adj=14.61s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  176 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  176] f0=33.8873 (E=19.7200, Std=7.0837) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.979e-02 | df=1.247e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=20.84s (FEA=5.74s, UQ/Adj=14.82s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  177 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  177] f0=33.8518 (E=19.6992, Std=7.0763) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.977e-02 | df=1.057e-03 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=20.40s (FEA=5.53s, UQ/Adj=14.53s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  178 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  178] f0=33.8192 (E=19.6819, Std=7.0686) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.976e-02 | df=9.712e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=20.06s (FEA=5.14s, UQ/Adj=14.65s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  179 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  179] f0=33.7888 (E=19.6644, Std=7.0622) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.974e-02 | df=9.040e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=19.85s (FEA=5.09s, UQ/Adj=14.47s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  180 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          1.232550e-09          1.534897e-04          1.937448e-02
+          2          2.328041e-20          1.524262e-10          8.668916e-07
+    --> CONVERGED in 2 NR iters (Final Tol = 2.3280e-20)
+  [OPT Summary It  180] f0=33.7641 (E=19.6505, Std=7.0568) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.971e-02 | df=7.337e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=20.53s (FEA=5.34s, UQ/Adj=14.82s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  181 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  181] f0=33.7418 (E=19.6379, Std=7.0520) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.966e-02 | df=6.635e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=21.44s (FEA=5.88s, UQ/Adj=15.22s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  182 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  182] f0=33.7218 (E=19.6268, Std=7.0475) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.961e-02 | df=5.953e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=20.53s (FEA=5.69s, UQ/Adj=14.62s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  183 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  183] f0=33.7036 (E=19.6157, Std=7.0439) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.960e-02 | df=5.422e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=20.15s (FEA=5.40s, UQ/Adj=14.40s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  184 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  184] f0=33.6880 (E=19.6068, Std=7.0406) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.954e-02 | df=4.636e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=19.74s (FEA=5.26s, UQ/Adj=14.25s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  185 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  185] f0=33.6742 (E=19.5968, Std=7.0387) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.955e-02 | df=4.117e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=19.80s (FEA=5.19s, UQ/Adj=14.43s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  186 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  186] f0=33.6623 (E=19.5906, Std=7.0358) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.953e-02 | df=3.548e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=19.87s (FEA=5.09s, UQ/Adj=14.58s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  187 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  187] f0=33.6520 (E=19.5826, Std=7.0347) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.954e-02 | df=3.060e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.73s (FEA=5.19s, UQ/Adj=14.27s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  188 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  188] f0=33.6420 (E=19.5779, Std=7.0320) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.953e-02 | df=2.982e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.48s (FEA=5.09s, UQ/Adj=14.97s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  189 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  189] f0=33.6328 (E=19.5714, Std=7.0307) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.937e-02 | df=2.736e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.76s (FEA=5.28s, UQ/Adj=15.17s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  190 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          2.690316e-10          6.448949e-05          6.151718e-03
+          2          1.482697e-22          1.546405e-10          5.312382e-07
+    --> CONVERGED in 2 NR iters (Final Tol = 1.4827e-22)
+  [OPT Summary It  190] f0=33.6246 (E=19.5676, Std=7.0285) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.937e-02 | df=2.447e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.84s (FEA=5.67s, UQ/Adj=14.91s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  191 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  191] f0=33.6159 (E=19.5621, Std=7.0269) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.939e-02 | df=2.569e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=22.08s (FEA=5.55s, UQ/Adj=16.02s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  192 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  192] f0=33.6081 (E=19.5591, Std=7.0245) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.944e-02 | df=2.317e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.54s (FEA=6.22s, UQ/Adj=14.19s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  193 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  193] f0=33.6006 (E=19.5540, Std=7.0233) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.928e-02 | df=2.236e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.54s (FEA=4.99s, UQ/Adj=14.43s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  194 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  194] f0=33.5928 (E=19.5511, Std=7.0208) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.923e-02 | df=2.337e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.39s (FEA=5.46s, UQ/Adj=13.83s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  195 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  195] f0=33.5854 (E=19.5464, Std=7.0195) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.929e-02 | df=2.189e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.45s (FEA=4.92s, UQ/Adj=14.34s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  196 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  196] f0=33.5783 (E=19.5445, Std=7.0169) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.891e-02 | df=2.129e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=18.86s (FEA=4.96s, UQ/Adj=13.78s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  197 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  197] f0=33.5708 (E=19.5393, Std=7.0157) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.893e-02 | df=2.227e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.64s (FEA=5.03s, UQ/Adj=14.46s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  198 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  198] f0=33.5638 (E=19.5384, Std=7.0127) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.895e-02 | df=2.078e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.14s (FEA=5.04s, UQ/Adj=14.91s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  199 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  199] f0=33.5573 (E=19.5335, Std=7.0119) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.907e-02 | df=1.926e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.81s (FEA=5.38s, UQ/Adj=15.16s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  200 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          1.142701e-10          8.267129e-05          1.519121e-02
+          2          4.832455e-21          1.549875e-10          1.204201e-06
+    --> CONVERGED in 2 NR iters (Final Tol = 4.8325e-21)
+  [OPT Summary It  200] f0=33.5500 (E=19.5313, Std=7.0093) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.908e-02 | df=2.187e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.03s (FEA=5.43s, UQ/Adj=14.48s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  201 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  201] f0=33.5430 (E=19.5275, Std=7.0078) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.829e-02 | df=2.068e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.06s (FEA=5.68s, UQ/Adj=15.11s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  202 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  202] f0=33.5362 (E=19.5246, Std=7.0058) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.850e-02 | df=2.021e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.22s (FEA=5.92s, UQ/Adj=14.89s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  203 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  203] f0=33.5283 (E=19.5208, Std=7.0038) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.914e-02 | df=2.351e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.91s (FEA=5.64s, UQ/Adj=14.96s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  204 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  204] f0=33.5207 (E=19.5171, Std=7.0018) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.919e-02 | df=2.264e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.96s (FEA=5.43s, UQ/Adj=14.24s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  205 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  205] f0=33.5138 (E=19.5132, Std=7.0003) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.932e-02 | df=2.074e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.55s (FEA=5.43s, UQ/Adj=14.87s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  206 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  206] f0=33.5063 (E=19.5094, Std=6.9984) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.937e-02 | df=2.210e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.15s (FEA=5.57s, UQ/Adj=15.38s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  207 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  207] f0=33.4994 (E=19.5055, Std=6.9969) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.943e-02 | df=2.067e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.85s (FEA=5.61s, UQ/Adj=14.09s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  208 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  208] f0=33.4933 (E=19.5023, Std=6.9955) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.931e-02 | df=1.809e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.39s (FEA=5.28s, UQ/Adj=14.96s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  209 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  209] f0=33.4877 (E=19.5003, Std=6.9937) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.936e-02 | df=1.656e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.40s (FEA=5.51s, UQ/Adj=15.50s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  210 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          4.106451e-10          1.066566e-04          8.851799e-03
+          2          1.742965e-21          1.578272e-10          1.205277e-06
+    --> CONVERGED in 2 NR iters (Final Tol = 1.7430e-21)
+  [OPT Summary It  210] f0=33.4826 (E=19.4977, Std=6.9924) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.940e-02 | df=1.528e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.58s (FEA=5.54s, UQ/Adj=14.79s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  211 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  211] f0=33.4783 (E=19.4962, Std=6.9910) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.867e-02 | df=1.283e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.49s (FEA=5.41s, UQ/Adj=14.81s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  212 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  212] f0=33.4732 (E=19.4939, Std=6.9896) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.881e-02 | df=1.527e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.26s (FEA=4.99s, UQ/Adj=14.15s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  213 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  213] f0=33.4686 (E=19.4914, Std=6.9886) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.903e-02 | df=1.346e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.07s (FEA=4.98s, UQ/Adj=14.00s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  214 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  214] f0=33.4645 (E=19.4894, Std=6.9875) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.903e-02 | df=1.240e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.54s (FEA=5.06s, UQ/Adj=14.37s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  215 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  215] f0=33.4594 (E=19.4867, Std=6.9863) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.820e-02 | df=1.517e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.45s (FEA=5.08s, UQ/Adj=14.23s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  216 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  216] f0=33.4545 (E=19.4846, Std=6.9849) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.865e-02 | df=1.447e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.60s (FEA=5.14s, UQ/Adj=14.35s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  217 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  217] f0=33.4498 (E=19.4837, Std=6.9830) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.912e-02 | df=1.405e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.04s (FEA=5.12s, UQ/Adj=13.80s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  218 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  218] f0=33.4441 (E=19.4802, Std=6.9820) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.929e-02 | df=1.692e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.63s (FEA=5.01s, UQ/Adj=14.45s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  219 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  219] f0=33.4393 (E=19.4797, Std=6.9798) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.917e-02 | df=1.433e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.75s (FEA=5.15s, UQ/Adj=14.48s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  220 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          5.571027e-10          1.197655e-04          5.017829e-03
+          2          8.371997e-21          1.546047e-10          4.024181e-07
+    --> CONVERGED in 2 NR iters (Final Tol = 8.3720e-21)
+  [OPT Summary It  220] f0=33.4353 (E=19.4772, Std=6.9790) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.841e-02 | df=1.197e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.48s (FEA=5.10s, UQ/Adj=14.15s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  221 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  221] f0=33.4310 (E=19.4756, Std=6.9777) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.886e-02 | df=1.281e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.91s (FEA=5.50s, UQ/Adj=14.19s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  222 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  222] f0=33.4270 (E=19.4727, Std=6.9772) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.913e-02 | df=1.164e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.41s (FEA=5.51s, UQ/Adj=13.80s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  223 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  223] f0=33.4233 (E=19.4709, Std=6.9762) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.937e-02 | df=1.107e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.05s (FEA=5.06s, UQ/Adj=13.89s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  224 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  224] f0=33.4187 (E=19.4677, Std=6.9755) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.951e-02 | df=1.383e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.79s (FEA=5.12s, UQ/Adj=14.51s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  225 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  225] f0=33.4144 (E=19.4663, Std=6.9741) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.956e-02 | df=1.265e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.19s (FEA=5.27s, UQ/Adj=14.80s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  226 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  226] f0=33.4106 (E=19.4632, Std=6.9737) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.956e-02 | df=1.130e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.62s (FEA=5.22s, UQ/Adj=15.62s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  227 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  227] f0=33.4064 (E=19.4625, Std=6.9719) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.951e-02 | df=1.269e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=21.15s (FEA=5.47s, UQ/Adj=15.22s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  228 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  228] f0=33.4028 (E=19.4602, Std=6.9713) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.937e-02 | df=1.050e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=21.17s (FEA=5.89s, UQ/Adj=14.90s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  229 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  229] f0=33.4001 (E=19.4592, Std=6.9704) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.805e-02 | df=8.287e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=20.77s (FEA=5.82s, UQ/Adj=14.62s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  230 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          6.810530e-11          2.407708e-04          3.439285e-02
+          2          1.148231e-20          1.528925e-10          2.961781e-06
+    --> CONVERGED in 2 NR iters (Final Tol = 1.1482e-20)
+  [OPT Summary It  230] f0=33.3964 (E=19.4578, Std=6.9693) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.844e-02 | df=1.076e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=19.67s (FEA=5.34s, UQ/Adj=14.18s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  231 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  231] f0=33.3930 (E=19.4567, Std=6.9682) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.872e-02 | df=1.018e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=19.67s (FEA=5.11s, UQ/Adj=14.36s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  232 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  232] f0=33.3894 (E=19.4544, Std=6.9675) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.894e-02 | df=1.067e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=20.00s (FEA=4.98s, UQ/Adj=14.82s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  233 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  233] f0=33.3848 (E=19.4533, Std=6.9658) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.869e-02 | df=1.385e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=20.62s (FEA=5.15s, UQ/Adj=15.32s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  234 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  234] f0=33.3794 (E=19.4500, Std=6.9647) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.893e-02 | df=1.590e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=20.19s (FEA=5.36s, UQ/Adj=14.64s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  235 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  235] f0=33.3721 (E=19.4476, Std=6.9623) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.922e-02 | df=2.167e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=19.70s (FEA=5.20s, UQ/Adj=14.33s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  236 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  236] f0=33.3611 (E=19.4425, Std=6.9593) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.947e-02 | df=3.300e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=19.96s (FEA=5.27s, UQ/Adj=14.51s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  237 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  237] f0=33.3459 (E=19.4369, Std=6.9545) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.949e-02 | df=4.501e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=19.62s (FEA=5.25s, UQ/Adj=14.24s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  238 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  238] f0=33.3275 (E=19.4296, Std=6.9490) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.962e-02 | df=5.488e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=20.07s (FEA=5.36s, UQ/Adj=14.53s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  239 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  239] f0=33.3046 (E=19.4207, Std=6.9419) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.972e-02 | df=6.817e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.131 | t=19.71s (FEA=5.04s, UQ/Adj=14.55s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  240 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          1.887811e-09          3.183868e-04          1.685214e-02
+          2          2.686139e-19          1.555753e-10          3.411889e-06
+    --> CONVERGED in 2 NR iters (Final Tol = 2.6861e-19)
+  [OPT Summary It  240] f0=33.2774 (E=19.4080, Std=6.9347) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.978e-02 | df=8.078e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.80s (FEA=5.13s, UQ/Adj=14.43s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  241 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  241] f0=33.2473 (E=19.3935, Std=6.9269) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.980e-02 | df=8.960e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.03s (FEA=5.75s, UQ/Adj=14.10s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  242 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  242] f0=33.2165 (E=19.3761, Std=6.9202) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.980e-02 | df=9.173e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.31s (FEA=5.77s, UQ/Adj=14.39s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  243 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  243] f0=33.1891 (E=19.3617, Std=6.9137) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.979e-02 | df=8.148e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.88s (FEA=5.18s, UQ/Adj=14.57s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  244 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  244] f0=33.1649 (E=19.3469, Std=6.9090) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.975e-02 | df=7.190e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.95s (FEA=5.18s, UQ/Adj=14.61s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  245 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  245] f0=33.1433 (E=19.3353, Std=6.9040) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.973e-02 | df=6.428e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.83s (FEA=5.37s, UQ/Adj=15.22s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  246 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  246] f0=33.1255 (E=19.3249, Std=6.9003) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.971e-02 | df=5.316e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.61s (FEA=5.89s, UQ/Adj=14.54s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  247 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  247] f0=33.1112 (E=19.3154, Std=6.8979) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.968e-02 | df=4.260e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.66s (FEA=5.38s, UQ/Adj=14.96s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  248 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  248] f0=33.0988 (E=19.3090, Std=6.8949) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.960e-02 | df=3.687e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.19s (FEA=5.46s, UQ/Adj=14.51s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  249 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  249] f0=33.0884 (E=19.3028, Std=6.8928) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.954e-02 | df=3.099e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.99s (FEA=5.28s, UQ/Adj=14.43s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  250 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          2.163001e-09          3.161496e-04          4.250645e-02
+          2          5.568489e-20          1.531924e-10          4.468777e-06
+    --> CONVERGED in 2 NR iters (Final Tol = 5.5685e-20)
+  [OPT Summary It  250] f0=33.0802 (E=19.2959, Std=6.8921) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.955e-02 | df=2.417e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.18s (FEA=5.16s, UQ/Adj=14.80s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  251 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  251] f0=33.0728 (E=19.2931, Std=6.8899) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.911e-02 | df=2.211e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.99s (FEA=5.39s, UQ/Adj=14.42s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  252 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  252] f0=33.0679 (E=19.2882, Std=6.8899) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.885e-02 | df=1.465e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=22.14s (FEA=6.51s, UQ/Adj=15.43s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  253 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  253] f0=33.0644 (E=19.2865, Std=6.8889) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.897e-02 | df=1.049e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.20s (FEA=5.57s, UQ/Adj=14.44s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  254 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  254] f0=33.0604 (E=19.2833, Std=6.8885) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.904e-02 | df=1.185e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.78s (FEA=5.28s, UQ/Adj=14.27s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  255 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  255] f0=33.0568 (E=19.2816, Std=6.8876) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.910e-02 | df=1.066e-04 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.28s (FEA=5.32s, UQ/Adj=14.71s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  256 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  256] f0=33.0539 (E=19.2793, Std=6.8873) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.876e-02 | df=8.593e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.07s (FEA=5.20s, UQ/Adj=14.63s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  257 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  257] f0=33.0506 (E=19.2777, Std=6.8864) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.891e-02 | df=9.865e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.65s (FEA=5.26s, UQ/Adj=15.12s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  258 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  258] f0=33.0478 (E=19.2757, Std=6.8861) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.742e-02 | df=8.178e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.40s (FEA=5.81s, UQ/Adj=14.40s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  259 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  259] f0=33.0456 (E=19.2744, Std=6.8856) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.636e-02 | df=6.750e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.06s (FEA=4.94s, UQ/Adj=14.96s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  260 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          1.027591e-10          3.525380e-05          9.033395e-03
+          2          1.472536e-21          1.557403e-10          1.958090e-07
+    --> CONVERGED in 2 NR iters (Final Tol = 1.4725e-21)
+  [OPT Summary It  260] f0=33.0426 (E=19.2721, Std=6.8852) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.766e-02 | df=8.991e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.71s (FEA=5.11s, UQ/Adj=14.39s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  261 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  261] f0=33.0399 (E=19.2705, Std=6.8847) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.724e-02 | df=7.865e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.88s (FEA=5.15s, UQ/Adj=14.54s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  262 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  262] f0=33.0377 (E=19.2687, Std=6.8845) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.822e-02 | df=6.523e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.69s (FEA=5.15s, UQ/Adj=15.35s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  263 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  263] f0=33.0347 (E=19.2671, Std=6.8838) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.814e-02 | df=9.002e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.26s (FEA=5.66s, UQ/Adj=14.31s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  264 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  264] f0=33.0322 (E=19.2642, Std=6.8840) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.877e-02 | df=7.480e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.50s (FEA=5.23s, UQ/Adj=15.41s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  265 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  265] f0=33.0300 (E=19.2640, Std=6.8830) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.851e-02 | df=6.370e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.74s (FEA=5.48s, UQ/Adj=14.98s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  266 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  266] f0=33.0273 (E=19.2611, Std=6.8831) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.669e-02 | df=8.027e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.15s (FEA=5.54s, UQ/Adj=14.47s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  267 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  267] f0=33.0251 (E=19.2609, Std=6.8821) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.666e-02 | df=6.719e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=19.12s (FEA=4.95s, UQ/Adj=14.04s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  268 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  268] f0=33.0232 (E=19.2594, Std=6.8819) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.785e-02 | df=5.663e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.68s (FEA=5.26s, UQ/Adj=15.28s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  269 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  269] f0=33.0205 (E=19.2584, Std=6.8811) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.800e-02 | df=7.925e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.67s (FEA=5.21s, UQ/Adj=15.24s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  270 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          1.556397e-10          3.601685e-05          1.462219e-02
+          2          1.302705e-21          1.561370e-10          4.731239e-07
+    --> CONVERGED in 2 NR iters (Final Tol = 1.3027e-21)
+  [OPT Summary It  270] f0=33.0183 (E=19.2568, Std=6.8807) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.829e-02 | df=6.602e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.41s (FEA=5.58s, UQ/Adj=14.65s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  271 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  271] f0=33.0164 (E=19.2563, Std=6.8801) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.822e-02 | df=5.517e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.04s (FEA=5.75s, UQ/Adj=15.16s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  272 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  272] f0=33.0140 (E=19.2546, Std=6.8797) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.822e-02 | df=7.306e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.34s (FEA=5.74s, UQ/Adj=15.35s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  273 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  273] f0=33.0122 (E=19.2538, Std=6.8792) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.428e-02 | df=5.251e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.01s (FEA=5.49s, UQ/Adj=15.10s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  274 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  274] f0=33.0111 (E=19.2531, Std=6.8790) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.540e-02 | df=3.267e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.74s (FEA=5.78s, UQ/Adj=15.64s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  275 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  275] f0=33.0094 (E=19.2525, Std=6.8784) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.589e-02 | df=5.258e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.18s (FEA=5.56s, UQ/Adj=14.41s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  276 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  276] f0=33.0080 (E=19.2508, Std=6.8786) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.558e-02 | df=3.952e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.43s (FEA=5.26s, UQ/Adj=14.80s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  277 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  277] f0=33.0071 (E=19.2514, Std=6.8778) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.434e-02 | df=2.847e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.67s (FEA=5.64s, UQ/Adj=14.86s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  278 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  278] f0=33.0054 (E=19.2485, Std=6.8784) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.211e-02 | df=5.114e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.92s (FEA=5.99s, UQ/Adj=14.60s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  279 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  279] f0=33.0040 (E=19.2495, Std=6.8773) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.656e-02 | df=4.099e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=24.36s (FEA=6.87s, UQ/Adj=16.91s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  280 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          3.173013e-11          4.135678e-05          1.373538e-02
+          2          3.152184e-21          1.508615e-10          5.574534e-07
+    --> CONVERGED in 2 NR iters (Final Tol = 3.1522e-21)
+  [OPT Summary It  280] f0=33.0029 (E=19.2469, Std=6.8780) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.524e-02 | df=3.204e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=22.18s (FEA=6.27s, UQ/Adj=15.43s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  281 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  281] f0=33.0012 (E=19.2468, Std=6.8772) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.687e-02 | df=5.170e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=22.09s (FEA=5.81s, UQ/Adj=15.96s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  282 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  282] f0=32.9998 (E=19.2452, Std=6.8773) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.549e-02 | df=4.159e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.86s (FEA=6.21s, UQ/Adj=15.31s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  283 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  283] f0=32.9987 (E=19.2442, Std=6.8772) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.581e-02 | df=3.180e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.74s (FEA=5.69s, UQ/Adj=14.71s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  284 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  284] f0=32.9969 (E=19.2442, Std=6.8763) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.461e-02 | df=5.416e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.39s (FEA=5.66s, UQ/Adj=14.39s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  285 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  285] f0=32.9954 (E=19.2418, Std=6.8768) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.636e-02 | df=4.405e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.08s (FEA=5.42s, UQ/Adj=15.44s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  286 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  286] f0=32.9944 (E=19.2424, Std=6.8760) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.312e-02 | df=2.890e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.90s (FEA=5.84s, UQ/Adj=14.88s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  287 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  287] f0=32.9928 (E=19.2404, Std=6.8762) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=5.831e-02 | df=4.938e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.78s (FEA=5.77s, UQ/Adj=14.75s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  288 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  288] f0=32.9915 (E=19.2399, Std=6.8758) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.413e-02 | df=3.647e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.56s (FEA=5.61s, UQ/Adj=14.59s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  289 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  289] f0=32.9907 (E=19.2393, Std=6.8757) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.196e-02 | df=2.639e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.20s (FEA=5.56s, UQ/Adj=15.34s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  290 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          2.328588e-11          9.912996e-06          5.326281e-03
+          2          4.211663e-22          1.536146e-10          1.330717e-07
+    --> CONVERGED in 2 NR iters (Final Tol = 4.2117e-22)
+  [OPT Summary It  290] f0=32.9891 (E=19.2381, Std=6.8755) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.773e-02 | df=4.779e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.89s (FEA=6.17s, UQ/Adj=14.44s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  291 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  291] f0=32.9878 (E=19.2377, Std=6.8750) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.475e-02 | df=3.680e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.58s (FEA=5.36s, UQ/Adj=14.79s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  292 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  292] f0=32.9870 (E=19.2371, Std=6.8749) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.395e-02 | df=2.510e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.40s (FEA=5.50s, UQ/Adj=14.61s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  293 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  293] f0=32.9854 (E=19.2365, Std=6.8744) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.613e-02 | df=4.667e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.43s (FEA=5.10s, UQ/Adj=15.04s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  294 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  294] f0=32.9841 (E=19.2355, Std=6.8743) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.474e-02 | df=3.789e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.13s (FEA=5.52s, UQ/Adj=14.33s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  295 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  295] f0=32.9831 (E=19.2351, Std=6.8740) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.235e-02 | df=3.151e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.76s (FEA=5.19s, UQ/Adj=15.42s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  296 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  296] f0=32.9812 (E=19.2343, Std=6.8734) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.487e-02 | df=5.538e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.44s (FEA=5.51s, UQ/Adj=14.62s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  297 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  297] f0=32.9796 (E=19.2334, Std=6.8731) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.998e-02 | df=4.792e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.10s (FEA=5.75s, UQ/Adj=15.01s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  298 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  298] f0=32.9783 (E=19.2337, Std=6.8723) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.361e-02 | df=3.991e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.48s (FEA=5.54s, UQ/Adj=14.57s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  299 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  299] f0=32.9760 (E=19.2311, Std=6.8725) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.624e-02 | df=6.635e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.26s (FEA=5.92s, UQ/Adj=14.98s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  300 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          2.547907e-10          8.882165e-05          2.105397e-02
+          2          1.935801e-21          1.535804e-10          1.479133e-06
+    --> CONVERGED in 2 NR iters (Final Tol = 1.9358e-21)
+  [OPT Summary It  300] f0=32.9742 (E=19.2324, Std=6.8709) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.659e-02 | df=5.537e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.88s (FEA=5.50s, UQ/Adj=15.07s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  301 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  301] f0=32.9726 (E=19.2298, Std=6.8714) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.716e-02 | df=4.812e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.12s (FEA=5.50s, UQ/Adj=14.39s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  302 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  302] f0=32.9700 (E=19.2296, Std=6.8702) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.762e-02 | df=7.600e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.27s (FEA=5.08s, UQ/Adj=14.84s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  303 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  303] f0=32.9677 (E=19.2281, Std=6.8698) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.660e-02 | df=6.893e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.43s (FEA=5.45s, UQ/Adj=14.64s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  304 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  304] f0=32.9660 (E=19.2272, Std=6.8694) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.718e-02 | df=4.935e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.23s (FEA=5.59s, UQ/Adj=15.32s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  305 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  305] f0=32.9637 (E=19.2265, Std=6.8686) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.700e-02 | df=6.874e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.94s (FEA=5.78s, UQ/Adj=15.80s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  306 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  306] f0=32.9621 (E=19.2252, Std=6.8684) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.739e-02 | df=4.932e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.97s (FEA=5.91s, UQ/Adj=14.76s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  307 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  307] f0=32.9607 (E=19.2247, Std=6.8680) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.725e-02 | df=3.945e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.23s (FEA=5.54s, UQ/Adj=15.25s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  308 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  308] f0=32.9588 (E=19.2238, Std=6.8675) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.743e-02 | df=5.734e-05 | c=0.060 (upd=0) | steps=1, NR=1 | max|u|=0.130 | t=18.88s (FEA=4.00s, UQ/Adj=14.62s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  309 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  309] f0=32.9573 (E=19.2229, Std=6.8672) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.716e-02 | df=4.406e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.10s (FEA=5.57s, UQ/Adj=14.17s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  310 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          1.569188e-11          9.591181e-06          5.525660e-03
+          2          2.476773e-22          1.552641e-10          2.049593e-07
+    --> CONVERGED in 2 NR iters (Final Tol = 2.4768e-22)
+  [OPT Summary It  310] f0=32.9564 (E=19.2227, Std=6.8668) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.574e-02 | df=2.841e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.23s (FEA=5.89s, UQ/Adj=15.11s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  311 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  311] f0=32.9547 (E=19.2218, Std=6.8665) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.506e-02 | df=4.862e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=22.72s (FEA=5.19s, UQ/Adj=17.19s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  312 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  312] f0=32.9535 (E=19.2210, Std=6.8662) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.331e-02 | df=3.711e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.96s (FEA=5.83s, UQ/Adj=14.82s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  313 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  313] f0=32.9525 (E=19.2205, Std=6.8660) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.333e-02 | df=2.903e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=23.06s (FEA=5.94s, UQ/Adj=16.79s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  314 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  314] f0=32.9508 (E=19.2191, Std=6.8659) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.205e-02 | df=5.014e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.58s (FEA=5.87s, UQ/Adj=15.32s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  315 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  315] f0=32.9496 (E=19.2186, Std=6.8655) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.589e-02 | df=3.513e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.94s (FEA=5.71s, UQ/Adj=14.96s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  316 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  316] f0=32.9489 (E=19.2175, Std=6.8657) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.908e-02 | df=2.242e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=20.79s (FEA=5.56s, UQ/Adj=14.86s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  317 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  317] f0=32.9474 (E=19.2175, Std=6.8650) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.107e-02 | df=4.503e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=21.63s (FEA=5.55s, UQ/Adj=15.69s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  318 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  318] f0=32.9462 (E=19.2159, Std=6.8652) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.201e-02 | df=3.424e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=23.58s (FEA=7.12s, UQ/Adj=16.00s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  319 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [OPT Summary It  319] f0=32.9453 (E=19.2165, Std=6.8644) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=6.850e-02 | df=2.624e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=22.21s (FEA=5.76s, UQ/Adj=16.24s)
+
+------------------------------------------------------------------------------------
+OPT ITERATION  320 | pE=4.00 | pL=7.00 | beta=5.00 | c_start=0.060
+  [FEM Step   1 | Load Ratio = 1.00000 | dLambda = 1.00000 | c = 0.060]
+    NR Iter    Energy Norm |du.R|    Force Norm ||R||_2    Disp Incr ||du||_2
+          1          5.625571e-11          2.684876e-05          1.011309e-02
+          2          1.062961e-21          1.551850e-10          3.799314e-07
+    --> CONVERGED in 2 NR iters (Final Tol = 1.0630e-21)
+  [OPT Summary It  320] f0=32.9438 (E=19.2141, Std=6.8649) | vol=0.11000 | pE=4.00, pL=7.00, beta=5.00 | dx=7.368e-02 | df=4.603e-05 | c=0.060 (upd=0) | steps=1, NR=2 | max|u|=0.130 | t=23.14s (FEA=6.14s, UQ/Adj=16.45s)
 
 ====================================================================================
 3D OPTIMIZATION COMPLETED (C++17)
-Iterations  : 160
-Final f0    : 34.500974 (E[f0]=20.033686, Std[f0]=7.233644)
-Final Vol   : 0.109993
-Total Time  : 3314.84 s (55.25 min)
+Iterations  : 320
+Final f0    : 32.943798 (E[f0]=19.214091, Std[f0]=6.864854)
+Final Vol   : 0.110000
+Total Time  : 6759.60 s (112.66 min)
 ====================================================================================
